@@ -36,8 +36,18 @@
                                         </button>
                                         <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                                             <a class="dropdown-item" href="{{route('unit.create', ['area' => $area->id])}}"><i class="fa fa-truck"></i> Tambah Unit</a>
-                                            <a class="dropdown-item" href="#"><i class="fa fa-pencil"></i> Edit</a>
-                                            <a class="dropdown-item" href="#"><i class="fa fa-trash"></i> Hapus</a>
+                                            <a class="dropdown-item" href="{{ route('unit.edit', $area->id) }}"><i class="fa fa-pencil"></i> Edit</a>
+                                            <form method="POST" id="delete-form-{{ $area->id }}" action="{{ route('area.destroy', $area->id) }}" style="display: none">
+                                                {{ csrf_field() }} {{ method_field('DELETE') }}
+                                            </form>
+                                            <a class="dropdown-item delete_area" onclick="
+                                            if(confirm('Are you sure, want to delete {{ $area->name }}')) {
+                                                event.preventDefault(); document.getElementById('delete-form-{{ $area->id }}').submit();
+                                            } else {
+                                                event.preventDefault();
+                                            }
+                                            "  data-id="{{$area->id}}"><i class="fa fa-trash"></i> Hapus</a>
+
                                         </div>
                                     </div>
                                 </td>

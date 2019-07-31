@@ -75,7 +75,11 @@ class AreaController extends Controller
      */
     public function edit($id)
     {
-        //
+        $disposals = Disposal::all();
+        $selected_disposal = $disposals->first();
+        $areas = Area::where('id',$id)->first();
+        return view('pages.area.edit', compact('areas','disposals','selected_disposal'));
+
     }
 
     /**
@@ -98,6 +102,7 @@ class AreaController extends Controller
      */
     public function destroy($id)
     {
-        //
+       Area::where('id',$id)->delete();
+       return redirect()->back();
     }
 }
