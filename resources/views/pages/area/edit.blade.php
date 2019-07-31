@@ -14,8 +14,8 @@
             @endif
             <div class="card">
                 <form action="{{route('area.update', $areas->id')}}" method="POST">
-                    @csrf
-                    {{ method_field('PATCH') }}
+                       @csrf
+                    @method('PUT')
                     <div class="card-body">
                         @include('components.alert-disposal')
                         <div class="form-group">

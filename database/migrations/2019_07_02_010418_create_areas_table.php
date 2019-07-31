@@ -20,8 +20,7 @@ class CreateAreasTable extends Migration
             $table->string('front_loading');
             $table->integer('distance')->comment('in meter');
             $table->timestamps();
-
-            $table->foreign('disposal_id')->references('id')->on('disposals');
+            $table->foreign('disposal_id')->references('id')->on('disposals')->onDelete('cascade');
         });
     }
 
