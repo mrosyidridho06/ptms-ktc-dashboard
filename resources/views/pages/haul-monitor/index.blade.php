@@ -38,14 +38,16 @@
                     <br>
                     <input type="text" class="form-control" placeholder="Search...">
                     <br>
-                    <table class="table" id="haulMonitor">
-                        <thead>
+                    <table class="table display compact table-striped table-bordered" id="haulMonitor">
+                        <thead class="thead-dark">
                             <tr>
                                 {{-- <th>No</th> --}}
                                 <th>ID TAG</th>
+                                <th>SUPIR</th>
                                 <th>UNIT HOULER</th>
                                 <th>DISPOSAL</th>
                                 <th>FRONT LOADING</th>
+                                <th>LOADED (BCM)</th>
                                 <th>DATE IN DISPOSAL</th>
                                 {{-- <th>TIME IN DISPOSAL</th> --}}
                                 {{-- <th>ACTION</th> --}}

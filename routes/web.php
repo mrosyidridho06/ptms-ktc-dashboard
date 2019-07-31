@@ -12,19 +12,24 @@
 */
 
 Auth::routes();
-Route::get('/', 'HomeController@dashboard');
-Route::get('/home', 'HomeController@index')->name('home');
 
-Route::resource('/unit', 'UnitController');
-
-Route::resource('/disposal', 'DisposalController');
-Route::post('/disposal/{disposal}/sync', 'DisposalController@sync')->name('disposal.sync');
-
-Route::resource('/area', 'AreaController');
-
-Route::get('/haul-monitor/_index', 'HaulController@getDatatable');
-Route::get('/haul-monitor/_aggr', 'HaulController@getAggr');
-Route::resource('/haul-monitor', 'HaulController');
-
-Route::get('/laporan', 'HaulController@laporan')->name('laporan.index');
-Route::resource('jam-kerja', 'ShiftController');
+// Route::middleware('auth')->group(function(){
+    Route::get('/', 'HomeController@dashboard');
+    Route::get('/home', 'HomeController@index')->name('home');
+    
+    Route::resource('/unit', 'UnitController');
+    
+    Route::resource('/disposal', 'DisposalController');
+    Route::post('/disposal/{disposal}/sync', 'DisposalController@sync')->name('disposal.sync');
+    
+    Route::resource('/area', 'AreaController');
+    
+    Route::get('/haul-monitor/_index', 'HaulController@getDatatable');
+    Route::get('/haul-monitor/_aggr', 'HaulController@getAggr');
+    Route::resource('/haul-monitor', 'HaulController');
+    
+    Route::get('/report/hourly', 'ReportController@hourly')->name('report.record-hourly');
+    Route::get('/report/hourly/{report}', 'ReportController@hourlyDetail');
+    Route::get('/report/timesheet', 'ReportController@timesheet')->name('report.time-sheet');
+    Route::resource('jam-kerja', 'ShiftController');
+// });

@@ -13,8 +13,17 @@ class Area extends Model
         'front_loading',
     ];
 
+    protected $appends = [
+        'disposal_name'
+    ];
+
     public function disposal()
     {
         return $this->belongsTo(Disposal::class, 'disposal_id');
+    }
+
+    public function getDisposalNameAttribute()
+    {
+        return $this->disposal->name;
     }
 }

@@ -61,8 +61,12 @@
                                 <a class="nav-link" href="{{route('haul-monitor.index')}}"><i class="fa fa-area-chart"></i> {{ __('Haul Monitor') }}</a>
                             </li>
 
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{route('haul-monitor.index')}}"><i class="fa fa-area-chart"></i> {{ __('Laporan') }}</a>
+                            <li class="nav-item dropdown">
+                                <a id="laporanMenu" class="nav-link dropdown-toggle" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" href="#" v-pre><i class="fa fa-area-chart"></i> {{ __('Report') }}</a>
+                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="laporanMenu">
+                                    <a class="dropdown-item" href="{{route('report.record-hourly')}}">Record Hourly</a>
+                                    <a class="dropdown-item" href="{{route('report.time-sheet')}}">Record Time Sheet</a>
+                                </div>
                             </li>
 
                             <li class="nav-item dropdown">

@@ -12,6 +12,10 @@ class Unit extends Model
         'tag','code','name', 'type', 'area_id', 'loaded'
     ];
 
+    protected $appends = [
+        'driver'
+    ];
+
     public function area()
     {
         return $this->belongsTo(Area::class, 'area_id');

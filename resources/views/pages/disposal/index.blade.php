@@ -20,8 +20,8 @@
             @endif
             <div class="card">
                 <div class="card-body">
-                    <table class="table" id="table__disposals">
-                        <thead>
+                    <table class="table table-hover" id="table__disposals">
+                        <thead class="thead-dark">
                             <tr>
                                 <th>NO</th>
                                 <th>NAMA DISPOSAL</th>
@@ -31,7 +31,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($disposals as $index => $disposal)
+                            {{-- @forelse($disposals as $index => $disposal)
                             <tr>
                                 <td>{{$disposals->firstItem() + $index}}</td>
                                 <td>{{$disposal->name}}</td>
@@ -61,7 +61,7 @@
                                     Disposal belum ditambahkan
                                 </td>
                             </tr>
-                            @endforelse
+                            @endforelse --}}
                         </tbody>
                     </table>
                 </div>
@@ -96,5 +96,9 @@
 </div>
 @push('footer')
 <script src="{{asset('js/disposal.js')}}"></script>
+<script src="//cdn.datatables.net/1.10.7/js/jquery.dataTables.min.js"></script>
+@endpush
+@push('header')
+<link rel="stylesheet" href="//cdn.datatables.net/1.10.7/css/jquery.dataTables.min.css">
 @endpush
 @endsection

@@ -14,7 +14,9 @@ class Disposal extends Model
     ];
 
     protected $appends = [
-        'host'
+        'host',
+        'status',
+        'is_deleteable'
     ];
 
     public function areas()

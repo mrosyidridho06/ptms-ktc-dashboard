@@ -10,8 +10,8 @@
             <h1 class="title">List Area</h1>
             <div class="card">
                 <div class="card-body">
-                    <table class="table">
-                        <thead>
+                    <table id="table__areas" class="table display compact table-striped">
+                        <thead class="thead-dark">
                             <tr>
                                 <th>NO</th>
                                 <th>NAMA</th>
@@ -22,7 +22,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($areas as $index => $area)
+                            {{-- @forelse($areas as $index => $area)
                             <tr>
                                 <td>{{$areas->firstItem() + $index}}</td>
                                 <td>{{$area->name}}</td>
@@ -46,7 +46,7 @@
                             <tr>
                                 <td colspan="6" class="text-center">Area belum ditambahkan</td>
                             </tr>
-                            @endforelse
+                            @endforelse --}}
                         </tbody>
                     </table>
                 </div>
@@ -54,53 +54,11 @@
         </div>
     </div>
 </div>
-
-@push('header')
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.css" integrity="sha256-IvM9nJf/b5l2RoebiFno92E5ONttVyaEEsdemDC6iQA=" crossorigin="anonymous" />
-<style>
-    .card-header.margin-balance {
-        padding: 1.25rem !important
-    }
-</style>
-@endpush
 @push('footer')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.bundle.min.js" integrity="sha256-xKeoJ50pzbUGkpQxDYHD7o7hxe0LaOGeguUidbq6vis=" crossorigin="anonymous"></script>
-<script>
-
-    document.addEventListener('DOMContentLoaded', function(){ 
-        var ctx = document.getElementById('myChart');
-        var data = {
-            labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
-            datasets: [{
-                label: '# of Votes',
-                data: [12, 19, 3, 5, 2, 3],
-                borderWidth: 1
-            }]
-        }
-
-        var options = {
-            scales: {
-                yAxes: [{
-                    ticks: {
-                        beginAtZero: true
-                    }
-                }]
-            }
-        }
-
-        var chart = new Chart(ctx, {
-            type: 'line',
-            data: data,
-            options: options
-        });
-        console.log("TCL: chart", chart)
-        console.log('loaded')
-        var socket = io.connect('http://localhost:5000', {secure: true})
-        socket.on('connect', function(){
-            console.log('connected')
-        })
-    }, false);
-</script>
+<script src="{{asset('js/area.js')}}"></script>
+<script src="//cdn.datatables.net/1.10.7/js/jquery.dataTables.min.js"></script>
 @endpush
-
+@push('header')
+<link rel="stylesheet" href="//cdn.datatables.net/1.10.7/css/jquery.dataTables.min.css">
+@endpush
 @endsection

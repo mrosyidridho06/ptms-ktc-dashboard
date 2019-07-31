@@ -50,6 +50,37 @@
 
         if($('#table__disposals').length){
             $('#table__disposals').find('.delete_disposal').on('click', deleteDisposal);
+
+            var buttonAction = function(a,b,data){
+                return `
+
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Pilih Aksi
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                        <a class="dropdown-item" href="/disposal/${data.id}"><i class="fa fa-eye"></i> Detail</a>
+                        <a class="dropdown-item" href="/disposal/${data.id}/edit"><i class="fa fa-pencil"></i> Edit</a>
+                        <a class="dropdown-item ${data.is_deleteable ? 'delete_dispsoal' : 'disabled'}" href="#" ${data.is_deleteable ? 'data-toggle="modal" data-target="#modal_delete" data-id="'+data.id+'"' : ''}><i class="fa fa-trash"></i> Hapus</a>
+                        <a class="dropdown-item" href="/area/create?disposal=${data.id}"><i class="fa fa-bandcamp"></i> Tambahkan ke area</a>
+                    </div>
+                </div>
+                `
+            }
+            
+            $('#table__disposals').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: '/disposal',
+                order: [[4, 'desc']],
+                columns: [
+                    { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
+                    { data: 'name', name: 'name' },
+                    { data: 'host', name: 'host'},
+                    { data: 'status', name: 'status'},
+                    { data: 'action', orderable: false, render: buttonAction  },
+                ]
+            })
         }
     }
     

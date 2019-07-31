@@ -84,7 +84,33 @@
     }
     
     function _handleIndexPage(){
+        buttonAction = function(){
+            return `<div class="dropdown">
+                    <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Pilih Aksi
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                        <a class="dropdown-item" href="#"><i class="fa fa-eye"></i> Detail</a>
+                    </div>
+                </div>`
+        }
+
         $('#table__units').find('.delete_unit').on('click', deleteUnit);
+        var datatable = $('#table__units').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: '/unit',
+            order: [[4, 'desc']],
+            columns: [
+                { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
+                { data: 'code', name: 'code' },
+                { data: 'name', name: 'name' },
+                { data: 'type', name: 'type' },
+                { data: 'driver_name', name: 'driver_name', orderable: false  },
+                { data: 'action', render: buttonAction, orderable: false}
+                // { data: 'action', },
+            ]
+        })
     }
     
     var getDisposal = function(){

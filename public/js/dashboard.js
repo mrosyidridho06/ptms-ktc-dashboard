@@ -112,6 +112,8 @@
         $('input[name=chart_type_data]').on('change', function(){
             switchChart({type_data: $(this).val()})
         })
+
+        $('#table__laporan').dataTable()
     }
     $(document).ready(init);
 })()

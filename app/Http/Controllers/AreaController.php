@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Disposal;
 use App\Models\Area;
+use DataTables;
 
 class AreaController extends Controller
 {
@@ -20,10 +21,19 @@ class AreaController extends Controller
      */
     public function index()
     {
+        if(request()->ajax()){
+            return $this->getDatatables();
+        }
+        
         $disposals = Disposal::all();
         $areas = Area::paginate();
         
         return view('pages.area.index', compact('disposals', 'areas'));
+    }
+
+    public function getDatatables()
+    {
+        return Datatables::of(Area::query())->addIndexColumn()->make(true);
     }
 
     /**

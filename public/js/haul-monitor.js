@@ -25,6 +25,10 @@
         $('#status_text').removeClass('text-success').addClass('text-danger').html('Berhenti')
     }
     
+    var syncHaulMonitoring = function(){
+        socket.emit('sync')
+    }
+    
     function init(){
         var buttonStartScan = $('#start_scan');
         var buttonStopScan = $('#stop_scan');
@@ -38,9 +42,11 @@
             columns: [
                 // { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
                 { data: 'tag' },
+                { data: 'driver' },
                 { data: 'unit_name', name: 'unit_name' },
                 { data: 'disposal_name' },
                 { data: 'front_loading', name: 'front_loading' },
+                { data: 'loaded', name: 'loaded' },
                 { data: 'date_in_disposal', name: 'date_in_disposal' },
             ]
         })
@@ -48,14 +54,14 @@
         
         buttonStartScan.on('click', startMonitoring)
         buttonStopScan.on('click', stopMonitoring)
-        
+        buttonSync.on('click', syncHaulMonitoring)
 
         socket.on('connect', function(){
             console.log('connected')
-            $("#status_text").addClass('text-success').removeClass('text-danger').html('Berhasil terhubung ke disposal')
             socket.emit('monitor', 'check')
+            $("#status_text").addClass('text-success').removeClass('text-danger').html('Berhasil terhubung ke disposal')
         })
-
+        
         socket.on('scanned', function(response){
             console.log("TCL: init -> response", response)
             if(response.sync_status){
@@ -64,7 +70,14 @@
                 buttonSync.hide()
             }
 
-            if(buttonStartScan.is(':visible') && response.status){
+            if(!response.sql_status){
+                $('#status_text').addClass('text-danger').removeClass('text-success').html('Database Error')
+                return
+            }else{
+                $('#status_text').removeClass('text-danger').addClass('text-success').html('Monitoring...')
+            }
+
+            if(buttonStartScan.is(':visible') && response.status && response.sql_status){
                 $('#status_text').removeClass('text-danger').addClass('text-success').html('Monitoring...')
                 buttonStartScan.hide()
                 buttonStopScan.show()
@@ -81,6 +94,7 @@
         })
 
         socket.on('monitor', function(data){
+            console.log("CHECK MONITIRTCL: init -> data", data)
             if(data.status){
                 $('#status_text').removeClass('text-danger').addClass('text-success').html('Monitoring...')
                 buttonStartScan.hide()
@@ -99,16 +113,33 @@
             }
         })
 
+        socket.on('sync', function(data){
+            console.log("sync", data)
+            if(data.status == 'start'){
+                $("#status_text").removeClass('text-success').removeClass('text-danger').removeClass('text-info').html(data.message)
+                buttonSync.prop('disabled', true)
+            }else if(data.status == 'progress'){
+                $("#status_text").removeClass('text-success').removeClass('text-danger').addClass('text-info').html(data.message)
+                buttonSync.prop('disabled', true)
+            }else if(data.status == 'success'){
+                $("#status_text").addClass('text-success').removeClass('text-danger').removeClass('text-info').html(data.message)
+                buttonSync.prop('disabled', false)
+            }
+        })
+
         socket.on('connect_error', function (data) {
             console.log("TCL: error", data)
+            buttonStartScan.prop('disabled', true)
             $("#status_text").removeClass('text-success').addClass('text-danger').html('Gagal Menghubungkan ke disposal')
         });
 
         socket.on('reconnecting', (number) => {
+            buttonStartScan.prop('disabled', true)
             $("#status_text").removeClass('text-success').removeClass('text-danger').html('Mencoba menghubungkan ke disposal...')
         });
 
         socket.on('reconnect', (number) => {
+            buttonStartScan.prop('disabled', false)
             $("#status_text").addClass('text-success').removeClass('text-danger').html('Berhasil terhubung ke disposal')
         });
 

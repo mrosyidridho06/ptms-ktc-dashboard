@@ -19,8 +19,8 @@
                         {{session('success')}}
                     </div>
                     @endif
-                    <table class="table" id="table__units">
-                        <thead>
+                    <table class="table display compact table-striped" id="table__units">
+                        <thead class="thead-dark">
                             <tr>
                                 <th>No</th>
                                 <th>KODE TAG</th>
@@ -31,7 +31,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($units as $index => $unit)
+                            {{-- @forelse($units as $index => $unit)
                             <tr>
                                 <td>{{$units->firstItem()+$index}}</td>
                                 <td>{{strtoupper($unit->tag)}}</td>
@@ -58,7 +58,7 @@
                             <tr>
                                 <td colspan="5" class="text-center"><i class="fa fa-truck"></i> Unit belum ditambahkan</td>
                             </tr>
-                            @endforelse
+                            @endforelse --}}
                         </tbody>
                     </table>
                 </div>
@@ -103,6 +103,11 @@
 </style>
 @endpush
 @push('footer')
+<script src="//cdn.datatables.net/1.10.7/js/jquery.dataTables.min.js"></script>
+{{-- <script src="{{asset('js/haul-monitor.js')}}"></script> --}}
 <script src="{{asset('js/unit.js')}}"></script>
+@endpush
+@push('header')
+<link rel="stylesheet" href="//cdn.datatables.net/1.10.7/css/jquery.dataTables.min.css">
 @endpush
 @endsection

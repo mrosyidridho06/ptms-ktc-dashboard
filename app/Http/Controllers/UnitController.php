@@ -22,14 +22,28 @@ class UnitController extends Controller
      */
     public function index(Request $request)
     {
-        if($request->query('datatable') == 'true' && $request->ajax()){
-            // return DataTables::of()
+        if($request->ajax()){
+            return $this->getDatatable();
         }
 
         $units = Unit::paginate();
         return view('pages.unit.index', compact('units'));
     }
 
+    public function getDatatable()
+    {
+        if(!request()->ajax()){
+            abort(404);
+        }
+        
+        return Datatables::of(Unit::query())
+                         ->addIndexColumn()
+                         ->addColumn('driver_name', function ($unit) {
+                            return $unit->driver->name ?? '';
+                        })
+                         ->make(true);
+    }
+    
     /**
      * Show the form for creating a new resource.
      *

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Disposal;
 use GuzzleHttp\Client;
+use DataTables;
+
 
 class DisposalController extends Controller
 {
@@ -19,11 +21,20 @@ class DisposalController extends Controller
      */
     public function index()
     {
+        if(request()->ajax()){
+            return $this->getDatatable();
+        }
+
         $data = [
             'disposals' => $this->model->paginate()
         ];
 
         return view('pages.disposal.index', $data);
+    }
+
+    public function getDatatable()
+    {
+        return Datatables::of(Disposal::query())->addIndexColumn()->rawColumns(['status'])->make(true);
     }
 
     /**

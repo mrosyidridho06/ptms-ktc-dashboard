@@ -26,7 +26,10 @@ class HaulController extends Controller
 
     public function laporan(Request $request)
     {
-        return view();
+        return view('pages.report.hourly', [
+            'disposals' => Disposal::all(),
+            'selected_disposal' => $request->disposal ? Disposal::find($request->disposal) : Disposal::first()
+        ]);
     }
     
     public function getDatatable()
@@ -35,7 +38,8 @@ class HaulController extends Controller
             abort(404);
         }
         
-        return Datatables::of(HaulMonitor::orderBy('date_in_disposal', 'DESC')->whereDate("date_in_disposal", now()))
+        // return Datatables::of(HaulMonitor::orderBy('date_in_disposal', 'DESC')->whereDate("date_in_disposal", now()))
+        return Datatables::of(HaulMonitor::orderBy('date_in_disposal', 'DESC'))
                          ->addIndexColumn()
                          ->addColumn('unit_name', function ($haul) {
                             return $haul->unit->name ?? '';
