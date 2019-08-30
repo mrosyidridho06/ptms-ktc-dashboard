@@ -1,0 +1,14 @@
+- ## Dokumentasi
+    - [Overview](/{{route}}/{{version}}/overview)
+    - [Mengelola Disposal](/{{route}}/{{version}}/disposal)
+    - [Mengelola Area](/{{route}}/{{version}}/area)
+    - [Mengelola Unit](/{{route}}/{{version}}/unit)
+    - [Mengatur Jam Kerja](/{{route}}/{{version}}/jam-kerja)
+    - [Memulai Monitoring](/{{route}}/{{version}}/monitoring)
+    - [Melihat Report](/{{route}}/{{version}}/report)
+
+- ## IOT
+    - [Overview](/{{route}}/{{version}}/overview)
+    - [Scan Tag](/{{route}}/{{version}}/overview)
+    - [Test Lampu](/{{route}}/{{version}}/overview)
+    - [Backup / Restore](/{{route}}/{{version}}/overview)
