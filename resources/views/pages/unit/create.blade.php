@@ -54,13 +54,11 @@ $disabled = !$selected_area;
                             <label for="exampleInputEmail1">ID Tag</label>
                             <div class="input-group mb-3">
                                 {{-- <input type="text" class="form-control" name="tag" id="scan_result" aria-describedby="emailHelp" placeholder="ID Tag"> --}}
+                                <input type="text" class="form-control @error('tag') is-invalid @enderror" name="tag" id="scan_result" aria-describedby="emailHelp" placeholder="ID Tag">
                                 @if(config('app.sync'))
-                                <input type="text" class="form-control @error('tag') is-invalid @enderror" name="tag" id="scan_result" aria-describedby="emailHelp" placeholder="ID Tag" readonly>
                                 <div class="input-group-prepend">
                                     <button class="btn btn-success" type="button" id="get_tag" disabled><i class="fa fa-qrcode"></i> SCAN TAG</button>
                                 </div>
-                                @else
-                                <input type="text" class="form-control @error('tag') is-invalid @enderror" name="tag" id="scan_result" aria-describedby="emailHelp" placeholder="ID Tag">
                                 @endif
                                 @error('tag')
                                     <span class="invalid-feedback" role="alert">

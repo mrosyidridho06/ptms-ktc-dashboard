@@ -73,7 +73,7 @@ class UnitController extends Controller
     {
         $this->validate($request, [
             'area_id' => 'required',
-            'tag' => 'required',
+            'tag' => 'required|min:24',
             'code' => 'required',
             'name' => 'required',
             'type' => 'required',
