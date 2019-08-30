@@ -14,7 +14,7 @@ class Area extends Model
     ];
 
     protected $appends = [
-        'disposal_name'
+        'disposal_name', 'is_deleteable'
     ];
 
     public function disposal()
@@ -22,8 +22,18 @@ class Area extends Model
         return $this->belongsTo(Disposal::class, 'disposal_id');
     }
 
+    public function units()
+    {
+        return $this->hasMany(Unit::class, 'area_id');
+    }
+    
     public function getDisposalNameAttribute()
     {
         return $this->disposal->name;
+    }
+
+    public function getIsDeleteableAttribute()
+    {
+        return !$this->units()->exists();
     }
 }

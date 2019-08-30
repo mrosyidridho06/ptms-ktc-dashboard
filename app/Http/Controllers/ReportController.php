@@ -8,6 +8,7 @@ use App\Models\Views\ReportHourly;
 use App\Models\Disposal;
 use App\Models\HaulMonitor;
 use App\Models\Area;
+use App\Exports\ReportHourlyExport;
 
 class ReportController extends Controller
 {
@@ -15,6 +16,10 @@ class ReportController extends Controller
     {
         if($request->ajax()){
             return $this->getDatatableHourly();
+        }
+
+        if($request->has('export')){
+            return $this->export('hourly', $request->export);
         }
 
         return view('pages.report.hourly', [
@@ -39,16 +44,25 @@ class ReportController extends Controller
         return $datatable->with($additional)->make(true);
     }
 
-
-    public function hourlyDetail(Request $request, int $report)
+    public function export($type = 'hourly', $document='xlsx')
     {
-        // if(!$request->ajax()) abort(404);
-        // dd(ReportHourly::orderBy('date_in_disposal'));
-        $report = ReportHourly::where('row_number', $report)->first();
-        // dd(ReportHourly::where('row_number', intval($report))->first());
-        // dd($report);
-        // $report = \DB::connection('mysql_views')->table('report_hourly')->select('*')->where('row_number', $report)->get();
-        return Datatables::of($report->details())->addIndexColumn()->make(true);
+        if($type=='hourly'){
+            return (new ReportHourlyExport)->download('report_'.now()->format('d-M-Y_H-i-s'). '.'.$document);
+        }
+    }
+
+    public function hourlyDetail(Request $request)
+    {
+        if(!$request->ajax() && (!$request->has('tag') || !$request->has('date') || !$request->has('hour') || !$request->has('disposal_id'))) {
+            abort(404);
+        }
+
+        $details = HaulMonitor::where('tag', $request->tag)
+            ->where('disposal_id', $request->disposal_id)
+            ->where(\DB::raw('HOUR(date_in_disposal)'), $request->hour)
+            ->where(\DB::raw('DATE(date_in_disposal)'), $request->date);
+
+        return Datatables::of($details)->addIndexColumn()->make(true);
     }
     
     public function timesheet(Request $request)
@@ -57,7 +71,10 @@ class ReportController extends Controller
             return $this->getDatatableTimesheet();
         }
 
-        return view('pages.report.timesheet');
+        return view('pages.report.timesheet', [
+            'disposals' => Disposal::all(),
+            'areas' => Area::all()
+        ]);
     }
 
     public function getDatatableTimesheet()
@@ -73,4 +90,5 @@ class ReportController extends Controller
                          ->rawColumns(['unit_name', 'disposal_name'])
                          ->make(true);
     }
+
 }

@@ -18,6 +18,10 @@ class HaulController extends Controller
      */
     public function index(Request $request)
     {   
+        if(request()->ajax()){
+            return $this->getDatatable();
+        }
+
         return view('pages.haul-monitor.index', [
             'disposals' => Disposal::all(),
             'selected_disposal' => $request->disposal ? Disposal::find($request->disposal) : Disposal::first()
@@ -34,12 +38,9 @@ class HaulController extends Controller
     
     public function getDatatable()
     {
-        if(!request()->ajax()){
-            abort(404);
-        }
-        
-        // return Datatables::of(HaulMonitor::orderBy('date_in_disposal', 'DESC')->whereDate("date_in_disposal", now()))
-        return Datatables::of(HaulMonitor::orderBy('date_in_disposal', 'DESC'))
+        $selected_disposal= request()->disposal ? Disposal::find(request()->disposal) : Disposal::first();
+
+        return Datatables::of(HaulMonitor::where('disposal_id', $selected_disposal->id)->whereDate('date_in_disposal', now())->orderBy('date_in_disposal', 'DESC'))
                          ->addIndexColumn()
                          ->addColumn('unit_name', function ($haul) {
                             return $haul->unit->name ?? '';
@@ -64,71 +65,5 @@ class HaulController extends Controller
                 'loaded' => $data->sum('loaded')
             ],
         ]);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
     }
 }

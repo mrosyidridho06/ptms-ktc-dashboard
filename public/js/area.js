@@ -1,5 +1,15 @@
 (function($){
     $(document).ready(function(){
+
+        
+
+        var deleteArea = function(){
+            console.log('IMA HERE')
+            var form = $('#delete-form')
+            console.log("TCL: deleteArea -> form", form)
+            form.attr('action', form.attr('action')+'/'+$(this).data('id'))
+        }
+        
         var buttonAction = function(a,b,data){
             return `
             <div class="dropdown">
@@ -8,14 +18,14 @@
                 </button>
                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                     <a class="dropdown-item" href="/unit/create?area=${data.id}"><i class="fa fa-truck"></i> Tambah Unit</a>
-                    <a class="dropdown-item" href="#"><i class="fa fa-pencil"></i> Edit</a>
-                    <a class="dropdown-item" href="#"><i class="fa fa-trash"></i> Hapus</a>
+                    <a class="dropdown-item" href="/area/${data.id}/edit"><i class="fa fa-pencil"></i> Edit</a>
+                    <a class="dropdown-item ${data.is_deleteable ? 'delete_area':'disabled'}" href="#" ${data.is_deleteable ? 'data-toggle="modal" data-target="#modal_delete" data-id="'+data.id+'"' : '' }><i class="fa fa-trash"></i> Hapus</a>
                 </div>
             </div>
             `
         }
-        
-        $('#table__areas').DataTable({
+
+        var datatable = $('#table__areas').DataTable({
             processing: true,
             serverSide: true,
             ajax: '/area',
@@ -29,5 +39,10 @@
                 { data: 'action', orderable: false, render: buttonAction  },
             ]
         })
+
+        datatable.on('draw.dt', function(){
+            $('#table__areas').find('.delete_area').on('click', deleteArea);
+        })
+
     })
 })(jQuery)

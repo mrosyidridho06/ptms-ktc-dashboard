@@ -12,21 +12,8 @@ class ReportHourly extends Model
 {
     protected $connection = 'mysql_views';
     protected $table = 'report_hourly';
-    protected $primaryKey = null;
-    public $incrementing = false;
-
-    public function details()
-    {
-        return HaulMonitor::where('tag', $this->attributes['tag'])
-                        ->where(DB::raw('HOUR(date_in_disposal)'), $this->attributes['hour'])
-                        ->where(DB::raw('HOUR(date_in_disposal)'), $this->attributes['hour'])
-                        ->where(DB::raw('DATE(date_in_disposal)'), $this->attributes['date']);
-    }
-    
-    public function getDetailsAttribute()
-    {
-        return $this->details()->get();
-    }
+    protected $primaryKey = 'row_number';
+    // public $incrementing = ;
     
     public function scopeFilters($query, $request)
     {
@@ -63,6 +50,10 @@ class ReportHourly extends Model
     
     public function scopePeriode($query, $periode)
     {
+        $periode = array_unique($periode);
+        if(count($periode) == 1){
+            return $query->whereDate('date', Carbon::parse($periode[0]));
+        }
         return $query->whereBetween('date', [
             Carbon::parse($periode[0]),
             Carbon::parse($periode[1]),

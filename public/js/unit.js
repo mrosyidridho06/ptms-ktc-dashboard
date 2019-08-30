@@ -10,14 +10,20 @@
         var scan_btn = $("button#get_tag")
         var create_btn = $("#button_add_unit")
     
+        socket.on('connecting', function(){
+            console.log('connecting........')
+        })
+        
         socket.on('connect', function(s){
             socket.emit('monitor', 'check')
             console.log("TCL: scan_status", scan_status)
             scan_status.html('<span class="text-success">Terhubung</span>')
+            
+            $('button#get_tag').prop('disabled', false)
         })
         
-        socket.on('monitor', function(data){
-            if(data.status){
+        socket.on('monitor', function(response){
+            if(response.data.status){
                 alertComponent.show()
                 alertComponent.addClass('alert-danger').removeClass('alert-success').html("Monitor sedang aktif, silahkan nonaktifkan terlebih dahulu")
                 scan_btn.prop('disabled', true)
@@ -40,29 +46,35 @@
             //try connect to websocket
             scan_status.html('menyambungkan..')
             scan_result.val('')
-            
-            
-            socket.on('scanned', function(response){
-                console.log("TCL: getIDofTag -> response", response)
-                scan_result.val(response.data.tag)
-                scan_status.html('<span class="text-success">Berhasil</span>')
-                $('button#get_tag').find('i').addClass('fa-qrcode').removeClass('fa-spinner').removeClass('fa-spin')
-                $('button#get_tag').prop('disabled', false)
-    
-                if(response.data.id !== undefined){
-                    $('input[name=code]').val(response.data.code)
-                    $('input[name=name]').val(response.data.name)
-                    $('input[name=type]').val(response.data.type)
-                    $('input[name=loaded]').val(response.data.loaded)
-                    $('input[name=supir_Pagi]').val(response.data.morning_driver)
-                    $('input[name=supir_Malam]').val(response.data.night_driver)
-                    $('#button_add_unit').prop('disabled', true)
-                    $('.input_scan').prop('disabled', true)
-                }else {
-                    $('#button_add_unit').prop('disabled', false)
-                    $('.input_scan').val('').prop('disabled', false)
+            socket.on('register', function(response){
+                if(response.status == 'error'){
+                    scan_status.html('<span class="text-danger">'+response.message+'</span>')
+                    $('button#get_tag').find('i').addClass('fa-qrcode').removeClass('fa-spinner').removeClass('fa-spin')
+                    $('button#get_tag').prop('disabled', false)
+                    swal('Error', response.message, 'error')
+                }else if(response.status == 'process'){
+                    scan_status.html(response.message)
+                } else if(response.status == 'done') {
+                    scan_result.val(response.data.tag)
+                    scan_status.html('<span class="text-success">'+response.message+'</span>')
+                    $('button#get_tag').find('i').addClass('fa-qrcode').removeClass('fa-spinner').removeClass('fa-spin')
+                    $('button#get_tag').prop('disabled', false)
+        
+                    if(response.data.id !== undefined){
+                        $('input[name=code]').val(response.data.code)
+                        $('input[name=name]').val(response.data.name)
+                        $('input[name=type]').val(response.data.type)
+                        $('input[name=loaded]').val(response.data.loaded)
+                        $('input[name=supir_Pagi]').val(response.data.morning_driver)
+                        $('input[name=supir_Malam]').val(response.data.night_driver)
+                        $('#button_add_unit').prop('disabled', true)
+                        $('.input_scan').prop('disabled', true)
+                    }else {
+                        $('#button_add_unit').prop('disabled', false)
+                        $('.input_scan').val('').prop('disabled', false)
+                    }
                 }
-                // socket.disconnect()
+                    
             })
     
             socket.emit('register')
@@ -84,13 +96,15 @@
     }
     
     function _handleIndexPage(){
-        buttonAction = function(){
+        buttonAction = function(a,b,data){
             return `<div class="dropdown">
                     <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         Pilih Aksi
                     </button>
                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                        <a class="dropdown-item" href="#"><i class="fa fa-eye"></i> Detail</a>
+                        <a class="dropdown-item" href="/unit/${data.id}"><i class="fa fa-eye"></i> Detail</a>
+                        <a class="dropdown-item" href="/unit/${data.id}/edit"><i class="fa fa-pencil"></i> Edit</a>
+                        <a class="dropdown-item text-danger" href="/unit/${data.id}"><i class="fa fa-trash"></i> Hapus</a>
                     </div>
                 </div>`
         }
@@ -103,6 +117,7 @@
             order: [[4, 'desc']],
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
+                { data: 'tag', name: 'tag' },
                 { data: 'code', name: 'code' },
                 { data: 'name', name: 'name' },
                 { data: 'type', name: 'type' },

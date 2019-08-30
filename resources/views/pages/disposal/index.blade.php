@@ -8,16 +8,7 @@
                 <a href="{{route('disposal.create')}}" class="btn btn-primary"><i class="fa fa-plus"></i> Tambah Disposal</a>
             </div>
             <h1 class="title">List Disposal</h1>
-            @if(session('success'))
-            <div class="alert alert-success">
-                {{session('success')}}
-            </div>
-            @endif
-            @if(session('errors'))
-            <div class="alert alert-danger">
-                {{session('errors')}}
-            </div>
-            @endif
+            @include('components.alert')
             <div class="card">
                 <div class="card-body">
                     <table class="table table-hover" id="table__disposals">
@@ -31,37 +22,6 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {{-- @forelse($disposals as $index => $disposal)
-                            <tr>
-                                <td>{{$disposals->firstItem() + $index}}</td>
-                                <td>{{$disposal->name}}</td>
-                                <td>{{$disposal->ip_address}}:{{$disposal->port}}</td>
-                                <td>{!!$disposal->status!!}</td>
-                                <td class="text-center">
-                                    <div class="dropdown">
-                                        <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                            Pilih Aksi
-                                        </button>
-                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                            <a class="dropdown-item" href="{{route('disposal.show', $disposal->id)}}"><i class="fa fa-eye"></i> Detail</a>
-                                            <a class="dropdown-item" href="{{route('disposal.edit', $disposal->id)}}"><i class="fa fa-pencil"></i> Edit</a>
-                                            @if($disposal->isdeleteable)
-                                            <a class="dropdown-item delete_disposal" href="#" data-toggle="modal" data-target="#modal_delete" data-id="{{$disposal->id}}"><i class="fa fa-trash"></i> Hapus</a>
-                                            @else
-                                            <a class="dropdown-item disabled" href="#"><i class="fa fa-trash"></i> Hapus</a>
-                                            @endif
-                                            <a class="dropdown-item" href="{{route('area.create', ['disposal' => $disposal->id])}}"><i class="fa fa-bandcamp"></i> Tambahkan ke area</a>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="5" class="text-center">
-                                    Disposal belum ditambahkan
-                                </td>
-                            </tr>
-                            @endforelse --}}
                         </tbody>
                     </table>
                 </div>

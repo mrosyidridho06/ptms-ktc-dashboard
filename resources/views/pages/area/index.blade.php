@@ -8,6 +8,7 @@
                 <a href="{{route('area.create')}}" class="btn btn-primary"><i class="fa fa-plus"></i> Tambah Area</a>
             </div>
             <h1 class="title">List Area</h1>
+            @include('components.alert')
             <div class="card">
                 <div class="card-body">
                     <table id="table__areas" class="table display compact table-striped">
@@ -22,45 +23,33 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {{-- @forelse($areas as $index => $area)
-                            <tr>
-                                <td>{{$areas->firstItem() + $index}}</td>
-                                <td>{{$area->name}}</td>
-                                <td>{{$area->disposal->name}}</td>
-                                <td>{{$area->front_loading}}</td>
-                                <td>{{$area->distance}} m</td>
-                                <td class="text-center">
-                                    <div class="dropdown">
-                                        <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                            Pilih Aksi
-                                        </button>
-                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                            <a class="dropdown-item" href="{{route('unit.create', ['area' => $area->id])}}"><i class="fa fa-truck"></i> Tambah Unit</a>
-                                            <a class="dropdown-item" href="{{ route('unit.edit', $area->id) }}"><i class="fa fa-pencil"></i> Edit</a>
-                                            <form method="POST" id="delete-form-{{ $area->id }}" action="{{ route('area.destroy', $area->id) }}" style="display: none">
-                                                {{ csrf_field() }} {{ method_field('DELETE') }}
-                                            </form>
-                                            <a class="dropdown-item delete_area" onclick="
-                                            if(confirm('Are you sure, want to delete {{ $area->name }}')) {
-                                                event.preventDefault(); document.getElementById('delete-form-{{ $area->id }}').submit();
-                                            } else {
-                                                event.preventDefault();
-                                            }
-                                            "  data-id="{{$area->id}}"><i class="fa fa-trash"></i> Hapus</a>
-
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="6" class="text-center">Area belum ditambahkan</td>
-                            </tr>
-                            @endforelse --}}
                         </tbody>
                     </table>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" tabindex="-1" role="dialog" id="modal_delete">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">Hapus Area</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p>Anda yakin akan menghapus area ini ?</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-danger" onclick="event.preventDefault();document.getElementById('delete-form').submit();">Hapus</button>
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <form id="delete-form" action="{{ route('area.index') }}" data-url="{{ route('area.index') }}" method="POST" style="display: none;">
+                @csrf
+                @method('DELETE')
+            </form>
+        </div>
         </div>
     </div>
 </div>

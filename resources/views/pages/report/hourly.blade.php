@@ -91,7 +91,7 @@
                         </div>
                     </div>
                     <br>
-                    <button class="btn-secondary" data-toggle="export" data-type="excel"><i class="fag fa-download"></i> Export to Excel</button>
+                    <button class="btn-secondary" data-toggle="export" data-type="xlsx"><i class="fag fa-download"></i> Export to Excel</button>
                     <button class="btn-secondary" data-toggle="export" data-type="pdf"><i class="fa fa-download"></i> Export to PDF</button>
                     <div class="float-right">
                         <button class="btn btn-default"><i class="fa fa-undo"></i> Refresh</button>
@@ -134,9 +134,6 @@
                             </tr>
                         </tfoot>
                     </table>
-                    {{-- @else
-                    @include('components.alert-disposal')                    
-                    @endif --}}
                 </div>
             </div>
         </div>
@@ -184,15 +181,12 @@
 @push('header')
 <link rel="stylesheet" href="//cdn.datatables.net/1.10.7/css/jquery.dataTables.min.css">
 <link rel="stylesheet" href="https://cdn.datatables.net/fixedheader/3.1.5/css/fixedHeader.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/buttons/1.5.6/css/buttons.dataTables.min.css">
 <link rel="stylesheet" href="{{asset('css/jquery-ui.min.css')}}">
 @endpush
 @push('footer')
 <script src="{{asset('js/jquery-ui.min.js')}}"></script>
 <script src="//cdn.datatables.net/1.10.7/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.3.1/js/dataTables.buttons.min.js"></script> 
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
-<script type="text/javascript" src="https://cdn.datatables.net/buttons/1.3.1/js/buttons.html5.min.js"></script>
 <script src="{{asset('js/laporan.js')}}"></script>
 @endpush
 

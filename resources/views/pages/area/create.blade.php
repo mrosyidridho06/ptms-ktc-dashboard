@@ -19,29 +19,49 @@
                         @include('components.alert-disposal')
                         <div class="form-group">
                             <label for="exampleInputPassword1">Nama</label>
-                            <input type="text" name="name" class="form-control" id="exampleInputPassword1" placeholder="Masukkan Nama">
+                            <input type="text" name="name" class="form-control @error('name') is-invalid @enderror " id="exampleInputPassword1" placeholder="Masukkan Nama">
+                            @error('name')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
                         </div>
                         <div class="form-group">
                             <label for="exampleInputPassword1">Pilih Disposal</label>
-                            <select name="disposal_id" id="" class="form-control">
+                            <select name="disposal_id" id="" class="form-control @error('disposal_id') is-invalid @enderror ">
                                 @foreach($disposals as $disposal)
                                 <option value="{{$disposal->id}}" @if($disposal->id == $selected_disposal->id) selected @endif>{{$disposal->name}}</option>
                                 @endforeach
                             </select>
+                            @error('disposal_id')
+                                <span class="invalid-feedback" role="alert">
+                                    <strong>{{ $message }}</strong>
+                                </span>
+                            @enderror
                         </div>
                         <div class="form-group row">
                             <div class="col-md-6">
                                 <label for="exampleInputPassword1">Front Loading</label>
-                                <input type="text" name="front_loading" class="form-control" id="exampleInputPassword1" placeholder="Masukkan Front Loading">
+                                <input type="text" name="front_loading" class="form-control @error('front_loading') is-invalid @enderror " id="exampleInputPassword1" placeholder="Masukkan Front Loading">
+                                @error('front_loading')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="exampleInputPassword1">Jarak</label>
                                     <div class="input-group mb-3">
-                                        <input type="number" class="form-control" name="distance" id="configuration_port" placeholder="Masukkan Jarak" value="">
+                                        <input type="number" class="form-control @error('distance') is-invalid @enderror " name="distance" id="configuration_port" placeholder="Masukkan Jarak" value="">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text">m</span>
                                         </div>
+                                        @error('distance')
+                                            <span class="invalid-feedback" role="alert">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                        @enderror
                                     </div>   
                                 </div>
                             </div>

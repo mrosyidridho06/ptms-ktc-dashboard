@@ -4,8 +4,16 @@
 </div>
 @endif
 
+@if(session("errors"))
+@if(is_string($errors))
+<div class="alert alert-danger">
+    {!!session('errors')!!}
+</div>
+@endif
+@endif
+
 @if(session("error"))
 <div class="alert alert-danger">
-    {{session('error')}}
+    {!!session('error')!!}
 </div>
 @endif

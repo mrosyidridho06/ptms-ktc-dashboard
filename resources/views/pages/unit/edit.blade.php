@@ -13,16 +13,7 @@ $disabled = !$selected_area;
             <h1 class="title">Edit Unit</h1>
             <div id="alert__component" class="alert alert-danger" style="display:none"></div>
 
-            @if(session('errors'))
-            <div class="alert alert-danger">
-                {{session('errors')}}
-            </div>
-            @endif
-            @if(session('success'))
-            <div class="alert alert-success">
-                {{session('success')}}
-            </div>
-            @endif
+            @include('components.alert')
             <div class="card">
                 <form method="POST" action="{{route('unit.show', $unit->id)}}" id="edit__unit">
                     @csrf

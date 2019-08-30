@@ -5,10 +5,6 @@
     <div class="row justify-content-center">
         <div class="col-md-12">
             <div class="float-right">
-                {{-- <select name="" id="" class="form-control" style="display:inline-block; width: auto">
-                    <option value="">Periode</option>
-                    <option value="">Disposal B</option>
-                </select> --}}
             </div>
             <h1 class="title">Record Time Sheet</h1>
             <div class="card">
@@ -44,9 +40,11 @@
                                     <td>Project Area</td>
                                     <td>:</td>
                                     <td>
-                                        <select id="filterProject" name="" id="" class="form-control">
-                                            <option value="">Area001</option>
-                                            <option value="">Area002</option>
+                                        <select id="filterArea" name="" id="" class="form-control">
+                                            <option value="">Semua</option>
+                                            @foreach($areas as $area)
+                                            <option value="{{$area->id}}" data-content="{{$area->toJson()}}">{{$area->name}}</option>
+                                            @endforeach
                                         </select>
                                     </td>
                                 </tr>

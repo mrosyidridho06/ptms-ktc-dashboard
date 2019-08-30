@@ -42,6 +42,8 @@
     
     var deleteDisposal = function(){
         var form = $('#delete-form')
+        console.info('%c ima here')
+        console.log(form)
         form.attr('action', form.attr('action')+'/'+$(this).data('id'))
     }
     
@@ -49,7 +51,6 @@
         // $('#do_connect').on('click', checkConnection)
 
         if($('#table__disposals').length){
-            $('#table__disposals').find('.delete_disposal').on('click', deleteDisposal);
 
             var buttonAction = function(a,b,data){
                 return `
@@ -61,7 +62,7 @@
                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
                         <a class="dropdown-item" href="/disposal/${data.id}"><i class="fa fa-eye"></i> Detail</a>
                         <a class="dropdown-item" href="/disposal/${data.id}/edit"><i class="fa fa-pencil"></i> Edit</a>
-                        <a class="dropdown-item ${data.is_deleteable ? 'delete_dispsoal' : 'disabled'}" href="#" ${data.is_deleteable ? 'data-toggle="modal" data-target="#modal_delete" data-id="'+data.id+'"' : ''}><i class="fa fa-trash"></i> Hapus</a>
+                        <a class="dropdown-item ${data.is_deleteable ? 'delete_disposal' : 'disabled'}" href="#" ${data.is_deleteable ? 'data-toggle="modal" data-target="#modal_delete" data-id="'+data.id+'"' : ''}><i class="fa fa-trash"></i> Hapus</a>
                         <a class="dropdown-item" href="/area/create?disposal=${data.id}"><i class="fa fa-bandcamp"></i> Tambahkan ke area</a>
                     </div>
                 </div>
@@ -80,6 +81,8 @@
                     { data: 'status', name: 'status'},
                     { data: 'action', orderable: false, render: buttonAction  },
                 ]
+            }).on('draw.dt', function(){
+                $('#table__disposals').find('.delete_disposal').on('click', deleteDisposal);
             })
         }
     }

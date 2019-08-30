@@ -8,16 +8,7 @@
             </div>
             <h1 class="title">Edit {{$disposal->name}}</h1>
 
-            @if(session('success'))
-            <div class="alert alert-success">
-                {{session('success')}}
-            </div>
-            @endif
-            @if(session('error'))
-            <div class="alert alert-danger">
-                {{session('error')}}
-            </div>
-            @endif
+            @include('components.alert')
             
             <div class="card">
                 <form action="{{route('disposal.show', $disposal->id)}}" method="POST" id="create_disposal">

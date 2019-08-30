@@ -25,7 +25,7 @@
                         <dt class="col-sm-3">Status</dt>
                         <dd class="col-sm-9"><span id="status_text" class="text-danger">Berhenti</span></dd>
                     </dl>
-                    <button class="btn btn-primary" id="start_scan"><i class="fa fa-play"></i> Mulai Scan</button>
+                    <button class="btn btn-primary" id="start_scan" disabled><i class="fa fa-play"></i> Mulai Scan</button>
                     <button class="btn btn-danger" id="stop_scan" style="display:none"><i class="fa fa-stop"></i> Berhenti</button>
                     <button class="btn btn-primary" id="sync_button" style="display:none"><i class="fa fa-exchange"></i> SYNC</button>
                     {{-- <div class="float-right">

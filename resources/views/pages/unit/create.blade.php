@@ -16,16 +16,8 @@ $disabled = !$selected_area;
                 <form method="POST" action="{{route('unit.index')}}" id="create__unit">
                     @csrf
                     <div class="card-body">
-                        @if(session('errors'))
-                        <div class="alert alert-danger">
-                            {{session('errors')}}
-                        </div>
-                        @endif
-                        @if(session('success'))
-                        <div class="alert alert-success">
-                            {{session('success')}}
-                        </div>
-                        @endif
+                        @include('components.alert')
+
                         <h3>Area</h3>
                         <div class="form-group">
                             <select class="form-control" id="selectArea" name="area_id" placeholder="Masukkan ID Unit" @if(!$selected_area) disabled @endif>
@@ -63,37 +55,64 @@ $disabled = !$selected_area;
                             <div class="input-group mb-3">
                                 {{-- <input type="text" class="form-control" name="tag" id="scan_result" aria-describedby="emailHelp" placeholder="ID Tag"> --}}
                                 @if(config('app.sync'))
-                                <input type="text" class="form-control" name="tag" id="scan_result" aria-describedby="emailHelp" placeholder="ID Tag" readonly>
+                                <input type="text" class="form-control @error('tag') is-invalid @enderror" name="tag" id="scan_result" aria-describedby="emailHelp" placeholder="ID Tag" readonly>
                                 <div class="input-group-prepend">
-                                    <button class="btn btn-success" type="button" id="get_tag" @if($disabled) disabled @endif><i class="fa fa-qrcode"></i> SCAN TAG</button>
+                                    <button class="btn btn-success" type="button" id="get_tag" disabled><i class="fa fa-qrcode"></i> SCAN TAG</button>
                                 </div>
                                 @else
-                                <input type="text" class="form-control" name="tag" id="scan_result" aria-describedby="emailHelp" placeholder="ID Tag">
+                                <input type="text" class="form-control @error('tag') is-invalid @enderror" name="tag" id="scan_result" aria-describedby="emailHelp" placeholder="ID Tag">
                                 @endif
+                                @error('tag')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
                             </div>                                      
                             <small id="scan_status" class="form-text text-muted">Klik tombol Scan Tag untuk mendapatkan id tag.</small>
                         </div>
                         <div class="form-group row">
                             <div class="col-md-6">
                                 <label for="exampleInputPassword1">ID UNIT</label>
-                                <input type="text" name="code" class="form-control input_scan" id="exampleInputPassword1" placeholder="Masukkan ID Unit">
+                                <input type="text" name="code" class="form-control input_scan @error('code') is-invalid @enderror" id="exampleInputPassword1" placeholder="Masukkan ID Unit">
+                                @error('code')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="exampleInputPassword1">Nama</label>
-                                    <input type="text" name="name" class="form-control input_scan" id="exampleInputPassword1" placeholder="Masukkan Nama Unit">
+                                    <input type="text" name="name" class="form-control input_scan @error('name') is-invalid @enderror" id="exampleInputPassword1" placeholder="Masukkan Nama Unit">
+                                    @error('name')
+                                        <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
                                 </div>
                             </div>
                         </div>
                         <div class="form-group row">
                             <div class="col-md-6">
                                 <label for="exampleInputPassword1">Jenis</label>
-                                <input type="text" name="type" class="form-control input_scan" id="exampleInputPassword1" placeholder="Masukkan Jenis Unit">
+                                <input type="text" name="type" class="form-control input_scan @error('type') is-invalid @enderror" id="exampleInputPassword1" placeholder="Masukkan Jenis Unit">
+
+                                @error('type')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="exampleInputPassword1">Produksi (BCM)</label>
-                                    <input type="number" name="loaded" class="form-control input_scan" id="exampleInputPassword1" placeholder="Masukkan Muatan">
+                                    <input type="number" name="loaded" class="form-control input_scan @error('loaded') is-invalid @enderror" id="exampleInputPassword1" placeholder="Masukkan Muatan">
+
+                                    @error('loaded')
+                                        <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
                                 </div>
                             </div>
                         </div>
@@ -108,7 +127,14 @@ $disabled = !$selected_area;
                             <tr>
                                 <td>{{$shift->name}} <div class="pull-right"><b>{{$shift->start}}-{{$shift->end}}</b></div></td>
                                 <td>:</td>
-                                <td><input class="form-control input_scan" type="text" name="supir_{{$shift->name}}" id="" placeholder="Masukkan Nama Supir"></td>
+                                <td>
+                                    <input class="form-control input_scan @error('supir_'.$shift->name) is-invalid @enderror" type="text" name="supir_{{$shift->name}}" id="" placeholder="Masukkan Nama Supir">
+                                    @error('supir_'.$shift->name)
+                                        <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </td>
                             </tr>
                             @endforeach
                         </table>

@@ -93,8 +93,8 @@ class Unit extends Model
     
     public function updateSync($attributes)
     {
-        $disposal = $this->area->disposal->host;
-        $client = new Client(['base_uri' => $disposal], [
+        $disposal = $this->area->disposal;
+        $client = new Client(['base_uri' => $disposal->host], [
             'request.options' => ['exceptions' => false]
         ]);
 
@@ -106,7 +106,7 @@ class Unit extends Model
             $this->fill($attributes)->save();
         } 
         catch (\Throwable $th) {
-            request()->session()->flash('errors', 'Mengedit gagal, Gagal terhubung dengan disposal '.$disposal);
+            request()->session()->flash('errors', 'Mengedit gagal, Gagal terhubung dengan disposal <u>'.$disposal->name . '</u> host: '. $disposal->host);
         }
     }
     
@@ -138,7 +138,7 @@ class Unit extends Model
             $this->delete();
         } 
         catch (\Throwable $th) {
-            request()->session()->flash('errors', 'Menghapus gagal, Gagal terhubung dengan disposal '.$disposal);
+            request()->session()->flash('errors', 'Menghapus gagal, Gagal terhubung dengan disposal <u>'.$disposal->name . '</u> host: '. $disposal->host);
         }
     }
 }

@@ -115,7 +115,7 @@
                             </table> --}}
                             <div class="card flex-row flex-wrap">
                                 <div class="card-header margin-balance border-0 flex-row justify-content-center margin">
-                                    <img src="//placehold.it/50" alt="">
+                                    <img src="{{asset('images/home.png')}}" alt="" style="height:50px">
                                 </div>
                                 <div class="card-body px-2">
                                     <h4 class="card-title">Ritasi</h4>
@@ -130,7 +130,7 @@
                             </div>
                             <div class="card flex-row flex-wrap">
                                 <div class="card-header margin-balance border-0 flex-row justify-content-center margin">
-                                    <img src="//placehold.it/50" alt="">
+                                    <img src="{{asset('images/manufacture.png')}}" alt="" style="height:50px">
                                 </div>
                                 <div class="card-body px-2">
                                     <h4 class="card-title">Produksi (BCM)</h4>

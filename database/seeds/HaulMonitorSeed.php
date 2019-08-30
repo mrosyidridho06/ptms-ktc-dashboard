@@ -24,6 +24,8 @@ class HaulMonitorSeed extends Seeder
                     $haul->disposal_id = $unit->area->disposal->id;
                     $haul->front_loading = $unit->area->front_loading;
                     $haul->loaded = $unit->loaded;
+                    $haul->distance = $unit->area->distance;
+                    $haul->driver = $unit->driver->name;
                     $haul->date_in_disposal = now()->subDays(10 - $j);
                     $haul->save();
                 }

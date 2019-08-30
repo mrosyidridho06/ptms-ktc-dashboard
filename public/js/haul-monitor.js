@@ -37,7 +37,7 @@
         var datatable = $('#haulMonitor').DataTable({
             processing: true,
             serverSide: true,
-            ajax: '/haul-monitor/_index',
+            ajax: window.location.href,
             order: [[4, 'desc']],
             columns: [
                 // { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
@@ -59,25 +59,26 @@
         socket.on('connect', function(){
             console.log('connected')
             socket.emit('monitor', 'check')
+            buttonStartScan.prop('disabled', false)
             $("#status_text").addClass('text-success').removeClass('text-danger').html('Berhasil terhubung ke disposal')
         })
         
         socket.on('scanned', function(response){
             console.log("TCL: init -> response", response)
-            if(response.sync_status){
+            if(response.data.sync_status){
                 buttonSync.show()
             }else{
                 buttonSync.hide()
             }
 
-            if(!response.sql_status){
+            if(!response.data.sql_status){
                 $('#status_text').addClass('text-danger').removeClass('text-success').html('Database Error')
                 return
             }else{
                 $('#status_text').removeClass('text-danger').addClass('text-success').html('Monitoring...')
             }
 
-            if(buttonStartScan.is(':visible') && response.status && response.sql_status){
+            if(buttonStartScan.is(':visible') && response.data.status && response.data.sql_status){
                 $('#status_text').removeClass('text-danger').addClass('text-success').html('Monitoring...')
                 buttonStartScan.hide()
                 buttonStopScan.show()
@@ -93,9 +94,16 @@
             buttonStopScan.hide()
         })
 
-        socket.on('monitor', function(data){
-            console.log("CHECK MONITIRTCL: init -> data", data)
-            if(data.status){
+        socket.on('monitor', function(response){
+            console.log("TCL: init -> response", response)
+            if(response.status == 'error'){
+                $('#status_text').addClass('text-danger').removeClass('text-success').html(response.message)
+                buttonStartScan.find('i').addClass('fa-play').removeClass('fa-spinner').removeClass('fa-spin')
+                swal('Error', response.message, 'error')
+                return;
+            }
+            
+            if(response.data.status){
                 $('#status_text').removeClass('text-danger').addClass('text-success').html('Monitoring...')
                 buttonStartScan.hide()
                 buttonStopScan.show()
@@ -106,7 +114,7 @@
                 buttonStopScan.hide()
             }
 
-            if(data.sync_status){
+            if(response.data.sync_status){
                 buttonSync.show()
             }else{
                 buttonSync.hide()

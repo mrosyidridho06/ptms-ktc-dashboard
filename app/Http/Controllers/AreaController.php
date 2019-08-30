@@ -26,14 +26,14 @@ class AreaController extends Controller
         }
         
         $disposals = Disposal::all();
-        $areas = Area::paginate();
+        $areas = $this->model->paginate();
         
         return view('pages.area.index', compact('disposals', 'areas'));
     }
 
     public function getDatatables()
     {
-        return Datatables::of(Area::query())->addIndexColumn()->make(true);
+        return Datatables::of($this->model->query())->addIndexColumn()->make(true);
     }
 
     /**
@@ -61,21 +61,17 @@ class AreaController extends Controller
      */
     public function store(Request $request)
     {
+        $this->validate($request, [
+            'name' => 'required',
+            'front_loading' => 'required',
+            'distance' => 'required|numeric'
+        ]);
+
         $area = $this->model->create($request->only($this->model->getFillable()));
 
         return redirect()->back()->withSuccess($area->name.' berhasil ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
 
     /**
      * Show the form for editing the specified resource.
@@ -87,9 +83,8 @@ class AreaController extends Controller
     {
         $disposals = Disposal::all();
         $selected_disposal = $disposals->first();
-        $areas = Area::where('id',$id)->first();
+        $areas = $this->model->where('id',$id)->first();
         return view('pages.area.edit', compact('areas','disposals','selected_disposal'));
-
     }
 
     /**
@@ -99,9 +94,17 @@ class AreaController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, Area $area)
     {
-        //
+        $this->validate($request, [
+            'name' => 'required',
+            'disposal_id' => 'required',
+            'front_loading' => 'required',
+            'distance' => 'required|numeric'
+        ]);
+
+        $area->fill($request->all())->save();
+        return redirect()->back()->withSuccess('Area Berhasil diperbarui');
     }
 
     /**
@@ -110,9 +113,9 @@ class AreaController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy(Area $area)
     {
-       Area::where('id',$id)->delete();
-       return redirect()->back();
+       $area->delete();
+       return redirect()->back()->withSuccess($area->name . ' berhasil dihapus');
     }
 }

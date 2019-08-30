@@ -6,7 +6,7 @@
             'filterDistance': [8]
         }
 
-        var q = hourly
+        var q = dtTable
         
         Object.keys(filterable).map(function(key){
             var value = $('#'+key).val()
@@ -15,6 +15,45 @@
                 q = q.columns(filterable[key]).search(value)
         })
         q.draw()
+    }
+
+    var getFilterValue = function(){
+        var periode = $('#filterDate').data("daterangepicker")
+
+        return {
+            shift: $('#filterShift').val(),
+            start_date: periode.startDate.format('DD-MM-Y'),
+            end_date: periode.endDate.format('DD-MM-Y')
+        }
+    }
+    
+    var exportReport = function(typeReport, typeDocument){
+        var filters = getFilterValue();
+        var params = '';
+        Object.keys(filters).map(function(key, index){
+            if(filters[key] !== ''){
+                params += '&'+key+'='+filters[key]
+            }
+        })
+        var url = window.location.pathname+'?export='+typeDocument + params
+        window.location.replace(url)
+        
+    }
+    
+    var onSelectFilterArea = function(){
+        var data = $(this).find(':selected').data('content');
+        console.log("TCL: onSelectFilterArea -> data", data)
+        
+        if(data == undefined){
+            $('#filterDisposal').val('').trigger('change')
+            $('#filterFrontLoading').val('')
+            $('#filterDistance').val('')
+            return
+        }
+        
+        $('#filterDisposal').val(data.disposal_id).trigger('change')
+        $('#filterFrontLoading').val(data.front_loading)
+        $('#filterDistance').val(data.distance)
     }
 
     function _handleCreateReportHourly(){
@@ -29,12 +68,7 @@
                 ajax: {
                     url: '/report/hourly',
                     data: function(data){
-                        var periode = $('#filterDate').data("daterangepicker")
-                        data.filters = {
-                            shift: $('#filterShift').val(),
-                            start_date: periode.startDate.format('DD-MM-Y'),
-                            end_date: periode.endDate.format('DD-MM-Y')
-                        }
+                        data.filters = getFilterValue()
                     },
                     dataSrc: function(response){
                         var aggr = response.aggr
@@ -47,10 +81,10 @@
                 order: [[4, 'desc']],
                 dom: 'Bfrtip',
                 searching: true,
-                buttons: [
-                    'excel',
-                    'pdf'
-                ],
+                // buttons: [
+                //     'excel',
+                //     'pdf'
+                // ],
                 fixedHeader: {
                     header: true,
                     footer: true
@@ -58,6 +92,7 @@
                 iDisplayLength: 15,
                 columns: [
                     { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
+                    // { data: 'row_number', name: 'row_number',orderable: false, searchable: false},
                     { data: 'hour', name:'hour' },
                     { data: 'date', name: 'date' },
                     { data: 'tag', name:'tag' },
@@ -73,7 +108,9 @@
 
         var showModalRitasi = function(){
             var data = $(this).data('content');
-            var url = '/report/hourly/' + data.row_number
+            var hour = data.hour.substr(0, data.hour.indexOf(' -'))
+            var url = '/report/hourly/detail?tag='+data.tag+'&date=' + data.date + '&hour=' + hour + '&disposal_id=' + data.disposal_id
+
             console.log("TCL: showModalRitasi -> url", url)
             $("#detail__tag").html(data.tag)
             $('#detail__operator').html(data.operator)
@@ -100,31 +137,10 @@
             })
         }
         
-        var onSelectFilterArea = function(){
-            var data = $(this).find(':selected').data('content');
-            
-            if(data == undefined){
-                $('#filterDisposal').val('').trigger('change')
-                $('#filterFrontLoading').val('')
-                $('#filterDistance').val('')
-                return
-            }
-            
-            $('#filterDisposal').val(data.disposal_id).trigger('change')
-            $('#filterFrontLoading').val(data.front_loading)
-            $('#filterDistance').val(data.distance)
-        }
 
-        var exportData = 
+        window.dtTable = createDataTableHourly()
         
-        $('#filterButton').click(searchReportHourly)
-        $('#filterDate').daterangepicker()
-        $("#filterArea").on('change', onSelectFilterArea)
-        $('[data-toggle=export]').on('click', exportData)
-        
-        window.hourly = createDataTableHourly()
-        
-        hourly.on('draw.dt', function(){
+        dtTable.on('draw.dt', function(){
             $('.show__detail_ritasi').on('click', showModalRitasi)
         })
 
@@ -150,6 +166,16 @@
     }
     
     $(document).ready(function(){
+        $('#filterDate').daterangepicker()
+
+        $('[data-toggle=export]').on('click', function(){
+            exportReport('hourly', $(this).data('type'))
+        })
+
+
+        $('#filterButton').click(searchReportHourly)
+        $("#filterArea").on('change', onSelectFilterArea)
+
         if($('#table__report-hourly').length){
             _handleCreateReportHourly()
         }

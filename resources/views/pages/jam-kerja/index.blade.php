@@ -5,11 +5,7 @@
     <div class="row justify-content-center">
         <div class="col-md-12">
             <h1 class="title">Pengaturan Jam Kerja</h1>
-            @if(session('success'))
-            <div class="alert alert-success">
-                {{session('success')}}
-            </div>
-            @endif
+            @include('components.alert')
             <div class="card">
                 <form action="{{route('jam-kerja.index')}}" method="POST">
                     @csrf

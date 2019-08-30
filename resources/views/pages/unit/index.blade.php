@@ -24,6 +24,7 @@
                             <tr>
                                 <th>No</th>
                                 <th>KODE TAG</th>
+                                <th>KODE UNIT</th>
                                 <th>NAMA UNIT</th>
                                 <th>JENIS</th>
                                 <th>SUPIR</th>

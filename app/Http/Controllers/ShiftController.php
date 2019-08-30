@@ -20,16 +20,6 @@ class ShiftController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -37,6 +27,18 @@ class ShiftController extends Controller
      */
     public function store(Request $request)
     {
+        $fails = false;
+
+        //validasi
+        foreach($request->all() as $id => $value){
+            $fails = empty($value[0]) || empty($value[1]);
+            if($fails) {
+                return redirect()->back()->withError('Kolom inputan wajib diisi!');
+                break;
+            }
+        }
+
+
         foreach ($request->all() as $id => $value) {
             if($id == '_token') continue;
             $attr = ['start' => $value[0],'end' => $value[1]];
@@ -45,50 +47,5 @@ class ShiftController extends Controller
         }
 
         return redirect()->back()->withSuccess('Berhasil disimpan');
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
     }
 }

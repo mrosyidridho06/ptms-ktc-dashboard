@@ -42,7 +42,7 @@
                     <!-- Right Side Of Navbar -->
                     <ul class="navbar-nav ml-auto">
                         <!-- Authentication Links -->
-                        {{-- @guest
+                        @guest
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a>
                             </li>
@@ -51,8 +51,7 @@
                                     <a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a>
                                 </li>
                             @endif
-                        @else --}}
-
+                        @else
                             <li class="nav-item active">
                                 <a class="nav-link" href="{{url('/')}}"><i class="fa fa-area-chart"></i> {{ __('Dashboard') }}</a>
                             </li>
@@ -98,7 +97,7 @@
                                     </form>
                                 </div>
                             </li>
-                        {{-- @endguest --}}
+                        @endguest
                     </ul>
                 </div>
             </div>
@@ -107,6 +106,9 @@
         <main class="py-4">
             @yield('content')
         </main>
+        <footer style="text-align:center; margin: 10px; margin-bottom:25px; color:rgb(189, 189, 189)">
+            Copyright &copy; 2019 PT Comtelindo &middot; <a style="color:rgb(119, 118, 118)" href="/docs">Dokumentasi</a>
+        </footer>
     </div>
     {{-- <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script> --}}
 {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script> --}}
@@ -118,6 +120,7 @@
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
     <script src="{{asset('/js/socket.io.js')}}"></script>
     <script src="{{asset('/js/socket-client.js')}}"></script>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
     @stack('footer')
 </body>
 </html>

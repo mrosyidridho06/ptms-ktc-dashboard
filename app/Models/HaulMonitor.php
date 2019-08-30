@@ -46,7 +46,6 @@ class HaulMonitor extends Model
                     $periode = [$date->subDays(7), $date];
                 }else{
                     $periode =  [ Carbon::parse($value[0]), Carbon::parse($value[1])];
-                    // dd("asdasd");
                 }
             }else {
                 $date = Carbon::parse($value[0]);

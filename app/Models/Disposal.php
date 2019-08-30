@@ -73,11 +73,9 @@ class Disposal extends Model
 
         try {
             $response = $client->post("/api/info", $options);
-            // dd($response);
             $this->setStatus(true);
             return true;
         } catch (\Exception $e) {
-            // dd($e);
             $this->setStatus(false, $e->getMessage());
             return false;
         }
@@ -91,12 +89,12 @@ class Disposal extends Model
 
         $this->delete();
         if(\config('app.sync') == false) return false;
-        request()->session()->flush('success', $disposal->name.' berhasil dihapus');
         
         try {
             $client->delete('/api/info');
+            request()->session()->flash('success', $this->name.' berhasil dihapus');
         } catch (\Throwable $th) {
-            // request()->session()->flash('errors', 'Menghapus gagal, Gagal terhubung dengan disposal ');
+            request()->session()->flash('errors', 'Menghapus gagal, Gagal terhubung dengan disposal <u>'.$this->name . '</u> host: '. $this->host);
         }
     }
 }

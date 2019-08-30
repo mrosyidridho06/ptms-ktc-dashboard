@@ -25,9 +25,7 @@ class DisposalController extends Controller
             return $this->getDatatable();
         }
 
-        $data = [
-            'disposals' => $this->model->paginate()
-        ];
+        $data = ['disposals' => $this->model->paginate()];
 
         return view('pages.disposal.index', $data);
     }
@@ -56,8 +54,8 @@ class DisposalController extends Controller
     public function store(Request $request)
     {
         $this->validate($request, [
-            'name' => 'required',
-            'ip_address' => 'required',
+            'name' => 'required|unique:disposals',
+            'ip_address' => 'required|unique:disposals',
             'port' => 'required'
         ]);
 
@@ -117,7 +115,7 @@ class DisposalController extends Controller
     public function destroy(Disposal $disposal)
     {
         $disposal->deleteSync();
-        return redirect()->back();;
+        return redirect()->back();
     }
 
     public function sync(Disposal $disposal)

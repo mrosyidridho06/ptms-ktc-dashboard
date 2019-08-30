@@ -26,7 +26,7 @@ class UnitController extends Controller
             return $this->getDatatable();
         }
 
-        $units = Unit::paginate();
+        $units = $this->model->paginate();
         return view('pages.unit.index', compact('units'));
     }
 
@@ -36,7 +36,7 @@ class UnitController extends Controller
             abort(404);
         }
         
-        return Datatables::of(Unit::query())
+        return Datatables::of($this->model->query())
                          ->addIndexColumn()
                          ->addColumn('driver_name', function ($unit) {
                             return $unit->driver->name ?? '';
@@ -71,6 +71,17 @@ class UnitController extends Controller
      */
     public function store(Request $request)
     {
+        $this->validate($request, [
+            'area_id' => 'required',
+            'tag' => 'required',
+            'code' => 'required',
+            'name' => 'required',
+            'type' => 'required',
+            'loaded' => 'required',
+            'supir_Pagi' => 'required',
+            'supir_Malam' => 'required',
+        ]);
+        
         $this->model->createSync($request->all());
         return redirect()->back()->withSuccess('Unit berhasil ditambahkan');
     }
@@ -81,9 +92,9 @@ class UnitController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(Unit $unit)
     {
-        //
+        return view('pages.unit.detail', compact('unit'));
     }
 
     /**
