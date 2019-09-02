@@ -127,7 +127,8 @@ class UnitController extends Controller
      */
     public function update(Request $request, Unit $unit)
     {
-        $unit->updateSync($request->only($this->model->getFillable()));
+        $unit->updateSync($request->all());
+        // $unit->updateSync($request->only($this->model->getFillable()));
         return redirect()->back();
     }
 

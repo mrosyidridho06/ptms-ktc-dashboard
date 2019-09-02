@@ -41,41 +41,34 @@
                     <table class="table display compact table-striped table-bordered" id="haulMonitor">
                         <thead class="thead-dark">
                             <tr>
-                                {{-- <th>No</th> --}}
-                                <th>ID TAG</th>
-                                <th>SUPIR</th>
-                                <th>UNIT HOULER</th>
-                                <th>DISPOSAL</th>
+                                <th>UNIT HAULER</th>
+                                <th>DATE IN DISPOSAL</th>
+                                <th>DRIVER</th>
                                 <th>FRONT LOADING</th>
                                 <th>LOADED (BCM)</th>
-                                <th>DATE IN DISPOSAL</th>
-                                {{-- <th>TIME IN DISPOSAL</th> --}}
-                                {{-- <th>ACTION</th> --}}
+                                <th>UNIT LOADER</th>
+                                <th>UNIT OPERATOR</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {{-- @for ($i = 3; $i >= 1; $i--)
+                        </tbody>
+                        <tfoot>
                             <tr>
-                                <td>{{$i}}</td>
-                                <td>AREA00{{$i}}</td>
-                                <td>DISPOSAL TAMBANG{{$i}}</td>
-                                <td>FL0{{$i}}</td>
-                                <td>{{$i}}0 m</td>
-                                <td>{{$i}}0 m</td>
-                                <td>{{$i}}0 m</td>
-                                <td class="text-center">
-                                    <div class="dropdown">
-                                        <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                            Pilih Aksi
-                                        </button>
-                                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                            <a class="dropdown-item" href="#"><i class="fa fa-eye"></i> Detail</a>
+                                <td colspan="7">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            Total Ritasi: <input type="text" name="" id="totalRitasi" disabled>
+                                        </div>
+                                        <div class="col-md-4">
+                                            Total Production: <input type="text" name="" id="totalProduksi" disabled>
+                                        </div>
+                                        <div class="col-md-4">
+                                            Avg. Distance: <input type="text" name="" id="totalDistance" disabled>
                                         </div>
                                     </div>
                                 </td>
                             </tr>
-                            @endfor --}}
-                        </tbody>
+                        </tfoot>
                     </table>
                     @else
                     @include('components.alert-disposal')                    
@@ -88,10 +81,10 @@
 
 
 @push('header')
-<link rel="stylesheet" href="//cdn.datatables.net/1.10.7/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="{{asset('/css/jquery.dataTables.min.css')}}">
 @endpush
 @push('footer')
-<script src="//cdn.datatables.net/1.10.7/js/jquery.dataTables.min.js"></script>
+<script src="{{asset('/js/jquery.dataTables.min.js')}}"></script>
 <script src="{{asset('js/haul-monitor.js')}}"></script>
 @endpush
 

@@ -2,8 +2,8 @@
     var searchReportHourly = function(){
         var filterable = {
             'filterSearch': [3],
-            'filterOperator': [5],
-            'filterDistance': [8]
+            'filterOperator': [4],
+            'filterDistance': [7]
         }
 
         var q = dtTable
@@ -95,12 +95,13 @@
                     // { data: 'row_number', name: 'row_number',orderable: false, searchable: false},
                     { data: 'hour', name:'hour' },
                     { data: 'date', name: 'date' },
-                    { data: 'tag', name:'tag' },
+                    // { data: 'tag', name:'tag' },
                     { data: 'unit', name: 'unit' },
                     { data: 'operator', name: 'operator' },
                     { data: 'ritasi', name: 'ritasi' },
                     { data: 'distance', name: 'distance' },
                     { data: 'loaded', name: 'loaded' },
+                    // { data: 'loaded', name: 'loaded' },
                     { data: 'action', render: (data, type, row) => buttonDetailRitasi(row), searchable: false },
                 ]
             })

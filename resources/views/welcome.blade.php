@@ -6,23 +6,17 @@
     <div class="text-right">
         <input type="text" id="filterPeriode" name="periode" class="form-control" value="" style="display:inline-block; width:auto" />
 
-        {{-- <select name="" id="" class="form-control" style="display:inline-block; width:auto;" aria-placeholder="Shift">
-            <option value="0">Periode</option>
-            <option value="0">Pagi</option>
-            <option value="0">Siang</option>
-            <option value="0">Malam</option>
-        </select> --}}
-        <select name="" id="" class="form-control" style="display:inline-block; width:auto" aria-placeholder="Shift">
+        {{-- <select name="" id="" class="form-control" style="display:inline-block; width:auto" aria-placeholder="Shift">
             <option value="0">Shift</option>
             <option value="0">Pagi</option>
             <option value="0">Siang</option>
             <option value="0">Malam</option>
-        </select>
-        <select name="" id="" class="form-control" style="display:inline-block; width:auto">
+        </select> --}}
+        {{-- <select name="" id="" class="form-control" style="display:inline-block; width:auto">
             <option value="0">Unit A</option>
             <option value="0">Unit B</option>
             <option value="0">Unit C</option>
-        </select>
+        </select> --}}
         <br>
         <br>
     </div>
@@ -157,11 +151,11 @@
                                         <option value="{{$disposal->id}}" data-content="{{$disposal->host}}">{{$disposal->name}}</option>
                                         @endforeach
                                     </select>
-                                    <select name="" id="" class="form-control" style="display:inline-block">
+                                    {{-- <select name="" id="" class="form-control" style="display:inline-block">
                                         <option value="0">Daily</option>
                                         <option value="0">Weekly</option>
                                         <option value="0">Annualy</option>
-                                    </select>
+                                    </select> --}}
                                 </div>
                             </div>
                             <canvas id="myChart" width="400" height="200"></canvas>

@@ -76,4 +76,9 @@ class ReportHourly extends Model
         }
         return $start . ' - ' . $end;
     }
+
+    public function getDistanceAttribute($value)
+    {
+        return (int) $value;
+    }
 }

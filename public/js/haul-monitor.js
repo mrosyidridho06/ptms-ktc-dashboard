@@ -37,17 +37,29 @@
         var datatable = $('#haulMonitor').DataTable({
             processing: true,
             serverSide: true,
-            ajax: window.location.href,
+            ajax: {
+                url: window.location.href,
+                dataSrc: function(response){
+                    var aggr = response.aggr
+                    $('#totalRitasi').val(aggr.total_ritasi)
+                    $('#totalProduksi').val(aggr.total_produksi)
+                    $('#totalDistance').val(aggr.total_distance)
+                    return response.data
+                }
+            },
             order: [[4, 'desc']],
             columns: [
                 // { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
-                { data: 'tag' },
+                // { data: 'tag' },
+                { data: 'unit_code' , name: 'unit_code'},
+                { data: 'date_in_disposal', name: 'date_in_disposal' },
                 { data: 'driver' },
-                { data: 'unit_name', name: 'unit_name' },
-                { data: 'disposal_name' },
+                // { data: 'unit_name', name: 'unit_name' },
+                // { data: 'disposal_name' },
                 { data: 'front_loading', name: 'front_loading' },
                 { data: 'loaded', name: 'loaded' },
-                { data: 'date_in_disposal', name: 'date_in_disposal' },
+                { data: 'unit_loader', render: () => '-' },
+                { data: 'unit_operator', render: () => '-' },
             ]
         })
         console.log("TCL: init -> datatable", datatable)

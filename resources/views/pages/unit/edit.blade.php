@@ -52,7 +52,7 @@ $disabled = !$selected_area;
                         <div class="form-group">
                             <label for="exampleInputEmail1">ID Tag</label>
                             <div class="input-group mb-3">
-                                <input type="text" class="form-control" value="{{$unit->tag}}" name="tag" id="scan_result" aria-describedby="emailHelp" placeholder="ID Tag" readonly>
+                                <input type="text" class="form-control" value="{{$unit->tag}}" name="tag" id="scan_result" aria-describedby="emailHelp" placeholder="ID Tag">
                             </div>                                      
                         </div>
                         <div class="form-group row">
@@ -67,14 +67,52 @@ $disabled = !$selected_area;
                                 </div>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label for="exampleInputPassword1">Jenis</label>
-                            <input type="text" name="type" class="form-control" id="exampleInputPassword1" placeholder="Masukkan ID Unit"  value="{{$unit->type}}">
+                        
+                        <div class="form-group row">
+                            <div class="col-md-6">
+                                <label for="exampleInputPassword1">Jenis</label>
+                                <input value="{{$unit->type}}" type="text" name="type" class="form-control input_scan @error('type') is-invalid @enderror" id="exampleInputPassword1" placeholder="Masukkan Jenis Unit">
+
+                                @error('type')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                @enderror
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="exampleInputPassword1">Produksi (BCM)</label>
+                                    <input type="number" value="{{$unit->loaded}}" name="loaded" class="form-control input_scan @error('loaded') is-invalid @enderror" id="exampleInputPassword1" placeholder="Masukkan Muatan">
+
+                                    @error('loaded')
+                                        <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
                         {{-- <div class="form-group">
                             <label for="exampleInputPassword1">Operator</label>
                             <input type="text" name="operator" class="form-control" id="exampleInputPassword1" placeholder="Masukkan ID Unit">
                         </div> --}}
+                        <h4>Supir</h4>
+                        <table id="table__list_shift" class="table">
+                            @foreach (\App\Models\Shift::all() as $shift)
+                            <tr>
+                                <td>{{$shift->name}} <div class="pull-right"><b>{{$shift->start}}-{{$shift->end}}</b></div></td>
+                                <td>:</td>
+                                <td>
+                                    <input value="{{$unit->{'driver'.$shift->name}->name}}" class="form-control input_scan @error('supir_'.$shift->name) is-invalid @enderror" type="text" name="supir_{{$shift->name}}" id="" placeholder="Masukkan Nama Supir">
+                                    @error('supir_'.$shift->name)
+                                        <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </td>
+                            </tr>
+                            @endforeach
+                        </table>
                     </div>
                     <div class="card-footer">
                         <div class="text-right">

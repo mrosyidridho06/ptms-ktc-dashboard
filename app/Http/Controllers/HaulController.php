@@ -39,17 +39,29 @@ class HaulController extends Controller
     public function getDatatable()
     {
         $selected_disposal= request()->disposal ? Disposal::find(request()->disposal) : Disposal::first();
-
-        return Datatables::of(HaulMonitor::where('disposal_id', $selected_disposal->id)->whereDate('date_in_disposal', now())->orderBy('date_in_disposal', 'DESC'))
+        
+        $datatable = Datatables::of(HaulMonitor::where('disposal_id', $selected_disposal->id)->whereDate('date_in_disposal', now())->orderBy('date_in_disposal', 'DESC'))
                          ->addIndexColumn()
                          ->addColumn('unit_name', function ($haul) {
                             return $haul->unit->name ?? '';
                         })
+                        ->addColumn('unit_code', function ($haul) {
+                           return $haul->unit->code ?? '';
+                       })
                          ->addColumn('disposal_name', function ($haul) {
                             return $haul->disposal->name ?? '';
                          })
-                         ->rawColumns(['unit_name', 'disposal_name'])
-                         ->make(true);
+                         ->rawColumns(['unit_name', 'disposal_name']);
+
+        $queryDT = $datatable->getQuery();
+        $additional = [
+            'aggr' => [
+                'total_ritasi' => $queryDT->count('id'),
+                'total_produksi' => $queryDT->sum('loaded'),
+                'total_distance' => $queryDT->sum('distance')
+            ]
+        ];
+        return $datatable->with($additional)->make(true);
     }
 
     public function getAggr(Request $request)

@@ -87,7 +87,6 @@ class Unit extends Model
             $unit->setStatus(true);
         } catch (\Exception $e) {
             $unit->setStatus(false, $e->getMessage());
-            dd($e);
         }
     }
     
@@ -99,6 +98,13 @@ class Unit extends Model
         ]);
 
         try {
+            $driverPagi = $this->driverPagi;
+            $driverMalam = $this->driverMalam;
+
+            $driverPagi->name = $attributes['supir_Pagi'];
+            $driverPagi->save();
+            $driverMalam->name = $attributes['supir_Malam'];
+            $driverMalam->save();
             if(\config('app.sync')){
                 $options = $this->getOptions($attributes);
                 $client->patch('/api/units/'.$this->tag, $options);
@@ -106,6 +112,7 @@ class Unit extends Model
             $this->fill($attributes)->save();
         } 
         catch (\Throwable $th) {
+            dd($th);
             request()->session()->flash('errors', 'Mengedit gagal, Gagal terhubung dengan disposal <u>'.$disposal->name . '</u> host: '. $disposal->host);
         }
     }
@@ -118,7 +125,10 @@ class Unit extends Model
             'name' => $this->name,
             'type' => $this->type,
             'front_loading' => $this->area->front_loading,
-            'distance' => $this->area->distance
+            'distance' => $this->area->distance,
+            'morning_driver' => $this->driverPagi->name,
+            'night_driver' => $this->driverMalam->name,
+            'loaded' => $this->loaded
         ];
         
         return ['json' => array_merge($default, $attributes)];

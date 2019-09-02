@@ -13,7 +13,10 @@
 
 Auth::routes();
 
-Route::middleware('auth')->group(function(){
+// Route::middleware('auth')->group(function(){
+    // Route::get('/', function(){
+    //     return redirect()->route('haul-monitor.index');
+    // });
     Route::get('/', 'HomeController@dashboard');
     Route::get('/home', 'HomeController@index')->name('home');
     
@@ -32,4 +35,4 @@ Route::middleware('auth')->group(function(){
     Route::get('/report/hourly/detail', 'ReportController@hourlyDetail');
     Route::get('/report/timesheet', 'ReportController@timesheet')->name('report.time-sheet');
     Route::resource('jam-kerja', 'ShiftController');
-});
+// });

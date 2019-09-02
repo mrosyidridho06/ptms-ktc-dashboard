@@ -33,6 +33,11 @@ class HaulMonitor extends Model
         return $this->belongsTo(Disposal::class, 'disposal_id');
     }
 
+    public function getDateInDisposalAttribute($value)
+    {
+        return \Carbon\Carbon::parse($value)->format('H:i');
+    }
+
     public static function getPeriode($request)
     {
         $value = json_decode($request->query('periode'));

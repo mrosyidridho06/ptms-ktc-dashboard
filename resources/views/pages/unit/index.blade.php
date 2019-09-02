@@ -104,11 +104,11 @@
 </style>
 @endpush
 @push('footer')
-<script src="//cdn.datatables.net/1.10.7/js/jquery.dataTables.min.js"></script>
+<script src="{{asset('/js/jquery.dataTables.min.js')}}"></script>
 {{-- <script src="{{asset('js/haul-monitor.js')}}"></script> --}}
 <script src="{{asset('js/unit.js')}}"></script>
 @endpush
 @push('header')
-<link rel="stylesheet" href="//cdn.datatables.net/1.10.7/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="{{asset('css/jquery.dataTables.min.css')}}">
 @endpush
 @endsection

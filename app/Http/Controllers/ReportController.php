@@ -37,7 +37,7 @@ class ReportController extends Controller
             'aggr' => [
                 'total_ritasi' => $queryDT->sum('ritasi'),
                 'total_produksi' => $queryDT->sum('loaded'),
-                'total_distance' => $queryDT->sum('distance')
+                'total_distance' => (int) $queryDT->avg('distance')
             ]
         ];
 

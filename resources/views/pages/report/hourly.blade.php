@@ -48,7 +48,7 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td>Operator</td>
+                                    <td>Driver</td>
                                     <td>:</td>
                                     <td><input id="filterOperator" type="text" name="" id="" class="form-control"></td>
                                 </tr>
@@ -105,12 +105,11 @@
                                 <th>No</th>
                                 <th>HOUR</th>
                                 <th>DATE</th>
-                                <th>ID TAG</th>
                                 <th>UNIT HOULER</th>
-                                <th>OPERATOR</th>
+                                <th>DRIVER</th>
                                 <th>RITASI</th>
-                                <th>LOADED (BCM)</th>
                                 <th>DISTANCE</th>
+                                <th>LOADED (BCM)</th>
                                 <th>#</th>
                             </tr>
                         </thead>
@@ -118,7 +117,7 @@
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="10">
+                                <td colspan="9">
                                     <div class="row">
                                         <div class="col-md-4">
                                             Total Ritasi: <input type="text" name="" id="totalRitasi" disabled>
@@ -153,7 +152,7 @@
             <dl class="row">
                 <dt class="col-sm-3">TAG</dt>
                 <dd class="col-sm-9" id="detail__tag"></dd>
-                <dt class="col-sm-3 text-truncate">OPERATOR</dt>
+                <dt class="col-sm-3 text-truncate">DRIVER</dt>
                 <dd class="col-sm-9" id="detail__operator"></dd>
                 <dt class="col-sm-3">UNIT HOULER</dt>
                 <dd class="col-sm-9" id="detail__unit"></dd>
@@ -179,14 +178,14 @@
 </div>
 
 @push('header')
-<link rel="stylesheet" href="//cdn.datatables.net/1.10.7/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/fixedheader/3.1.5/css/fixedHeader.dataTables.min.css">
+<link rel="stylesheet" href="{{asset('/css/jquery.dataTables.min.css') }}">
+<link rel="stylesheet" href="{{asset('/css/fixedHeader.dataTables.min.css') }}">
 <link rel="stylesheet" href="{{asset('css/jquery-ui.min.css')}}">
 @endpush
 @push('footer')
 <script src="{{asset('js/jquery-ui.min.js')}}"></script>
-<script src="//cdn.datatables.net/1.10.7/js/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script src="{{asset('/js/jquery.dataTables.min.js') }}"></script>
+<script type="text/javascript" src="{{asset('/js/jszip.min.js') }}"></script>
 <script src="{{asset('js/laporan.js')}}"></script>
 @endpush
 
