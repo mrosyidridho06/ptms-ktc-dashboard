@@ -70,27 +70,27 @@
 <div class="modal fade" tabindex="-1" role="dialog" id="modal_delete">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-        <div class="modal-header">
-            <h5 class="modal-title">Hapus Unit</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-        <div class="modal-body">
-            <p>Anda yakin akan menghapus Unit ini ?</p>
-            <div class="alert alert-warning">
-                Pastikan Koneksi dengan disposal terhubung
+            <div class="modal-header">
+                <h5 class="modal-title">Hapus Unit</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+                </button>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-danger" onclick="event.preventDefault();
-            document.getElementById('delete-form').submit();">Hapus</button>
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-            <form id="delete-form" action="{{ route('unit.index') }}" data-url="{{ route('unit.index') }}" method="POST" style="display: none;">
-                @csrf
-                @method('DELETE')
-            </form>
-        </div>
+            <div class="modal-body">
+                <p>Anda yakin akan menghapus Unit ini ?</p>
+                <div class="alert alert-warning">
+                    Pastikan Koneksi dengan disposal terhubung
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" onclick="event.preventDefault();
+                document.getElementById('delete-form').submit();">Hapus</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <form id="delete-form" action="{{ route('unit.index') }}" data-url="{{ route('unit.index') }}" method="POST" style="display: none;">
+                    @csrf
+                    @method('DELETE')
+                </form>
+            </div>
         </div>
     </div>
 </div>

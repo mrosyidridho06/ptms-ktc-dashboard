@@ -9,6 +9,7 @@ use App\Models\Disposal;
 use App\Models\HaulMonitor;
 use App\Models\Area;
 use App\Exports\ReportHourlyExport;
+use App\Models\Unit;
 
 class ReportController extends Controller
 {
@@ -79,7 +80,7 @@ class ReportController extends Controller
 
     public function getDatatableTimesheet()
     {
-        return Datatables::of(HaulMonitor::orderBy('date_in_disposal', 'DESC'))
+        return Datatables::of(HaulMonitor::filters(request()->query('filters'))->orderBy('date_in_disposal', 'DESC'))
                          ->addIndexColumn()
                          ->addColumn('unit_name', function ($haul) {
                             return $haul->unit->name ?? '';
@@ -89,6 +90,15 @@ class ReportController extends Controller
                          })
                          ->rawColumns(['unit_name', 'disposal_name'])
                          ->make(true);
+    }
+
+    public function productivityProblem()
+    {
+    
+        return view('pages.report.productivity-problem', [
+            'areas' => Area::all(),
+            'units' => Unit::all()
+        ]);
     }
 
 }

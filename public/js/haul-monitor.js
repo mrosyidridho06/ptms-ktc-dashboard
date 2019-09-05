@@ -165,5 +165,30 @@
 
     }
     
-    $(document).ready(init)
+    function handlePageSelectDisposal() {
+        $('#btn__select_disposal').click(function(){
+            var disposalID = $('#input__disposal').val()
+            window.location.replace('/haul-monitor/'+disposalID)
+        })
+    }
+
+    function handlePageSetup() {
+        $('#table__list-units').DataTable({
+            pagination: false
+        });
+    }
+
+    $(document).ready(function(){
+        var pages = {
+            '#page__select-disposal': handlePageSelectDisposal,
+            '#page__setup': handlePageSetup
+        }
+
+        Object.keys(pages).forEach(function(index){
+            if($(index).length){
+                pages[index]()
+            }
+
+        })
+    })
 }(jQuery))

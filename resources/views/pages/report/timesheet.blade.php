@@ -13,11 +13,6 @@
                         <div class="col-md-4">
                             <table class="w-100">
                                 <tr>
-                                    <td>Search</td>
-                                    <td>:</td>
-                                    <td><input id="filterSearch" type="text" name="" id="" class="form-control"></td>
-                                </tr>
-                                <tr>
                                     <td>Date</td>
                                     <td>:</td>
                                     <td><input id="filterDate" type="text" name="" id="" class="form-control"></td>
@@ -27,15 +22,11 @@
                                     <td>:</td>
                                     <td>
                                         <select id="filterShift" name="" id="" class="form-control">
-                                            <option value="">Pagi</option>
-                                            <option value="">Malam</option>
+                                            <option value="">Day</option>
+                                            <option value="">Night</option>
                                         </select>
                                     </td>
                                 </tr>
-                            </table>
-                        </div>
-                        <div class="col-md-4">
-                            <table class="w-100">
                                 <tr>
                                     <td>Project Area</td>
                                     <td>:</td>
@@ -43,78 +34,39 @@
                                         <select id="filterArea" name="" id="" class="form-control">
                                             <option value="">Semua</option>
                                             @foreach($areas as $area)
-                                            <option value="{{$area->id}}" data-content="{{$area->toJson()}}">{{$area->name}}</option>
+                                            <option value="{{$area->id}}">{{$area->name}}</option>
                                             @endforeach
                                         </select>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Operator</td>
-                                    <td>:</td>
-                                    <td><input id="filterOperator" type="text" name="" id="" class="form-control"></td>
-                                </tr>
-                                <tr>
-                                    <td>Disposal</td>
-                                    <td>:</td>
-                                    <td>
-                                        <select id="filterDisposal" name="" id="" class="form-control">
-                                            <option value="">Disposal A</option>
-                                            <option value="">Disposal B</option>
-                                        </select>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-                        <div class="col-md-4">
-                            <table class=w-100>
-                                <tr>
-                                    <td>Distance</td>
-                                    <td>:</td>
-                                    <td>
-                                        <input type="text" name="" id="filterDistance" class="form-control">
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Loaded</td>
-                                    <td>:</td>
-                                    <td><input id="filterLoaded" type="text" name="" id="" class="form-control"></td>
-                                </tr>
-                                <tr>
-                                    <td colspan="3">
-                                        <div class="text-right" style="padding-top:5px">
-                                            
-                                            <button class="btn btn-default"><i class="fa fa-undo"></i> Refresh</button>
-                                            <button class="btn btn-primary" id="filterButton"><i class="fa fa-search"></i> Filter</button>
-                                        </div>
                                     </td>
                                 </tr>
                             </table>
                         </div>
                     </div>
                     <br>
-                    <div class="text-right">
-                        <button class="btn-secondary"><i class="fa fa-download"></i> Export to Excel</button>
-                        <button class="btn-secondary"><i class="fa fa-download"></i> Export to PDF</button>
+                    <div class="">
+                        <button class="btn btn-secondary"><i class="fa fa-download"></i> Export to Excel</button>
+                        <button class="btn btn-secondary"><i class="fa fa-download"></i> Export to PDF</button>
                     </div>
                     <br>
                     <table class="table display compact table-striped table-bordered" id="table__report-timesheet">
                         <thead class="thead-dark">
                             <tr>
                                 <th>No</th>
-                                <th>ID TAG</th>
-                                <th>OPERATOR</th>
                                 <th>UNIT HOULER</th>
+                                <th>DATE IN DISPOSAL</th>
+                                <th>DRIVER</th>
                                 <th>DISPOSAL</th>
                                 <th>FRONT LOADING</th>
                                 <th>LOADED (BCM)</th>
-                                <th>DATE IN DISPOSAL</th>
+                                <th>UNIT LOADER</th>
+                                <th>OPERATOR</th>
                             </tr>
                         </thead>
                         <tbody>
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="8">
+                                <td colspan="9">
                                     <div class="row">
                                         <div class="col-md-4">
                                             Total Ritasi: <input type="text" value="150" name="" id="" readonly>

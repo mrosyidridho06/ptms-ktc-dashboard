@@ -38,6 +38,33 @@ class HaulMonitor extends Model
         return \Carbon\Carbon::parse($value)->format('H:i');
     }
 
+    public function scopeFilters($query, $request)
+    {
+        // if($shift = $request['shift']){
+        //     $query = $query->shift($shift);
+        // }
+        if($request['start_date'] && $request['end_date']){
+            $query = $query->periode([
+                $request['start_date'],
+                $request['end_date']
+            ]);
+        }
+
+        return $query;
+    }
+
+    public function scopePeriode($query, $periode)
+    {
+        $periode = array_unique($periode);
+        if(count($periode) == 1){
+            return $query->whereDate('date_in_disposal', Carbon::parse($periode[0]));
+        }
+        return $query->whereBetween(\DB::raw("DATE_FORMAT(date_in_disposal, '%Y-%m-%d')"), [
+            Carbon::parse($periode[0]),
+            Carbon::parse($periode[1]),
+        ]);
+    }
+
     public static function getPeriode($request)
     {
         $value = json_decode($request->query('periode'));

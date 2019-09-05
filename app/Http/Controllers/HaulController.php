@@ -18,14 +18,29 @@ class HaulController extends Controller
      */
     public function index(Request $request)
     {   
-        if(request()->ajax()){
-            return $this->getDatatable();
-        }
-
         return view('pages.haul-monitor.index', [
             'disposals' => Disposal::all(),
             'selected_disposal' => $request->disposal ? Disposal::find($request->disposal) : Disposal::first()
         ]);
+    }
+
+    public function monitor(Request $request, $disposal)
+    {
+        if($request->ajax()){
+            return $this->getDatatable();
+        }
+
+        // return redirect()->route('haul-monitor.setup', $disposal);
+
+        return view('pages.haul-monitor.monitor', [
+            'disposals' => Disposal::all(),
+            'selected_disposal' => $request->disposal ? Disposal::find($request->disposal) : Disposal::first()
+        ]);
+    }
+    
+    public function setup(Disposal $disposal)
+    {
+        return view('pages.haul-monitor.setup', compact('disposal'));
     }
 
     public function laporan(Request $request)
@@ -40,7 +55,12 @@ class HaulController extends Controller
     {
         $selected_disposal= request()->disposal ? Disposal::find(request()->disposal) : Disposal::first();
         
-        $datatable = Datatables::of(HaulMonitor::where('disposal_id', $selected_disposal->id)->whereDate('date_in_disposal', now())->orderBy('date_in_disposal', 'DESC'))
+        if(request()->has('filters')){
+            $query = HaulMonitor::filters(request()->query('filters'))->where('disposal_id', $selected_disposal->id)->orderBy('date_in_disposal', 'DESC');
+        }else {
+            $query = HaulMonitor::where('disposal_id', $selected_disposal->id)->whereDate('date_in_disposal', now())->orderBy('date_in_disposal', 'DESC');
+        }
+        $datatable = Datatables::of($query)
                          ->addIndexColumn()
                          ->addColumn('unit_name', function ($haul) {
                             return $haul->unit->name ?? '';
@@ -58,7 +78,7 @@ class HaulController extends Controller
             'aggr' => [
                 'total_ritasi' => $queryDT->count('id'),
                 'total_produksi' => $queryDT->sum('loaded'),
-                'total_distance' => $queryDT->sum('distance')
+                'total_distance' => (int) $queryDT->avg('distance')
             ]
         ];
         return $datatable->with($additional)->make(true);

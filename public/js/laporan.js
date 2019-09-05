@@ -78,7 +78,10 @@
                         return response.data
                     }
                 },
-                order: [[4, 'desc']],
+                order: [
+                    [4, 'desc'],
+                    [2, 'desc']
+                ],
                 dom: 'Bfrtip',
                 searching: true,
                 // buttons: [
@@ -148,26 +151,38 @@
     }
 
     function _handleCreateReportTimesheet(){
-        window.timesheet = $('#table__report-timesheet').DataTable({
+        window.dtTable = $('#table__report-timesheet').DataTable({
             processing: true,
             serverSide: true,
-            ajax: '/haul-monitor/_index',
-            order: [[4, 'desc']],
+            ajax: {
+                url: '/haul-monitor/_index',
+                data: function(data){
+                    data.filters = getFilterValue()
+                },
+            },
+            order: [
+                // [1, 'desc'],
+                [3, 'asc'],
+            ],
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
-                { data: 'tag' },
-                { data: 'driver' },
+                // { data: 'tag' },
                 { data: 'unit_name', name: 'unit_name' },
+                { data: 'date_in_disposal', name: 'date_in_disposal' },
+                { data: 'driver' },
                 { data: 'disposal_name' },
                 { data: 'front_loading', name: 'front_loading' },
                 { data: 'loaded', name: 'loaded' },
-                { data: 'date_in_disposal', name: 'date_in_disposal' },
+                { data: 'loader', render: () => '-' },
+                { data: 'operator', render: () => '-' },
             ]
         })
     }
     
     $(document).ready(function(){
         $('#filterDate').daterangepicker()
+        
+        $('#filterDate').on('change', searchReportHourly)
 
         $('[data-toggle=export]').on('click', function(){
             exportReport('hourly', $(this).data('type'))

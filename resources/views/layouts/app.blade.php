@@ -57,7 +57,7 @@
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link" href="{{route('haul-monitor.index')}}"><i class="fa fa-area-chart"></i> {{ __('Haul Monitor') }}</a>
+                                <a class="nav-link" href="{{route('haul-monitor.index')}}"><i class="fa fa-area-chart"></i> {{ __('Monitoring') }}</a>
                             </li>
 
                             <li class="nav-item dropdown">
@@ -65,6 +65,7 @@
                                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="laporanMenu">
                                     <a class="dropdown-item" href="{{route('report.record-hourly')}}">Record Hourly</a>
                                     <a class="dropdown-item" href="{{route('report.time-sheet')}}">Record Time Sheet</a>
+                                    <a class="dropdown-item" href="{{route('report.productivity-problem')}}">Record Productivity Problem</a>
                                 </div>
                             </li>
 
