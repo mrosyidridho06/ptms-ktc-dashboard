@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\UnitHouler;
+use App\Models\UnitHoulerTag;
+use DataTables;
+
+class UnitHoulerController extends Controller
+{
+    public function index()
+    {
+        if(request()->ajax()){
+            return Datatables::of(UnitHouler::with('model'))->addIndexColumn()->make(true);
+        }
+
+        return view('pages.unit-houler.index');
+    }
+
+    public function store(Request $request)
+    {
+        $houler = new UnitHouler;
+        $houler->createSync($request->all());
+
+        return response()->json([
+            'data' => $houler,
+            'message' => $houler->id .' berhasil ditambahkan'
+        ]);
+    }
+
+    public function update(Request $request, UnitHouler $houler)
+    {
+        $houler->updateSync($request->all());
+
+        return response()->json([
+            'data' => $houler,
+            'message' => $houler->id . ' berhasil diperbarui'
+        ]);
+    }
+
+    public function destroy(UnitHouler $houler)
+    {
+        $houler->deleteSync();
+        return response()->json([
+            'data' => $houler,
+            'message' => $houler->id . ' berhasil dihapus'
+        ]);
+    }
+
+    public function indexAPI(Request $request)
+    {
+        $houlers = new UnitHouler;
+
+        if($request->has('except')){
+            $houlers = $houlers->where('id', '!=', $request->except);
+        }
+        
+        if($request->has('tags')){
+            if($request->tags == 'false'){
+                $houlers = $houlers->doesnthave('tags');
+            }
+        }
+        
+        return $houlers->get();
+    }
+    
+    public function indexTags(UnitHouler $houler)
+    {
+        return $houler->tags()->orderBy('sequence')->get();
+    }
+
+    public function storeTags(Request $request, UnitHouler $houler)
+    {
+        $houler->saveTags($request->tags, $request->target_move_id);
+        $message = ' berhasil disimpan';
+        if($request->target_move_id){
+            $message = ' berhasil dipindahkan ke ' . $request->target_move_id;
+        }
+        
+        return response()->json([
+            'data' => $houler,
+            'message' => 'Tags untuk ' . $houler->id . $message
+        ]);
+    }
+}

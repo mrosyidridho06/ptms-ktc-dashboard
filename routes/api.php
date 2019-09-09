@@ -16,3 +16,7 @@ use Illuminate\Http\Request;
 Route::middleware('auth:api')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+Route::get('/unit-models', 'UnitModelController@indexAPI');
+Route::get('/unit-brands', 'UnitBrandController@indexAPI');
+Route::get('/unit-houlers', 'UnitHoulerController@indexAPI');

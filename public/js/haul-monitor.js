@@ -174,7 +174,7 @@
 
     function handlePageSetup() {
         $('#table__list-units').DataTable({
-            pagination: false
+            paging: false
         });
     }
 

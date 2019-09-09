@@ -13,8 +13,8 @@ class ShiftSeeder extends Seeder
     public function run()
     {
         $times = [
-            ['Pagi', '08:00', '17:00'],
-            ['Malam', '17:00', '05:00'],
+            ['Day', '08:00', '17:00'],
+            ['Night', '17:00', '05:00'],
         ];
 
         foreach ($times as $time) {

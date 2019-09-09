@@ -118,19 +118,71 @@
                         <thead class="thead-dark">
                             <tr>
                                 <th>No</th>
-                                <th>HOUR</th>
-                                <th>DATE</th>
-                                <th>UNIT HOULER</th>
-                                <th>DRIVER</th>
-                                <th>RITASI</th>
-                                <th>DISTANCE</th>
-                                <th>LOADED (BCM)</th>
-                                <th>#</th>
+                                <th>SUPERVISOR</th>
+                                <th>FOREMAN</th>
+                                <th>PIT</th>
+                                <th>BLOCK</th>
+                                <th>DUMPING</th>
+                                <th>TIPE EXCA</th>
+                                <th>ID EXCA</th>
+                                <th>NAMA OPR.</th>
+                                <th>TIPE</th>
+                                <th>ID HOULER</th>
+                                <th>NAMA DRIVER</th>
+                                <th>SHIFT</th>
+                                <th>JAM</th>
+                                <th>RET</th>
+                                <th>JARAK</th>
+                                <th>VESSEL</th>
+                                <th>BCM</th>
                             </tr>
                         </thead>
                         <tbody>
+                            @php
+                            $datas = [
+                                [
+                                    'exca' => 'EX870LCH-5G',
+                                    'id_exca' => 1336,
+                                    'opr' =>'BAMBANG WICAKSONO',
+                                    'houlers' => [
+                                        ['D16E', '2526', 'PROTOSIUS', '185', 16],
+                                        ['D16E', '2530', 'YUDA', '185', 16],
+                                        ['D16F', '2594', 'RIANTO', '185', 16],
+                                    ]
+                                ]
+                            ];
+                            @endphp
+                            @foreach($datas as $data)
+                                @for($i = 0; $i < count($data['houlers']); $i++)
+                                    @php $no = 1; @endphp
+                                    @foreach([7,8,9,10,12,13,14,15] as $jam)
+                                        @php $ret = random_int(3,10); @endphp
+                                        <tr>
+                                            <td>{{$no}}</td>
+                                            <td>FERDY</td>
+                                            <td>SYAKHRONI</td>
+                                            <td>3</td>
+                                            <td>4</td>
+                                            <td>DISPOSAL A</td>
+                                            <td>{{$data['exca']}}</td>
+                                            <td>{{$data['id_exca']}}</td>
+                                            <td>{{$data['opr']}}</td>
+                                            <td>{{$data['houlers'][$i][0]}}</td>
+                                            <td>{{$data['houlers'][$i][1]}}</td>
+                                            <td>{{$data['houlers'][$i][2]}}</td>
+                                            <td>DAY</td>
+                                            <td>{{$jam}}</td>
+                                            <td>{{$ret}}</td>
+                                            <td>{{$data['houlers'][$i][3]}}</td>
+                                            <td>{{$data['houlers'][$i][4]}}</td>
+                                            <td>{{$ret * $data['houlers'][$i][4]}}</td>
+                                        </tr>
+                                        @php $no++; @endphp
+                                    @endforeach
+                                @endfor
+                            @endforeach
                         </tbody>
-                        <tfoot>
+                        {{-- <tfoot>
                             <tr>
                                 <td colspan="9">
                                     <div class="row">
@@ -146,7 +198,7 @@
                                     </div>
                                 </td>
                             </tr>
-                        </tfoot>
+                        </tfoot> --}}
                     </table>
                 </div>
             </div>
@@ -201,7 +253,14 @@
 <script src="{{asset('js/jquery-ui.min.js')}}"></script>
 <script src="{{asset('/js/jquery.dataTables.min.js') }}"></script>
 <script type="text/javascript" src="{{asset('/js/jszip.min.js') }}"></script>
-<script src="{{asset('js/laporan.js')}}"></script>
+{{-- <script src="{{asset('js/laporan.js')}}"></script> --}}
+<script>
+    jQuery(document).ready(function(){
+        $('#table__report-hourly').DataTable({
+            scrollX: true
+        })
+    })
+</script>
 @endpush
 
 @endsection

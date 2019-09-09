@@ -21,6 +21,48 @@
 
     <link rel="stylesheet" type="text/css" href="{{ asset('css/daterangepicker.css') }}" />
     @stack('header')
+    <style>
+        .tt-query {
+  -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+     -moz-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+          box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+}
+
+.tt-hint {
+  color: #999
+}
+
+.tt-menu {    /* used to be tt-dropdown-menu in older versions */
+  width: 422px;
+  margin-top: 4px;
+  padding: 4px 0;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  -webkit-border-radius: 4px;
+     -moz-border-radius: 4px;
+          border-radius: 4px;
+  -webkit-box-shadow: 0 5px 10px rgba(0,0,0,.2);
+     -moz-box-shadow: 0 5px 10px rgba(0,0,0,.2);
+          box-shadow: 0 5px 10px rgba(0,0,0,.2);
+}
+
+.tt-suggestion {
+  padding: 3px 20px;
+  line-height: 24px;
+}
+
+.tt-suggestion.tt-cursor,.tt-suggestion:hover {
+  color: #fff;
+  background-color: #0097cf;
+
+}
+
+.tt-suggestion p {
+  margin: 0;
+}
+.twitter-typeahead, .tt-hint, .tt-input, .tt-menu { width: 100%; }
+    </style>
 </head>
 <body>
     <div id="app">
@@ -75,10 +117,14 @@
                                 </a>
 
                                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown">
-                                    <a class="dropdown-item" href="{{route('unit.index')}}"><i class="fa fa-truck"></i> {{ __('Unit') }}</a>
-                                    <a class="dropdown-item" href="{{route('disposal.index')}}"><i class="fa fa-bullseye"></i> {{ __('Disposal') }}</a>
-                                    <a class="dropdown-item" href="{{route('area.index')}}"><i class="fa fa-bandcamp"></i> {{ __('Area') }}</a>
-                                    <a class="dropdown-item" href="{{route('jam-kerja.index')}}"><i class="fa fa-clock-o"></i> {{ __('Jam Kerja') }}</a>
+                                    <a class="dropdown-item" href="{{route('disposal.index')}}">Disposal</a>
+                                    <a class="dropdown-item" href="{{route('supervisor.index')}}">Supervisor</a>
+                                    <a class="dropdown-item" href="{{route('foreman.index')}}">Foreman</a>
+                                    <a class="dropdown-item" href="{{route('unit-houler.index')}}">Unit Houler</a>
+                                    <a class="dropdown-item" href="{{route('unit-loader.index')}}">Unit Loader</a>
+                                    <a class="dropdown-item" href="{{route('driver-operator.index')}}">Driver / Operator</a>
+                                    <a class="dropdown-item" href="{{route('front-loading.index')}}">Front Loading</a>
+                                    <a class="dropdown-item" href="{{route('jam-kerja.index')}}">Jam Kerja</a>
                                 </div>
                             </li>
                             <li class="nav-item dropdown">
@@ -117,6 +163,13 @@
     <script type="text/javascript" src="{{asset('js/jquery.min.js')}}"></script>
     <script type="text/javascript" src="{{asset('js/moment.min.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
+    <script>
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+    </script>
     <script src="{{ asset('js/bootstrap.min.js') }}" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
     <script type="text/javascript" src="{{ asset('js/daterangepicker.min.js') }}"></script>
     <script src="{{asset('/js/socket.io.js')}}"></script>

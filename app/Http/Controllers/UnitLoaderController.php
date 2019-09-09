@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\UnitLoader;
+use DataTables;
+
+class UnitLoaderController extends Controller
+{
+    public function index()
+    {
+        if(request()->ajax()){
+            return Datatables::of(UnitLoader::with('model'))->addIndexColumn()->make(true);   
+        }
+        return view('pages.unit-loader.index');
+    }
+
+    public function store(Request $request)
+    {
+        $loader = new UnitLoader;
+        $loader->createSync($request->all());
+
+        return response()->json([
+            'data' => $loader,
+            'message' => $loader->id_exc.' Berhasil ditambahkan'
+        ], 201);
+    }
+
+    public function update(Request $request, UnitLoader $loader)
+    {
+        $loader->updateSync($request->all());
+
+        return response()->json([
+            'data' => $loader,
+            'message' => $loader->id_exc . ' Berhasil diperbarui'
+        ]);
+    }
+
+    public function destroy(UnitLoader $loader)
+    {
+        $loader->deleteSync();
+
+        return response()->json([
+            'data' => $loader,
+            'message' => $loader->id_exc . ' Berhasil dihapus'
+        ]);
+    }
+}

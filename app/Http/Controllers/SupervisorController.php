@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Person;
+use Yajra\Datatables\Datatables;
+
+class SupervisorController extends Controller
+{
+    public function index()
+    {
+        if(request()->ajax()){
+            return Datatables::of(Person::position('supervisor'))->addIndexColumn()->make(true);
+        }
+
+        return view('pages.supervisor.index');
+    }
+
+    public function store(Request $request)
+    {
+        if(!$request->ajax()){
+            abort(404);
+        }
+
+        $supervisor = new Person('supervisor');
+        $supervisor->createSync($request->all());
+
+        return response()->json([
+            'data' => $supervisor,
+            'message' => 'Berhasil ditambahkan'
+        ], 201);
+    }
+
+    public function update(Request $request, Person $supervisor)
+    {
+        $supervisor->fill($request->all());
+        $supervisor->save();
+
+        return response()->json([
+            'data' => $supervisor,
+            'message' => 'Berhasil diperbarui'
+        ]);
+    }
+
+    public function destroy(Person $supervisor)
+    {
+        $supervisor->delete();
+        return response()->json([
+            'data' => $supervisor,
+            'message' => 'Berhasil dihapus'
+        ]);
+    }
+}

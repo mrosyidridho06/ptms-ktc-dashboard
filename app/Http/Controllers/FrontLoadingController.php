@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Disposal;
+use App\Models\FrontLoading;
+use DataTables;
+
+class FrontLoadingController extends Controller
+{
+    public function index(Request $request)
+    {
+        if($request->ajax()){
+            return Datatables::of(FrontLoading::where('disposal_id', $request->disposal_id))->addIndexColumn()->make(true);
+        }
+
+        return view('pages.front-loading.index', [
+            'disposals' => Disposal::all()
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $frontLoading = new FrontLoading;
+        $frontLoading->createSync($request->all());
+
+        return response()->json([
+            'data' => $frontLoading,
+            'message' => 'PIT ' . $frontLoading->pit . ' Blok ' . $frontLoading->blok . ' disposal ' . $frontLoading->disposal->name . ' berhasil ditambahkan'
+        ]);
+    }
+
+    public function update(Request $request, FrontLoading $frontLoading)
+    {
+        $frontLoading->updateSync($request->all());
+
+        return response()->json([
+            'data' => $frontLoading,
+            'message' => 'Berhasil diperbarui'
+        ]);
+    }
+
+    public function destroy(FrontLoading $frontLoading)
+    {
+        $frontLoading->deleteSync();
+
+        return response()->json([
+            'data' => $frontLoading,
+            'message' => 'Berhasil dihapus'
+        ]);
+    }
+}

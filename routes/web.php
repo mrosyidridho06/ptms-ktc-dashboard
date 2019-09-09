@@ -14,16 +14,17 @@
 Auth::routes();
 
 Route::middleware('auth')->group(function(){
-    // Route::get('/', function(){
-    //     return redirect()->route('haul-monitor.index');
-    // });
     Route::get('/', 'HomeController@dashboard')->name('home');
-    // Route::get('/home', 'HomeController@index')->name('home');
     
     Route::resource('/unit', 'UnitController');
     
     Route::resource('/disposal', 'DisposalController');
     Route::post('/disposal/{disposal}/sync', 'DisposalController@sync')->name('disposal.sync');
+
+    Route::get('/front-loading', 'FrontLoadingController@index')->name('front-loading.index');
+    Route::post('/front-loading', 'FrontLoadingController@store');
+    Route::patch('/front-loading/{frontLoading}', 'FrontLoadingController@update');
+    Route::delete('/front-loading/{frontLoading}', 'FrontLoadingController@destroy');
     
     Route::resource('/area', 'AreaController');
     
@@ -33,9 +34,32 @@ Route::middleware('auth')->group(function(){
         Route::get('/', 'HaulController@index')->name('haul-monitor.index');
         Route::get('/{disposal}', 'HaulController@monitor')->name('haul-monitor.monitor');
         Route::get('/{disposal}/setup', 'HaulController@setup')->name('haul-monitor.setup');
-
-        // Route::resource('/haul-monitor', 'HaulController');
     });
+
+    Route::get('/unit-loader', 'UnitLoaderController@index')->name('unit-loader.index');
+    Route::post('/unit-loader', 'UnitLoaderController@store');
+    Route::patch('/unit-loader/{loader}', 'UnitLoaderController@update');
+    Route::delete('/unit-loader/{loader}', 'UnitLoaderController@destroy');
+    
+    Route::get('/unit-houler', 'UnitHoulerController@index')->name('unit-houler.index');
+    Route::post('/unit-houler', 'UnitHoulerController@store');
+    Route::patch('/unit-houler/{houler}', 'UnitHoulerController@update');
+    Route::delete('/unit-houler/{houler}', 'UnitHoulerController@destroy');
+    Route::get('/unit-houler/{houler}/tags', 'UnitHoulerController@indexTags');
+    Route::post('/unit-houler/{houler}/tags', 'UnitHoulerController@storeTags');
+
+    Route::get('/supervisor', 'SupervisorController@index')->name('supervisor.index');
+    Route::post('/supervisor', 'SupervisorController@store');
+    Route::patch('/supervisor/{supervisor}', 'SupervisorController@update');
+    Route::delete('/supervisor/{supervisor}', 'SupervisorController@destroy');
+    
+    Route::get('/foreman', 'ForemanController@index')->name('foreman.index');
+    Route::post('/foreman', 'ForemanController@store');
+    Route::patch('/foreman/{foreman}', 'ForemanController@update');
+    Route::delete('/foreman/{foreman}', 'ForemanController@destroy');
+
+    Route::get('/driver-operator', 'DriverOperatorController@index')->name('driver-operator.index');
+    Route::post('/driver-operator', 'DriverOperatorController@store');
     
     Route::get('/report/hourly', 'ReportController@hourly')->name('report.record-hourly');
     Route::get('/report/hourly/detail', 'ReportController@hourlyDetail');

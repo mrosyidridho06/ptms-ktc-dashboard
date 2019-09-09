@@ -49,6 +49,7 @@
                                         <th rowspan="2">Loader (Exca)</th>
                                         <th rowspan="2">Operator</th>
                                         <th rowspan="2">Front Loading</th>
+                                        <th rowspan="2">#</th>
                                     </tr>
                                     <tr>
                                         <th>Awal</th>
@@ -70,6 +71,7 @@
                                         <td><select name="" id="" class="form-control"><option value="ucok">EXC1234</option></select></td>
                                         <td><select name="" id="" class="form-control"><option value="ucok">ASD</option></select></td>
                                         <td><select name="" id="" class="form-control"><option value="ucok">PIT 3 BLOK 4</option></select></td>
+                                        <td><button class="btn btn-danger btn-sm"><i class="fa fa-close"></i></button></td>
                                     </tr>
                                     @endfor
                                 </tbody>

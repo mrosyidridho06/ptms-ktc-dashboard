@@ -30,7 +30,7 @@ class HaulController extends Controller
             return $this->getDatatable();
         }
 
-        // return redirect()->route('haul-monitor.setup', $disposal);
+        return redirect()->route('haul-monitor.setup', $disposal);
 
         return view('pages.haul-monitor.monitor', [
             'disposals' => Disposal::all(),
