@@ -41,7 +41,7 @@ class Disposal extends Model
 
     public function getIsDeleteableAttribute()
     {
-        return !$this->areas()->exists();
+        return true;
     }
     
     public function setStatus($status, $message = null)
@@ -59,7 +59,10 @@ class Disposal extends Model
         $port = $this->port;
         
         $client = new Client(['base_uri' => $ip_address.':'.$port], [
-            'request.options' => ['exceptions' => false]
+            'request.options' => [
+                'exceptions' => false,
+                'connect_timeout' => 3.14
+            ]
         ]);
         
         $options = [
