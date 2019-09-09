@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-class AddDriverInHaulMonitors extends Migration
+class CreateUnitModelsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,8 +13,11 @@ class AddDriverInHaulMonitors extends Migration
      */
     public function up()
     {
-        Schema::table('haul_monitors', function (Blueprint $table) {
-            $table->string('driver')->after('loaded');
+        Schema::create('unit_models', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('name', 100);
+            $table->enum('category', ['houler', 'loader']);
+            $table->timestamps();
         });
     }
 
@@ -25,8 +28,6 @@ class AddDriverInHaulMonitors extends Migration
      */
     public function down()
     {
-        Schema::table('haul_monitors', function (Blueprint $table) {
-            $table->dropColumn('driver');
-        });
+        Schema::dropIfExists('unit_models');
     }
 }

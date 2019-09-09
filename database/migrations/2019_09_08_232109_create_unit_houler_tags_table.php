@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-class CrateDriverUnitsTable extends Migration
+class CreateUnitHoulerTagsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,15 +13,14 @@ class CrateDriverUnitsTable extends Migration
      */
     public function up()
     {
-        Schema::create('driver_units', function (Blueprint $table) {
+        Schema::create('unit_houler_tags', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->string('name');
-            $table->unsignedBigInteger('unit_id');
-            $table->string('shift');
+            $table->unsignedBigInteger('houler_id');
+            $table->string('tag', 24)->nullable()->unique();
+            $table->unsignedInteger('sequence');
             $table->timestamps();
 
-            $table->foreign('unit_id')->references('id')->on('units');
-            $table->foreign('shift')->references('name')->on('shifts');
+            $table->foreign('houler_id')->references('id')->on('unit_houlers');
         });
     }
 
@@ -32,6 +31,6 @@ class CrateDriverUnitsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('driver_units');
+        Schema::dropIfExists('unit_houler_tags');
     }
 }

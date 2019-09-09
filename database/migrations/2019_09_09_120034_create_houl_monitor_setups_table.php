@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-class AddDistanceToHaulMonitorTable extends Migration
+class CreateHoulMonitorSetupsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,8 +13,9 @@ class AddDistanceToHaulMonitorTable extends Migration
      */
     public function up()
     {
-        Schema::table('haul_monitors', function (Blueprint $table) {
-            $table->bigInteger('distance')->after('front_loading');
+        Schema::create('houl_monitor_setups', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->timestamps();
         });
     }
 
@@ -25,8 +26,6 @@ class AddDistanceToHaulMonitorTable extends Migration
      */
     public function down()
     {
-        Schema::table('haul_monitors', function (Blueprint $table) {
-            $table->dropColumn('distance');
-        });
+        Schema::dropIfExists('houl_monitor_setups');
     }
 }
