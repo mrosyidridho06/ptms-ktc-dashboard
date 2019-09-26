@@ -33,7 +33,13 @@ Route::middleware('auth')->group(function(){
         Route::get('/_aggr', 'HaulController@getAggr');
         Route::get('/', 'HaulController@index')->name('haul-monitor.index');
         Route::get('/{disposal}', 'HaulController@monitor')->name('haul-monitor.monitor');
-        Route::get('/{disposal}/setup', 'HaulController@setup')->name('haul-monitor.setup');
+        Route::get('/{disposal}/setup', 'HaulController@indexSetup')->name('haul-monitor.setup');
+        Route::post('/{disposal}/setup', 'HaulController@storeSetup');
+        Route::get('/{disposal}/setup/latest', 'HaulController@latestSetup');
+        Route::get('/{disposal}/setup/{setup_id}', 'HaulController@detailSetup')->name('haul-monitor.setup.detail');
+        Route::patch('/{disposal}/setup/{setup_id}', 'HaulController@updateSetup');
+        Route::get('/{disposal}/setup/{setup_id}/problem', 'HaulController@addProblem');
+        Route::post('/{disposal}/setup/{setup_id}/problem', 'HaulController@storeProblem');
     });
 
     Route::get('/unit-loader', 'UnitLoaderController@index')->name('unit-loader.index');
@@ -60,10 +66,16 @@ Route::middleware('auth')->group(function(){
 
     Route::get('/driver-operator', 'DriverOperatorController@index')->name('driver-operator.index');
     Route::post('/driver-operator', 'DriverOperatorController@store');
+    Route::patch('/driver-operator/{driverOperator}', 'DriverOperatorController@update');
+    Route::delete('/driver-operator/{driverOperator}', 'DriverOperatorController@destroy');
     
     Route::get('/report/hourly', 'ReportController@hourly')->name('report.record-hourly');
     Route::get('/report/hourly/detail', 'ReportController@hourlyDetail');
     Route::get('/report/timesheet', 'ReportController@timesheet')->name('report.time-sheet');
-    Route::get('/report/productivity-problem', 'ReportController@productivityProblem')->name('report.productivity-problem');
+    Route::get('/report/productivity-problem', 'ProductivityProblemController@index')->name('report.productivity-problem');
+    Route::post('/report/productivity-problem', 'ProductivityProblemController@store')->name('report.productivity-problem');
+    Route::patch('/report/productivity-problem/{problem}', 'ProductivityProblemController@update');
+    Route::delete('/report/productivity-problem/{problem}', 'ProductivityProblemController@delete');
+    Route::get('/report/summary', 'ReportController@summary')->name('report.summary');
     Route::resource('jam-kerja', 'ShiftController');
 });

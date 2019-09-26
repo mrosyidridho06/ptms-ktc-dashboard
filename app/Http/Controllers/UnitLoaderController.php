@@ -18,13 +18,18 @@ class UnitLoaderController extends Controller
 
     public function store(Request $request)
     {
-        $loader = new UnitLoader;
-        $loader->createSync($request->all());
+        if($request->ajax()){
+            $loader = new UnitLoader;
+            $loader->createSync($request->all());
+    
+            return response()->json([
+                'data' => $loader,
+                'message' => $loader->id_exc.' Berhasil ditambahkan'
+            ], 201);
+        }
 
-        return response()->json([
-            'data' => $loader,
-            'message' => $loader->id_exc.' Berhasil ditambahkan'
-        ], 201);
+        \Excel::import(new \App\Imports\UnitLoaderImport, $request->file('file'));
+        return redirect()->back()->withSuccess('Data berhasil diimport');
     }
 
     public function update(Request $request, UnitLoader $loader)
@@ -45,5 +50,10 @@ class UnitLoaderController extends Controller
             'data' => $loader,
             'message' => $loader->id_exc . ' Berhasil dihapus'
         ]);
+    }
+
+    public function indexAPI(Request $request)
+    {
+        return UnitLoader::all();
     }
 }

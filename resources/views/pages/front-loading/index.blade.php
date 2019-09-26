@@ -108,16 +108,16 @@
                 <div class="form-group row">
                     <div class="col-md-6">
                         <label for="">PIT</label>
-                        <input type="number" name="pit" class="form-control">
+                        <input type="number" name="pit" class="form-control" disabled>
                     </div>
                     <div class="col-md-6">
                         <label for="">Blok</label>
-                        <input type="number" name="blok" class="form-control">
+                        <input type="number" name="blok" class="form-control" disabled>
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="">Disposal</label>
-                    <select name="disposal_id" id="" class="form-control" @if($disposals->count() == 0) disabled @endif>
+                    <select name="disposal_id" id="" class="form-control" @if($disposals->count() == 0) disabled @endif disabled>
                         @foreach($disposals as $disposal)
                         <option value="{{$disposal->id}}">{{$disposal->name}}</option>
                         @endforeach
@@ -196,6 +196,9 @@
                     modalCreate.find('input[name=blok]').val('')
                     modalCreate.find('select[name=disposal_id]').val('')
                     modalCreate.find('input[name=distance]').val('')
+                },
+                error: function(response){
+                    swal('Gagal', response.responseJSON.message, 'error')
                 }
             })
         }
@@ -259,7 +262,7 @@
                 { data: 'pit' , name: 'pit'},
                 { data: 'blok' , name: 'blok'},
                 { data: 'distance' , name: 'distance'},
-                { data: 'action' , render: renderAction},
+                { data: 'action' , render: renderAction, searchable: false},
             ]
         })
 

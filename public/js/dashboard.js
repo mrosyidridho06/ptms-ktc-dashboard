@@ -113,7 +113,7 @@
             switchChart({type_data: $(this).val()})
         })
 
-        $('#table__laporan').dataTable()
+        // $('#table__laporan').dataTable()
     }
     $(document).ready(init);
 })()

@@ -22,60 +22,143 @@
                                     <td>:</td>
                                     <td>
                                         <select id="filterShift" name="" id="" class="form-control">
-                                            <option value="">Day</option>
-                                            <option value="">Night</option>
+                                            <option value="">Semua</option>
+                                            <option value="day">Day</option>
+                                            <option value="night">Night</option>
                                         </select>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td>Project Area</td>
+                                    <td>Disposal</td>
                                     <td>:</td>
                                     <td>
-                                        <select id="filterArea" name="" id="" class="form-control">
+                                        <select id="filterDisposal" name="" id="" class="form-control">
                                             <option value="">Semua</option>
-                                            @foreach($areas as $area)
-                                            <option value="{{$area->id}}">{{$area->name}}</option>
+                                            @foreach($disposals as $disposal)
+                                            <option value="{{$disposal->id}}" data-content="{{$disposal->toJson()}}">{{$disposal->name}}</option>
                                             @endforeach
                                         </select>
                                     </td>
                                 </tr>
                             </table>
                         </div>
+
+                        <div class="col-md-4">
+                            <table class=w-100>
+                                <tr>
+                                    <td>PIT</td>
+                                    <td>:</td>
+                                    <td>
+                                        <select id="filterPIT"  class="form-control">
+                                            <option value="">Semua</option>
+                                            @foreach($pits as $pit)
+                                            <option value="{{$pit->pit}}">PIT {{$pit->pit}}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>BLOK</td>
+                                    <td>:</td>
+                                    <td>
+                                        <select name="" id="filterBLOK" class="form-control">
+                                            <option value="">Semua</option>
+                                            @foreach($bloks as $blok)
+                                            <option>{{$blok->blok}}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Distance</td>
+                                    <td>:</td>
+                                    <td>
+                                        <input type="number" name="" id="filterDistance" class="form-control">
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-4">
+                            <table class="w-100">
+                                <tr>
+                                    <td>Loader</td>
+                                    <td>:</td>
+                                    <td>
+                                        <select name="" id="filterLoader" class="form-control">
+                                            <option value="">Semua</option>
+                                            @foreach($loaders as $loader)
+                                            <option value="{{$loader->id_exc}}">{{$loader->id_exc}}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Operator Loader</td>
+                                    <td>:</td>
+                                    <td>
+                                        <select name="" id="filterLoader" class="form-control">
+                                            <option value="">Semua</option>
+                                            @foreach($operators as $operator)
+                                            <option value="{{$operator->id}}">{{$operator->name}}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Loaded (BCM)</td>
+                                    <td>:</td>
+                                    <td><input id="filterBCM" type="number" name="" id="" class="form-control"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <br>
+                    <div class="float-right">
+                        <button class="btn btn-default"><i class="fa fa-undo"></i> Refresh</button>
+                        <button class="btn btn-primary" id="filterButton"><i class="fa fa-search"></i> Filter</button>
                     </div>
                     <br>
                     <div class="">
-                        <button class="btn btn-secondary"><i class="fa fa-download"></i> Export to Excel</button>
-                        <button class="btn btn-secondary"><i class="fa fa-download"></i> Export to PDF</button>
+                        <button class="btn-secondary" data-toggle="export" data-report="hourly" data-type="xlsx"><i class="fag fa-download"></i> Export to Excel</button>
+                        <button class="btn-secondary" data-toggle="export" data-report="hourly" data-type="pdf"><i class="fa fa-download"></i> Export to PDF</button>
                     </div>
                     <br>
                     <table class="table display compact table-striped table-bordered" id="table__report-timesheet">
                         <thead class="thead-dark">
                             <tr>
-                                <th>No</th>
-                                <th>UNIT HOULER</th>
+                                <th>#</th>
+                                <th>SUPERVISOR</th>
+                                <th>FOREMAN</th>
+                                <th>PIT</th>
+                                <th>BLOK</th>
+                                <th>DUMPING</th>
+                                <th>TIPE EXCA</th>
+                                <th>ID EXCA</th>
+                                <th>NAMA OPR.</th>
+                                <th>TIPE</th>
+                                <th>ID HOULER</th>
+                                <th>NAMA DRIVER</th>
+                                <th>SHIFT</th>
+                                <th>JAM</th>
                                 <th>DATE IN DISPOSAL</th>
-                                <th>DRIVER</th>
-                                <th>DISPOSAL</th>
-                                <th>FRONT LOADING</th>
-                                <th>LOADED (BCM)</th>
-                                <th>UNIT LOADER</th>
-                                <th>OPERATOR</th>
+                                <th>JARAK</th>
+                                <th>VESSEL</th>
                             </tr>
                         </thead>
                         <tbody>
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="9">
+                                <td colspan="17">
                                     <div class="row">
                                         <div class="col-md-4">
-                                            Total Ritasi: <input type="text" value="150" name="" id="" readonly>
+                                            Total Ritasi: <input type="text" name="" id="totalRitasi" disabled>
                                         </div>
                                         <div class="col-md-4">
-                                            Total Production: <input type="text" value="150" name="" id="" readonly>
+                                            Total Production: <input type="text" name="" id="totalProduksi" disabled>
                                         </div>
                                         <div class="col-md-4">
-                                            Avg. Distance: <input type="text" value="150" name="" id="" readonly>
+                                            Avg. Distance: <input type="text" name="" id="totalDistance" disabled>
                                         </div>
                                     </div>
                                 </td>

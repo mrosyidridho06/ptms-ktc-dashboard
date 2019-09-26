@@ -35,4 +35,14 @@ class FrontLoading extends Model
         $this->delete();
         return $this;
     }
+
+    public static function getPIT()
+    {
+        return self::select('pit')->groupBy('pit')->get();
+    }
+
+    public static function getBLOK()
+    {
+        return self::select('blok')->groupBy('blok')->get();
+    }
 }

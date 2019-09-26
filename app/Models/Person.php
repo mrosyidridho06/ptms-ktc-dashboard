@@ -20,8 +20,9 @@ class Person extends Model implements SyncModel
 
     public function __construct($position = '')
     {
-        parent::__construct();
-        if($position){
+        parent::__construct(is_array($position) ? $position : []);
+
+        if(isset($position) && is_string($position)){
             $this->position = $position;
         }
     }
@@ -53,5 +54,25 @@ class Person extends Model implements SyncModel
     public function deleteSync(bool $sync = true)
     {
 
+    }
+
+    public function haulMonitors($position = 'person')
+    {
+        return $this->hasMany(HaulMonitor::class, $position.'_id');
+    }
+
+    public function setupunits()
+    {
+        return $this->hasMany(SetupUnit::class, 'driver_id');
+    }
+
+    public function totalRitasi()
+    {
+        return $this->haulMonitors($this->position)->count();
+    }
+    
+    public function totalBCM()
+    {
+        return $this->haulMonitors($this->position)->sum('vessel');
     }
 }

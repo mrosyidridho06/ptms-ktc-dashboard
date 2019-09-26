@@ -1,29 +1,17 @@
 (function($){
-    var searchReportHourly = function(){
-        var filterable = {
-            'filterSearch': [3],
-            'filterOperator': [4],
-            'filterDistance': [7]
-        }
-
-        var q = dtTable
-        
-        Object.keys(filterable).map(function(key){
-            var value = $('#'+key).val()
-            console.log("TCL: searchReportHourly -> value", value)
-                console.log("TCL: searchReportHourly -> filterable[value]", filterable[key])
-                q = q.columns(filterable[key]).search(value)
-        })
-        q.draw()
-    }
-
     var getFilterValue = function(){
         var periode = $('#filterDate').data("daterangepicker")
 
         return {
             shift: $('#filterShift').val(),
             start_date: periode.startDate.format('DD-MM-Y'),
-            end_date: periode.endDate.format('DD-MM-Y')
+            end_date: periode.endDate.format('DD-MM-Y'),
+            disposal_id: $('#filterDisposal').val(),
+            pit: $('#filterPIT').val(),
+            blok: $('#filterBLOK').val(),
+            distance: $('#filterDistance').val(),
+            loader_id: $('#filterLoader').val(),
+            bcm: $('#filterBCM').val(),
         }
     }
     
@@ -62,12 +50,15 @@
         }
 
         var createDataTableHourly = function(){
+            console.log('asdasdasd');
             return $('#table__report-hourly').DataTable({
                 processing: true,
                 serverSide: true,
+                scrollX: true,
                 ajax: {
                     url: '/report/hourly',
                     data: function(data){
+                        console.log("TCL: createDataTableHourly -> data", data)
                         data.filters = getFilterValue()
                     },
                     dataSrc: function(response){
@@ -96,15 +87,24 @@
                 columns: [
                     { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
                     // { data: 'row_number', name: 'row_number',orderable: false, searchable: false},
-                    { data: 'hour', name:'hour' },
-                    { data: 'date', name: 'date' },
-                    // { data: 'tag', name:'tag' },
-                    { data: 'unit', name: 'unit' },
-                    { data: 'operator', name: 'operator' },
-                    { data: 'ritasi', name: 'ritasi' },
-                    { data: 'distance', name: 'distance' },
-                    { data: 'loaded', name: 'loaded' },
-                    // { data: 'loaded', name: 'loaded' },
+                    { data: 'supervisor', name:'supervisor' },
+                    { data: 'foreman', name:'foreman' },
+                    { data: 'pit', name:'pit' },
+                    { data: 'blok', name:'blok' },
+                    { data: 'disposal', name:'disposal' },
+                    { data: 'loader_model', name:'loader_model' },
+                    { data: 'loader_id', name:'loader_id' },
+                    { data: 'operator', name:'operator' },
+                    { data: 'houler_model', name:'houler_model' },
+                    { data: 'houler_id', name:'houler_id' },
+                    { data: 'driver', name:'driver' },
+                    { data: 'shift', name:'shift' },
+                    { data: 'time', name:'time' },
+                    { data: 'date_in_disposal', name:'date_in_disposal' },
+                    { data: 'ritasi', name:'ritasi' },
+                    { data: 'distance', name:'distance' },
+                    { data: 'vessel', name:'vessel' },
+                    { data: 'bcm', name:'bcm' },
                     { data: 'action', render: (data, type, row) => buttonDetailRitasi(row), searchable: false },
                 ]
             })
@@ -112,17 +112,24 @@
 
         var showModalRitasi = function(){
             var data = $(this).data('content');
-            var hour = data.hour.substr(0, data.hour.indexOf(' -'))
-            var url = '/report/hourly/detail?tag='+data.tag+'&date=' + data.date + '&hour=' + hour + '&disposal_id=' + data.disposal_id
+            console.log("TCL: showModalRitasi -> data", data)
+            var url = '/report/hourly/detail?houler_id='+data.houler_id+'&date_in_disposal=' + data.date_in_disposal + '&time=' + data.time + '&disposal_id=' + data.disposal_id +'&pit=' + data.pit + '&blok='  + data.blok
 
             console.log("TCL: showModalRitasi -> url", url)
-            $("#detail__tag").html(data.tag)
+            $("#detail__date").html(data.date_in_disposal)
+            $('#detail__houler').html(data.houler_id)
+            $('#detail__driver').html(data.driver)
+            $('#detail__loader').html(data.loader_id)
             $('#detail__operator').html(data.operator)
-            $('#detail__unit').html(data.unit)
+            $('#detail__ritasi').html(data.ritasi)
 
             if(window.detail){
                 window.detail.ajax.url(url).load();
                 return
+            }
+
+            var renderFrontLoading = function(a,b,data){
+                return "PIT " + data.pit + ' BLOK ' + data.blok;
             }
             
             window.detail = $('#table__detail').DataTable({
@@ -131,11 +138,10 @@
                 ajax: url,
                 columns: [
                     { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
-                    { data: 'tag', name:'tag' },
-                    { data: 'front_loading', name:'front_loading' },
-                    { data: 'loaded', name: 'loaded' },
-                    { data: 'distance', name:'distance' },
-                    { data: 'date_in_disposal', name: 'date_in_disposal' }
+                    { data: 'front_loading', render: renderFrontLoading },
+                    { data: 'vessel', name:'vessel' },
+                    { data: 'distance', name: 'distance' },
+                    { data: 'time', name:'time' },
                 ]
 
             })
@@ -154,11 +160,19 @@
         window.dtTable = $('#table__report-timesheet').DataTable({
             processing: true,
             serverSide: true,
+            scrollX: true,
             ajax: {
                 url: '/haul-monitor/_index',
                 data: function(data){
                     data.filters = getFilterValue()
                 },
+                dataSrc: function(response){
+                    var aggr = response.aggr
+                    $('#totalRitasi').val(aggr.total_ritasi)
+                    $('#totalProduksi').val(aggr.total_produksi)
+                    $('#totalDistance').val(aggr.total_distance)
+                    return response.data
+                }
             },
             order: [
                 // [1, 'desc'],
@@ -166,31 +180,41 @@
             ],
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
-                // { data: 'tag' },
-                { data: 'unit_name', name: 'unit_name' },
-                { data: 'date_in_disposal', name: 'date_in_disposal' },
-                { data: 'driver' },
-                { data: 'disposal_name' },
-                { data: 'front_loading', name: 'front_loading' },
-                { data: 'loaded', name: 'loaded' },
-                { data: 'loader', render: () => '-' },
-                { data: 'operator', render: () => '-' },
+                {data:'supervisor', name: 'supervisor'},
+                {data:'foreman', name: 'foreman'},
+                {data:'pit', name: 'pit'},
+                {data:'blok', name: 'blok'},
+                {data:'disposal', name: 'disposal'},
+                {data:'loader_model', name: 'loader_model'},
+                {data:'loader_id', name: 'loader_id'},
+                {data:'operator', name: 'operator '},
+                {data:'houler_model', name: 'houler_model '},
+                {data:'houler_id', name: 'houler_id '},
+                {data:'driver', name: 'driver '},
+                {data:'shift', name: 'shift '},
+                {data:'time', name: 'time '},
+                {data:'date_in_disposal', name: 'date_in_disposal '},
+                {data:'distance', name: 'distance '},
+                {data:'vessel', name: 'vessel '},
             ]
         })
+
     }
     
     $(document).ready(function(){
         $('#filterDate').daterangepicker()
         
-        $('#filterDate').on('change', searchReportHourly)
+        // $('#filterDate').on('change', searchReportHourly)
 
         $('[data-toggle=export]').on('click', function(){
-            exportReport('hourly', $(this).data('type'))
+            exportReport($(this).data('report'), $(this).data('type'))
         })
 
 
-        $('#filterButton').click(searchReportHourly)
-        $("#filterArea").on('change', onSelectFilterArea)
+        $('#filterButton').click(function(){
+            window.dtTable.ajax.reload()
+        })
+        // $("#filterArea").on('change', onSelectFilterArea)
 
         if($('#table__report-hourly').length){
             _handleCreateReportHourly()

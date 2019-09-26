@@ -18,15 +18,7 @@ class ReportHourlyExport implements FromQuery, WithMapping, WithHeadings, Should
 
     public function query()
     {
-        $request = request();
-        $model = ReportHourly::query();
-
-        if($request->query('start_date') && $request->query('end_date')) {
-            $model = $model->periode([
-                $request->query('start_date'),
-                $request->query('end_date')
-            ]);
-        }
+        $model = ReportHourly::filters(request());
         return $model;
     }
 
@@ -35,14 +27,24 @@ class ReportHourlyExport implements FromQuery, WithMapping, WithHeadings, Should
         $this->count++;
         return [
             $this->count,
-            $report->hour,
-            $report->date,
-            $report->tag,
-            $report->unit,
+            $report->supervisor,
+            $report->foreman,
+            $report->pit,
+            $report->blok,
+            $report->disposal,
+            $report->loader_model,
+            $report->loader_id,
             $report->operator,
+            $report->houler_model,
+            $report->houler_id,
+            $report->driver,
+            $report->shift,
+            $report->time,
+            $report->date_in_disposal,
             $report->ritasi,
-            $report->loaded,
-            $report->distance
+            $report->distance,
+            $report->vessel,
+            $report->bcm,
         ];
     }
 
@@ -50,14 +52,24 @@ class ReportHourlyExport implements FromQuery, WithMapping, WithHeadings, Should
     {
         return [
             'NO',
-            'HOUR',
-            'DATE',
-            'ID TAG',
-            'UNIT HOULER',
-            'OPERATOR',
-            'RITASI',
-            'LOADED (BCM)',
-            'DISTANCE'
+            'SUPERVISOR',
+            'FOREMAN',
+            'PIT',
+            'BLOK',
+            'DUMPING',
+            'TIPE EXCA',
+            'ID EXCA',
+            'NAMA OPR.',
+            'TIPE',
+            'ID HOULER',
+            'NAMA DRIVER',
+            'SHIFT',
+            'JAM',
+            'DATE IN DISPOSAL',
+            'RET',
+            'JARAK',
+            'VESSEL',
+            'BCM'
         ];
     }
 }

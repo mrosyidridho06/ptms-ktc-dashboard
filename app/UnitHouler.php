@@ -8,7 +8,7 @@ class UnitHouler extends Model
 {
     public $incrementing = false;
     protected $fillable = [
-        'id', 'model_id', 'bcm'
+        'id', 'model_id', 'bcm', 'hourmeter', 'kilometer'
     ];
 
     public function model()

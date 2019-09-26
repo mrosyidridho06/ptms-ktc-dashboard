@@ -11,6 +11,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        $this->call(ShiftSeeder::class);
+        $this->call([
+            ShiftSeeder::class,
+            UserSeeder::class,
+            ProblemSeeder::class,
+        ]);
     }
 }

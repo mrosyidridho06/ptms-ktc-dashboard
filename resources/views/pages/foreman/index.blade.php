@@ -16,7 +16,7 @@
             <div class="card">
                 <div class="card-body">
                     <div class="form-group">
-                        <input type="text" class="form-control" placeholder="Nama Foreman" id="input__foreman">
+                        <input type="text" class="form-control" placeholder="Nama Foreman" id="create_name_foreman">
                     </div>
                     <button id="btn__create_foreman" class="btn btn-primary btn-block" disabled>
                         Tambah
@@ -51,7 +51,7 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="">Nama</label>
-                    <input type="text" name="name" id="input__edit_foreman" class="form-control">
+                    <input type="text" name="name" id="edit_name_foreman" class="form-control">
                 </div>
             </div>
             <div class="modal-footer">
@@ -74,8 +74,8 @@
                 </button>
             </div>
             <div class="modal-body">
-                Anda yakin akan menghapus supervisor ini ?
-                <input type="hidden" name="id" id="input__delete_foreman">
+                Anda yakin akan menghapus foreman ini ?
+                <input type="hidden" name="id">
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Tutup</button>
@@ -94,23 +94,6 @@
 <script>
     jQuery(document).ready(function(){
         var foreman = new Person('foreman')
-    
-        foreman.registerElements({
-            modals: {
-                edit: '#modal__edit',
-                delete: '#modal__delete'
-            },
-            buttons: {
-                create: '#btn__create_foreman',
-                update: '#btn__update_foreman',
-                delete: '#btn__delete_foreman'
-            },
-            inputs: {
-                create: '#input__foreman',
-                edit: '#input__edit_foreman',
-                delete: '#input__delete_foreman'
-            }
-        })
     
         function renderNameForeman(value, a, data){
             var btnAction = `<div class="float-right">

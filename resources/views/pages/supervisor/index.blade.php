@@ -16,7 +16,7 @@
             <div class="card">
                 <div class="card-body">
                     <div class="form-group">
-                        <input type="text" class="form-control" placeholder="Nama Supervisor" id="input__supervisor">
+                        <input type="text" class="form-control" placeholder="Nama Supervisor" id="create_name_supervisor">
                     </div>
                     <button id="btn__create_supervisor" class="btn btn-primary btn-block" disabled>
                         Tambah
@@ -51,7 +51,7 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label for="">Nama</label>
-                    <input type="text" name="name" id="input__edit_supervisor" class="form-control">
+                    <input type="text" name="name" id="edit_name_supervisor" class="form-control">
                 </div>
             </div>
             <div class="modal-footer">
@@ -94,23 +94,6 @@
 <script>
     jQuery(document).ready(function(){
         var supervisor = new Person('supervisor')
-    
-        supervisor.registerElements({
-            modals: {
-                edit: '#modal__edit',
-                delete: '#modal__delete'
-            },
-            buttons: {
-                create: '#btn__create_supervisor',
-                update: '#btn__update_supervisor',
-                delete: '#btn__delete_supervisor'
-            },
-            inputs: {
-                create: '#input__supervisor',
-                edit: '#input__edit_supervisor',
-                delete: '#input__delete_supervisor'
-            }
-        })
     
         function renderNameSupervisor(value, a, data){
             var btnAction = `<div class="float-right">

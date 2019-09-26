@@ -5,7 +5,6 @@
     <div class="row justify-content-center">
         <div class="col-md-12">
             <div class="float-right">
-                
             </div>
             <div class="float-right">
                 <a href="{{url()->previous()}}" class="btn btn-default">
@@ -15,22 +14,60 @@
             <h1 class="title">Setup Unit</h1>
             <div class="card">
                 <div class="card-body">
+
+                    @if($houlers->count() == 0)
+                    <div class="alert alert-danger">
+                        Silahkan isi data unit terlebih dahulu
+                    </div>
+                    @endif
+                    @if(!$checkFrontLoading)
+                    <div class="alert alert-danger">
+                        Silahkan isi data front loading terlebih dahulu
+                    </div>
+                    @endif
+                    <input type="hidden" name="" id="selected_disposal" value="{{$disposal->id}}">
                     <dl class="row">
                         <dt class="col-sm-3">Dumping</dt>
                         <dd class="col-sm-9">{{$disposal->name}}</dd>
                         <dt class="col-sm-3">Tanggal</dt>
                         <dd class="col-sm-9">{{now()->format('d M Y')}}</dd>
+                        <dt class="col-sm-3">Shift</dt>
+                        <dd class="col-sm-9">
+                            @php
+                            $shift = get_shift()->name;
+                            @endphp
+                            <input type="hidden" id="selected_shift" value="{{$shift}}">
+                            {{$shift}}
+                        </dd>
+                        <dt class="col-sm-3">Supervisor</dt>
+                        <dd class="col-sm-9">
+                            <select name="" id="selected_supervisor" class="form-control" style="max-width:190px">
+                                <option value="">Pilih Supervisor</option>
+                                @foreach($supervisors as $supervisor)
+                                <option value="{{$supervisor->id}}">{{$supervisor->name}}</option>
+                                @endforeach
+                            </select>
+                        </dd>
+                        <dt class="col-sm-3">Foreman</dt>
+                        <dd class="col-sm-9">
+                            <select name="" id="selected_foreman" class="form-control" style="max-width:190px">
+                                <option value="">Pilih Foreman</option>
+                                @foreach($foremans as $foreman)
+                                <option value="{{$foreman->id}}">{{$foreman->name}}</option>
+                                @endforeach
+                            </select>
+                        </dd>
                     </dl>
                     <hr/>
                     <div class="row">
                         <div class="col-md-6">
                             <div class="d-flex">
-                                <select name="" id="" class="form-control" style="flex:1">
-                                    <option value="2212">2212</option>
-                                    <option value="2213">2213</option>
-                                    <option value="2214">2214</option>
+                                <select name="" id="select__add_houler" class="form-control" style="flex:1">
+                                    @foreach($houlers as $houler)
+                                    <option value="{{$houler->id}}">{{$houler->id}}</option>
+                                    @endforeach
                                 </select>
-                                <button class="btn btn-secondary">
+                                <button class="btn btn-secondary" id="btn__add_houler">
                                     Tambah Unit
                                 </button>
                             </div>
@@ -38,7 +75,7 @@
                         <div class="col-md-12">
                             <br>
                             <br>
-                            <table id="table__list-units" class="table table-sm" valign="center" style="vertical-align:center; text-align:center">
+                            <table id="table__list-setups" class="table table-sm" valign="center" style="vertical-align:center; text-align:center">
                                 <thead>
                                     <tr>
                                         <th rowspan="2">No</th>
@@ -59,21 +96,6 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @for($i=1; $i <= 10; $i++)
-                                    <tr>
-                                        <td>{{$i}}</td>
-                                        <td><select name="" id="" class="form-control"><option value="ucok">Ucok</option></select></td>
-                                        <td>2212</td>
-                                        <td><input style="max-width:80px" value="0" class="" type="number" name="" id=""></td>
-                                        <td><input style="max-width:80px" value="0" class="" type="number" name="" id=""></td>
-                                        <td><input style="max-width:80px" value="0" class="" type="number" name="" id=""></td>
-                                        <td><input style="max-width:80px" value="0" class="" type="number" name="" id=""></td>
-                                        <td><select name="" id="" class="form-control"><option value="ucok">EXC1234</option></select></td>
-                                        <td><select name="" id="" class="form-control"><option value="ucok">ASD</option></select></td>
-                                        <td><select name="" id="" class="form-control"><option value="ucok">PIT 3 BLOK 4</option></select></td>
-                                        <td><button class="btn btn-danger btn-sm"><i class="fa fa-close"></i></button></td>
-                                    </tr>
-                                    @endfor
                                 </tbody>
                             </table>
                         </div>
@@ -83,6 +105,9 @@
                     <div class="text-right">
                         <button class="btn btn-primary" data-toggle="modal" data-target="#modal__preview">
                             <i class="fa fa-eye"></i> Preview
+                        </button>
+                        <button class="btn btn-primary" id="btn__submit_setup">
+                            <i class="fa fa-eye"></i> Submit
                         </button>
                     </div>
                 </div>
@@ -117,6 +142,7 @@
 @push('footer')
 <script src="{{asset('/js/jquery.dataTables.min.js')}}"></script>
 <script src="{{asset('js/haul-monitor.js')}}"></script>
+<script src="{{asset('js/setups.js')}}"></script>
 @endpush
 
 @endsection

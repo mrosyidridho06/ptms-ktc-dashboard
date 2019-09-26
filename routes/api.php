@@ -20,3 +20,6 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 Route::get('/unit-models', 'UnitModelController@indexAPI');
 Route::get('/unit-brands', 'UnitBrandController@indexAPI');
 Route::get('/unit-houlers', 'UnitHoulerController@indexAPI');
+Route::get('/unit-loaders', 'UnitLoaderController@indexAPI');
+Route::get('/front-loadings', 'FrontLoadingController@indexAPI');
+Route::get('/persons', 'PersonController@index');

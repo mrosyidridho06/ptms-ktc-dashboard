@@ -77,9 +77,9 @@
                 columns: [
                     { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
                     { data: 'name', name: 'name' },
-                    { data: 'host', name: 'host'},
-                    { data: 'status', name: 'status'},
-                    { data: 'action', orderable: false, render: buttonAction  },
+                    { data: 'host', name: 'host', searchable: false},
+                    { data: 'status', name: 'status', searchable: false},
+                    { data: 'action', orderable: false, render: buttonAction, searchable: false  },
                 ]
             }).on('draw.dt', function(){
                 $('#table__disposals').find('.delete_disposal').on('click', deleteDisposal);

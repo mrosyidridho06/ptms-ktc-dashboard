@@ -1,0 +1,147 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use App\Models\HaulMonitor;
+
+class SetupUnit extends Model
+{
+    protected $fillable = [
+        'setup_id',
+        'driver_id',
+        'houler_id',
+        'hourmeter_awal',
+        'hourmeter_akhir',
+        'kilometer_awal',
+        'kilometer_akhir',
+        'loader_id',
+        'operator_id',
+        'front_loading_id',
+        'status',
+        'is_transfer'
+    ];
+
+    protected $appends = [
+        'front_loading_detail',
+        'operator_name',
+        'driver_name',
+        'total_ritasi',
+    ];
+    
+    public function setup()
+    {
+        return $this->belongsTo(Setup::class);
+    }
+
+    public function driver()
+    {
+        return $this->belongsTo(Person::class)->where('position', 'driver');
+    }
+
+    public function operator()
+    {
+        return $this->belongsTo(Person::class)->where('position', 'operator');
+    }
+
+    public function houler()
+    {
+        return $this->belongsTo(UnitHouler::class);
+    }
+
+    public function loader()
+    {
+        return $this->belongsTo(UnitLoader::class, 'loader_id', 'id_exc');
+    }
+
+    public function frontLoading()
+    {
+        return $this->belongsTo(FrontLoading::class);
+    }
+
+    public function getFrontLoadingDetailAttribute()
+    {
+        return 'PIT ' . $this->frontLoading->pit . ' BLOK ' . $this->frontLoading->blok; 
+    }
+
+    public function getDriverNameAttribute()
+    {
+        return $this->driver->name;
+    }
+
+    public function getOperatorNameAttribute()
+    {
+        return $this->operator->name;
+    }
+
+    public function createSync(array $attributes, bool $sync = true)
+    {
+        $this->fill($attributes);
+        $this->save();
+        $houler = $this->houler;
+        $houler->hourmeter = $attributes['hourmeter_awal'];
+        $houler->kilometer = $attributes['kilometer_awal'];
+        $houler->save();
+        return $this;
+    }
+
+    public function updateSync(array $attributes, bool $sync = true)
+    {
+        
+        $this->fill($attributes);
+
+        $houler = $this->houler;
+        if($this->isDirty('hourmeter_akhir') || $this->isDirty('kilometer_akhir')){
+            if($this->isDirty('hourmeter_akhir')){
+                $houler->hourmeter = $attributes['hourmeter_akhir'];
+            }
+            if($this->isDirty('kilometer_akhir')){
+                $houler->hourmeter = $attributes['kilometer_akhir'];
+            }
+            $houler->save();
+        }
+
+        $this->save();
+        $this->synchronize();
+    }
+
+    public function synchronize()
+    {
+        
+    }
+
+    public function getTotalRitasiAttribute()
+    {
+        $cond = [
+            'shift' => $this->shift,
+            'pit' => $this->frontLoading->pit,
+            'blok' => $this->frontLoading->blok,
+            'date_in_disposal' => $this->date,
+            'disposal_id' => $this->disposal_id
+        ];
+
+        return HaulMonitor::where($cond)->count();
+    }
+
+    public function transferDriverToOtherHouler($tujuan)
+    {
+        $this->status = 0;
+        $this->save();
+
+        $houler = UnitHouler::find($tujuan);
+        $attributes = $this->getAttributes();
+        $attributes['hourmeter_awal'] = $houler->hourmeter ?? 0;
+        $attributes['kilometer_awal'] = $houler->kilometer ?? 0;
+        $attributes['hourmeter_akhir'] = 0;
+        $attributes['kilometer_akhir'] = 0;
+        $attributes['houler_id'] = $houler->id;
+        $attributes['status'] = 1;
+        $attributes['is_transfer'] = 1;
+
+        $setupunit = new SetupUnit;
+        $setupunit->createSync($attributes);
+
+        $setup = $this->setup;
+        $setup->synchronize();
+    }
+}

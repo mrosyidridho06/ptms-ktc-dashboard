@@ -9,18 +9,11 @@ use DB;
 class HaulMonitor extends Model
 {
     protected $fillable = [
-        '_id',
-        'tag',
-        'disposal_id',
-        'front_loading',
-        'loaded',
-        'date_in_disposal'
+        'supervisor', 'foreman', 'pit', 'blok', 'disposal_id', 'loader_id', 'operator_id', 'houler_id', 'driver_id', 'shift', 'time', 'date_in_disposal', 'distance', 'vessel'
     ];
 
     protected $dates = [
         'date_in_disposal',
-        'created_at',
-        'updated_at'
     ];
     
     public function unit()
@@ -115,7 +108,7 @@ class HaulMonitor extends Model
     {
         $periode = self::getPeriode($request);
         $query = DB::table('haul_monitors')
-                    ->selectRaw('COUNT(id) as ritasi, SUM(loaded) as loaded, DATE_FORMAT(`date_in_disposal`, "%Y-%m-%d") as date_in_disposal')   
+                    ->selectRaw('COUNT(id) as ritasi, SUM(vessel) as loaded, date_in_disposal')   
                     ->whereBetween('date_in_disposal', [
                         $periode[0]->format('Y-m-d'),
                         $periode[1]->format('Y-m-d'),
@@ -125,7 +118,7 @@ class HaulMonitor extends Model
             $query = $query->where('disposal_id', $disposal);
         }
                
-        $response = $query->groupBy(DB::raw('DATE_FORMAT(`date_in_disposal`, "%Y-%m-%d")'))->get();
+        $response = $query->groupBy('date_in_disposal')->get();
         return self::parseResponse($response, $periode);
     }
 }

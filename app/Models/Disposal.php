@@ -39,6 +39,15 @@ class Disposal extends Model
         return "<span class='text-".$status[0]."' data-toggle=\"tooltip\" data-placement=\"top\" title=\"".$status[2]."\">".$status[1]."</span>";
     }
 
+    public function getUrl($type)
+    {
+        $routes = [
+            'setups' => $this->host.'/api/setups'
+        ];
+
+        return $routes[$type];
+    }
+
     public function getIsDeleteableAttribute()
     {
         return true;

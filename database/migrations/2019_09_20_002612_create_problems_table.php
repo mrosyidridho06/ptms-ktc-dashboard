@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-class CreateHoulMonitorSetupsTable extends Migration
+class CreateProblemsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,8 +13,10 @@ class CreateHoulMonitorSetupsTable extends Migration
      */
     public function up()
     {
-        Schema::create('houl_monitor_setups', function (Blueprint $table) {
+        Schema::create('problems', function (Blueprint $table) {
             $table->bigIncrements('id');
+            $table->string('name');
+            $table->boolean('is_working_delay');
             $table->timestamps();
         });
     }
@@ -26,6 +28,6 @@ class CreateHoulMonitorSetupsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('houl_monitor_setups');
+        Schema::dropIfExists('problems');
     }
 }

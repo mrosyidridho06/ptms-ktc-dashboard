@@ -6,7 +6,7 @@ interface SyncModel {
     /**
      * 
      */
-    public function changeStatus(bool $status, $message = '');
+    public function setStatus(bool $status, $message = '');
 
     public function createSync(array $attributes, bool $sync = true);
 

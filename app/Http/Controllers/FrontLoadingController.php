@@ -22,6 +22,15 @@ class FrontLoadingController extends Controller
 
     public function store(Request $request)
     {
+        $cond = ['pit' => $request->pit, 'blok' => $request->blok, 'disposal_id' => $request->disposal_id];
+        $check = FrontLoading::where($cond)->count();
+
+        if($check){
+            return response()->json([
+                'message' => 'Front Loading Pit' . $request->pit . ' blok ' . $request->blok . ' sudah ada'
+            ], 422);
+        }
+
         $frontLoading = new FrontLoading;
         $frontLoading->createSync($request->all());
 
@@ -49,5 +58,10 @@ class FrontLoadingController extends Controller
             'data' => $frontLoading,
             'message' => 'Berhasil dihapus'
         ]);
+    }
+
+    public function indexAPI(Request $request)
+    {
+        return FrontLoading::where('disposal_id', $request->disposal_id)->get();
     }
 }

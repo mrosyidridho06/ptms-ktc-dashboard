@@ -17,6 +17,8 @@ class CreateUnitHoulersTable extends Migration
             $table->unsignedBigInteger('id')->unique();
             $table->unsignedBigInteger('model_id');
             $table->unsignedBigInteger('bcm');
+            $table->unsignedBigInteger('kilometer')->nullable();
+            $table->unsignedBigInteger('hourmeter')->nullable();
             $table->timestamps();
 
             $table->foreign('model_id')->references('id')->on('unit_models');

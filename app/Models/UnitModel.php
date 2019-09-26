@@ -15,11 +15,10 @@ class UnitModel extends Model implements SyncModel
         'category'
     ];
 
-
     public function __construct($category = '')
     {
-        parent::__construct();
-        if($category){
+        parent::__construct(is_array($category) ? $category : []);
+        if(is_string($category) && isset($category)){
             $this->category = $category;
         }
     }

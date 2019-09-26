@@ -11,8 +11,12 @@
                 <button data-toggle="modal" data-target="#modal__create" class="btn btn-primary">
                     <i class="fa fa-plus"></i> Tambah Unit
                 </button>
+                <button data-toggle="modal" data-target="#modal__import" class="btn btn-secondary">
+                    <i class="fa fa-upload"></i> Import Unit
+                </button>
             </div>
             <h1 class="title">Unit Houler</h1>
+            @include('components.alert')
             <div class="card">
                 <div class="card-body">
                     <table class="table display compact table-striped table-bordered" id="table__unit-houlers">
@@ -22,6 +26,8 @@
                                 <th>ID</th>
                                 <th>Model</th>
                                 <th>BCM</th>
+                                <th>Kilometer</th>
+                                <th>Hourmeter</th>
                                 <th>Tags</th>
                                 <th>#</th>
                             </tr>
@@ -63,6 +69,34 @@
                 <button class="btn btn-default" data-dismiss="modal">Tutup</button>
                 <button id="btn__create_houler" class="btn btn-primary">Tambah</button>
             </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="modal__import" role="dialog" tabindex="-1">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Import Unit</h5>
+
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form action="" enctype="multipart/form-data" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="">File</label>
+                        <input type="file" name="file" id="" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    {{-- <button class="btn btn-default" data-dismiss="modal">Tutup</button> --}}
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -193,8 +227,10 @@
                 { data: 'id', name: 'id' },
                 { data: 'model.name', name: 'model.name' },
                 { data: 'bcm', name: 'bcm' },
-                { data: 'is_have_tags', name: 'is_have_tags', render: (value) => `<i class="fa ${value ? 'fa-check-circle text-success' : 'fa-times-circle text-danger'}"></i>` },
-                { data: 'action', render: renderAction, orderable: false}
+                { data: 'kilometer', name: 'kilometer' },
+                { data: 'hourmeter', name: 'hourmeter' },
+                { data: 'is_have_tags', name: 'is_have_tags', render: (value) => `<i class="fa ${value ? 'fa-check-circle text-success' : 'fa-times-circle text-danger'}"></i>`, searchable: false },
+                { data: 'action', render: renderAction, orderable: false, searchable: false}
             ]
         })
 
@@ -229,10 +265,13 @@
                             $('#moveTags').html(options)
                         })
 
-                        modalTags.find('input[name="tags[]"]').map(function(index, element){
-                            $(element).val(response[index].tag)
-                        })
                     }
+                    
+                    modalTags.find('input[name="tags[]"]').map(function(index, element){
+                        var houler = response[index]
+                        var tag = houler == undefined ? null : houler.tag
+                        $(element).val(tag)
+                    })
                 })
 
             })
@@ -264,6 +303,11 @@
                     modalCreate.modal('hide')
                     window.dtTable.ajax.reload()
                     swal('Berhasil', response.message, 'success')
+
+
+                    modalCreate.find('input[name=id]').val('')
+                    modalCreate.find('input[name=model]').val('')
+                    modalCreate.find('input[name=bcm]').val('')
                 }
             })
         }
@@ -325,6 +369,7 @@
                     modalTags.modal('hide')
                     window.dtTable.ajax.reload()
                     swal('Berhasil', response.message, 'success')
+                    modalTags.find('input').val('')
                 }
             })
         }

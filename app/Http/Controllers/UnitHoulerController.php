@@ -20,13 +20,18 @@ class UnitHoulerController extends Controller
 
     public function store(Request $request)
     {
-        $houler = new UnitHouler;
-        $houler->createSync($request->all());
+        if($request->ajax()){
+            $houler = new UnitHouler;
+            $houler->createSync($request->all());
+    
+            return response()->json([
+                'data' => $houler,
+                'message' => $houler->id .' berhasil ditambahkan'
+            ]);
+        }
 
-        return response()->json([
-            'data' => $houler,
-            'message' => $houler->id .' berhasil ditambahkan'
-        ]);
+        \Excel::import(new \App\Imports\UnitHoulerImport, $request->file('file'));
+        return redirect()->back()->withSuccess('Data berhasil diimport');
     }
 
     public function update(Request $request, UnitHouler $houler)

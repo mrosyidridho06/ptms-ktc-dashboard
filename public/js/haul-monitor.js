@@ -1,42 +1,45 @@
 (function($){
-    var disposal = $('#disposal');
-    var host = $('#disposal').find(':selected').data('content')
-
-    disposal.on('change', function(){
-        var id = $(this).val();
-        window.location.replace('/haul-monitor?disposal='+id)
-    })
     
-    console.log("mantapp")
-    if(host){
-        var socket = io.connect(host+'/tags')
-    }
+    function handlePageMonitor(){
+        var disposal = $('#disposal');
+        var host = $('#disposal').data('content').host
     
-    var startMonitoring = function(){
-        var button = $(this);
-        // add spinner
-        button.find('i').removeClass('fa-play').addClass('fa-spinner').addClass('fa-spin')
-        $('#status_text').removeClass('text-danger').addClass('text-success').html('Monitoring...')
-        socket.emit('monitor', {status: true})
-    }
-    
-    var stopMonitoring = function(){
-        socket.emit('monitor', {status: false})
-        $('#status_text').removeClass('text-success').addClass('text-danger').html('Berhenti')
-    }
-    
-    var syncHaulMonitoring = function(){
-        socket.emit('sync')
-    }
-    
-    function init(){
-        var buttonStartScan = $('#start_scan');
-        var buttonStopScan = $('#stop_scan');
+        disposal.on('change', function(){
+            var id = $(this).val();
+            window.location.replace('/haul-monitor?disposal='+id)
+        })
+        
+        if(host){
+            console.log("TCL: host", host)
+            var socket = io.connect(host+'/tags')
+        }
+        
+        var startMonitoring = function(){
+            var button = $(this);
+            button.find('i').removeClass('fa-play').addClass('fa-spinner').addClass('fa-spin')
+            $('#status_text').removeClass('text-danger').addClass('text-success').html('Monitoring...')
+            socket.emit('monitor', {status: true})
+        }
+        
+        var stopMonitoring = function(){
+            socket.emit('monitor', {status: false})
+            $('#status_text').removeClass('text-success').addClass('text-danger').html('Berhenti')
+        }
+        
+        var syncHaulMonitoring = function(){
+            socket.emit('sync')
+        }
+        
+        var buttonStartScan = $('#start_scan')
+        var buttonStopScan = $('#stop_scan')
+        var buttonSync = $('#sync_button')
+        console.log("TCL: handlePageMonitor -> buttonStopScan", buttonStopScan)
         var buttonSync = $('#sync_button');
 
         var datatable = $('#haulMonitor').DataTable({
             processing: true,
             serverSide: true,
+            scrollX: true,
             ajax: {
                 url: window.location.href,
                 dataSrc: function(response){
@@ -49,17 +52,23 @@
             },
             order: [[4, 'desc']],
             columns: [
-                // { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
-                // { data: 'tag' },
-                { data: 'unit_code' , name: 'unit_code'},
-                { data: 'date_in_disposal', name: 'date_in_disposal' },
-                { data: 'driver' },
-                // { data: 'unit_name', name: 'unit_name' },
-                // { data: 'disposal_name' },
-                { data: 'front_loading', name: 'front_loading' },
-                { data: 'loaded', name: 'loaded' },
-                { data: 'unit_loader', render: () => '-' },
-                { data: 'unit_operator', render: () => '-' },
+                {data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
+                {data:'supervisor', name: 'supervisor'},
+                {data:'foreman', name: 'foreman'},
+                {data:'pit', name: 'pit'},
+                {data:'blok', name: 'blok'},
+                {data:'disposal', name: 'disposal'},
+                {data:'loader_model', name: 'loader_model'},
+                {data:'loader_id', name: 'loader_id'},
+                {data:'operator', name: 'operator '},
+                {data:'houler_model', name: 'houler_model '},
+                {data:'houler_id', name: 'houler_id '},
+                {data:'driver', name: 'driver '},
+                {data:'shift', name: 'shift '},
+                {data:'time', name: 'time '},
+                {data:'date_in_disposal', name: 'date_in_disposal '},
+                {data:'distance', name: 'distance '},
+                {data:'vessel', name: 'vessel '},
             ]
         })
         console.log("TCL: init -> datatable", datatable)
@@ -76,7 +85,7 @@
         })
         
         socket.on('scanned', function(response){
-            console.log("TCL: init -> response", response)
+            console.log("TCL: init -> RESPONSE", response)
             if(response.data.sync_status){
                 buttonSync.show()
             }else{
@@ -181,14 +190,15 @@
     $(document).ready(function(){
         var pages = {
             '#page__select-disposal': handlePageSelectDisposal,
-            '#page__setup': handlePageSetup
+            '#page__setup': handlePageSetup,
+            '#page__monitor': handlePageMonitor
         }
 
         Object.keys(pages).forEach(function(index){
             if($(index).length){
+                console.log("TCL: pages", pages[index])
                 pages[index]()
             }
-
         })
     })
 }(jQuery))

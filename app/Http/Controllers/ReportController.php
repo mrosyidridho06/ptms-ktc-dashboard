@@ -9,7 +9,12 @@ use App\Models\Disposal;
 use App\Models\HaulMonitor;
 use App\Models\Area;
 use App\Exports\ReportHourlyExport;
-use App\Models\Unit;
+use App\Exports\ReportTimesheetExport;
+use App\Models\UnitHouler;
+use App\Models\UnitLoader;
+use App\Models\Views\HaulMonitorView;
+use App\Models\Person;
+use App\Models\FrontLoading;
 
 class ReportController extends Controller
 {
@@ -23,22 +28,27 @@ class ReportController extends Controller
             return $this->export('hourly', $request->export);
         }
 
-        return view('pages.report.hourly', [
+        $data = [
             'disposals' => Disposal::all(),
-            'areas' => Area::all()
-        ]);
+            'loaders' => UnitLoader::all(),
+            'operators' => Person::position('operator')->get(),
+            'pits' => FrontLoading::getPIT(),
+            'bloks' => FrontLoading::getBLOK()
+        ];
+        
+        return view('pages.report.hourly', $data);
     }
 
     public function getDatatableHourly()
     {
-        $query = ReportHourly::filters(request()->query('filters'));
+        $query = ReportHourly::filters(request()->filters);
         $datatable =  Datatables::of($query)->addIndexColumn();
         $queryDT = $datatable->getQuery();
         $additional = [
             'aggr' => [
                 'total_ritasi' => $queryDT->sum('ritasi'),
-                'total_produksi' => $queryDT->sum('loaded'),
-                'total_distance' => (int) $queryDT->avg('distance')
+                'total_produksi' => $queryDT->sum('bcm'),
+                'total_distance' => (int) $queryDT->avg('ritasi')
             ]
         ];
 
@@ -49,19 +59,23 @@ class ReportController extends Controller
     {
         if($type=='hourly'){
             return (new ReportHourlyExport)->download('report_'.now()->format('d-M-Y_H-i-s'). '.'.$document);
+        }else {
+            return (new ReportTimesheetExport)->download('report_'.now()->format('d-M-Y_H-i-s'). '.'.$document);
         }
     }
 
     public function hourlyDetail(Request $request)
     {
-        if(!$request->ajax() && (!$request->has('tag') || !$request->has('date') || !$request->has('hour') || !$request->has('disposal_id'))) {
+        if(!$request->ajax() && (!$request->has('houler_id') || !$request->has('date_in_disposal') || !$request->has('time') || !$request->has('disposal_id'))) {
             abort(404);
         }
-
-        $details = HaulMonitor::where('tag', $request->tag)
+        $details = HaulMonitorView::where('houler_id', $request->houler_id)
             ->where('disposal_id', $request->disposal_id)
-            ->where(\DB::raw('HOUR(date_in_disposal)'), $request->hour)
-            ->where(\DB::raw('DATE(date_in_disposal)'), $request->date);
+            ->where('pit', $request->pit)
+            ->where('blok', $request->blok)
+            ->where(\DB::raw('HOUR(time)'), $request->time)
+            ->where('date_in_disposal', $request->date_in_disposal)
+            ;
 
         return Datatables::of($details)->addIndexColumn()->make(true);
     }
@@ -72,19 +86,30 @@ class ReportController extends Controller
             return $this->getDatatableTimesheet();
         }
 
-        return view('pages.report.timesheet', [
+        if($request->has('export')){
+            return $this->export('timesheet', $request->export);
+        }
+        $data = [
             'disposals' => Disposal::all(),
-            'areas' => Area::all()
-        ]);
+            'loaders' => UnitLoader::all(),
+            'operators' => Person::position('operator')->get(),
+            'pits' => FrontLoading::getPIT(),
+            'bloks' => FrontLoading::getBLOK()
+        ];
+        return view('pages.report.timesheet', $data);
     }
 
     public function getDatatableTimesheet()
     {
+
         return Datatables::of(HaulMonitor::filters(request()->query('filters'))->orderBy('date_in_disposal', 'DESC'))
                          ->addIndexColumn()
-                         ->addColumn('unit_name', function ($haul) {
-                            return $haul->unit->name ?? '';
+                         ->addColumn('operator_name', function ($haul) {
+                            return $haul->operator->ma ?? '';
                         })
+                        ->addColumn('driver_name', function ($haul) {
+                           return $haul->driver->name ?? '';
+                       })
                          ->addColumn('disposal_name', function ($haul) {
                             return $haul->disposal->name ?? '';
                          })
@@ -92,13 +117,11 @@ class ReportController extends Controller
                          ->make(true);
     }
 
-    public function productivityProblem()
+    public function summary()
     {
-    
-        return view('pages.report.productivity-problem', [
-            'areas' => Area::all(),
-            'units' => Unit::all()
+        return view('pages.report.summary', [
+            'persons' => Person::position('supervisor|foreman|operator')->get(),
+            'drivers' => Person::position('driver')->get()
         ]);
     }
-
 }

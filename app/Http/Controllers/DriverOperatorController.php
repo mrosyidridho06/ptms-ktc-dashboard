@@ -32,11 +32,23 @@ class DriverOperatorController extends Controller
         ]);
     }
 
-    public function update(Request $request, Person $supervisor)
+    public function update(Request $request, Person $driverOperator)
     {
-        $supervisor->fill($request->all());
-        $supervisor->save();
-        return redirect()->back();
+        $driverOperator->fill($request->all());
+        $driverOperator->save();
+
+        return response()->json([
+            'data' => $driverOperator,
+            'message' => 'Berhasil diperbarui'
+        ]);
     }
 
+    public function destroy(Person $driverOperator)
+    {
+        $driverOperator->delete();
+        return response()->json([
+            'data' => $driverOperator,
+            'message' => 'Berhasil dihapus'
+        ]);
+    }
 }
