@@ -17,7 +17,6 @@ $disabled = !$selected_area;
                     @csrf
                     <div class="card-body">
                         @include('components.alert')
-
                         <h3>Area</h3>
                         <div class="form-group">
                             <select class="form-control" id="selectArea" name="area_id" placeholder="Masukkan ID Unit" @if(!$selected_area) disabled @endif>

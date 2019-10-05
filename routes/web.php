@@ -77,5 +77,6 @@ Route::middleware('auth')->group(function(){
     Route::patch('/report/productivity-problem/{problem}', 'ProductivityProblemController@update');
     Route::delete('/report/productivity-problem/{problem}', 'ProductivityProblemController@delete');
     Route::get('/report/summary', 'ReportController@summary')->name('report.summary');
+    Route::get('/report/summary/export', 'ReportController@summaryExport')->name('report.summary.export');
     Route::resource('jam-kerja', 'ShiftController');
 });

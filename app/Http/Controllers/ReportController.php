@@ -15,7 +15,8 @@ use App\Models\UnitLoader;
 use App\Models\Views\HaulMonitorView;
 use App\Models\Person;
 use App\Models\FrontLoading;
-
+use App\Exports\SummaryExport;
+ 
 class ReportController extends Controller
 {
     public function hourly(Request $request)
@@ -123,5 +124,10 @@ class ReportController extends Controller
             'persons' => Person::position('supervisor|foreman|operator')->get(),
             'drivers' => Person::position('driver')->get()
         ]);
+    }
+
+    public function summaryExport()
+    {
+        return (new SummaryExport)->download('summary_'.now()->format('d-M-Y_H-i-s'). '.xlsx');        
     }
 }

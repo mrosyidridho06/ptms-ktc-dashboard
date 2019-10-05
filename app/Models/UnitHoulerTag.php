@@ -10,6 +10,10 @@ class UnitHoulerTag extends Model
         'houler_id', 'tag', 'sequence'
     ];
 
+    public function setAttributeTag($tag){
+        $attributes['tag'] = strtolower($tag);
+    }
+    
     public function createSync(array $attributes, bool $sync = true)
     {
         $this->fill($attributes);

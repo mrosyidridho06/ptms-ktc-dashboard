@@ -7,10 +7,30 @@
             <h1 class="title">Summary</h1>
             <div class="card">
                 <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="">Pencarian</label>
+                                <input type="text" name="" id="" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="">Tanggal</label>
+                                <input type="text" name="" id="" class="form-control datepicker">
+                            </div>
+                            <button class="btn btn-primary">
+                                <i class="fa fa-search"></i> Cari
+                            </button>
+                            <a class="btn btn-primary" href="{{route('report.summary.export')}}">
+                                <i class="fa fa-download"></i> Export data
+                            </a>
+                            <br>
+                            <br>
+                        </div>
+                    </div>
                     <table class="table table-sm">
                         <thead>
                             <tr>
-                                <th></th>
+                                <th colspan="2"></th>
                                 <th>RET</th>
                                 <th>BCM</th>
                             </tr>
@@ -18,11 +38,11 @@
                         <tbody>
                             @foreach($persons->groupBy('position') as $key => $person)
                             <tr style="background:#333; color:white">
-                                <td colspan="3">{{strtoupper($key)}}</td>
+                                <td colspan="4">{{strtoupper($key)}}</td>
                             </tr>
                             @foreach($person as $employe)
                             <tr>
-                                <td>{{$employe->name}}</td>
+                                <td colspan="2">{{$employe->name}}</td>
                                 <td>{{$employe->totalRitasi()}}</td>
                                 <td>{{$employe->totalBCM()}}</td>
                             </tr>
@@ -47,7 +67,7 @@
                             @foreach($drivers as $employe)
                             <tr>
                                 <td>{{$employe->name}}</td>
-                                <td>{{$employe->setupunits()->first()->houler->model->name}}</td>
+                                <td>{{$employe->setupunits()->first()->houler->model->name ?? null}}</td>
                                 <td>{{$employe->totalRitasi()}}</td>
                                 <td>{{$employe->totalBCM()}}</td>
                             </tr>
@@ -70,13 +90,13 @@
 <script src="{{asset('/js/jquery.dataTables.min.js') }}"></script>
 <script type="text/javascript" src="{{asset('/js/jszip.min.js') }}"></script>
 {{-- <script src="{{asset('js/laporan.js')}}"></script> --}}
-{{-- <script>
+<script>
     jQuery(document).ready(function(){
-        $('#table__report-hourly').DataTable({
-            scrollX: true
+        $('.datepicker').daterangepicker({
+            autoUpdateInput: false,
         })
     })
-</script> --}}
+</script>
 @endpush
 
 @endsection

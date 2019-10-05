@@ -92,7 +92,6 @@ class Setup extends Model implements SyncModel
             $setup_unit = new SetupUnit;
             $setup_unit->createSync($unit);
         }
-
         return $this->synchronize();
 
         return $this;
@@ -170,7 +169,7 @@ class Setup extends Model implements SyncModel
             'date' => $this->date,
             'units' => $units
         ];
-
+        // dd($units);
         $client = new Client([], [
             'request.options' => ['exceptions' => false]
         ]);
