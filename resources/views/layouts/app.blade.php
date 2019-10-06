@@ -99,11 +99,11 @@
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link" href="{{route('haul-monitor.index')}}"><i class="fa fa-area-chart"></i> {{ __('Monitoring') }}</a>
+                                <a class="nav-link" href="{{route('haul-monitor.index')}}"><i class="fa fa-video-camera"></i> {{ __('Monitoring') }}</a>
                             </li>
 
                             <li class="nav-item dropdown">
-                                <a id="laporanMenu" class="nav-link dropdown-toggle" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" href="#" v-pre><i class="fa fa-area-chart"></i> {{ __('Report') }}</a>
+                                <a id="laporanMenu" class="nav-link dropdown-toggle" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" href="#" v-pre><i class="fa fa-server"></i> {{ __('Report') }}</a>
                                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="laporanMenu">
                                     <a class="dropdown-item" href="{{route('report.record-hourly')}}">Record Hourly</a>
                                     <a class="dropdown-item" href="{{route('report.time-sheet')}}">Record Time Sheet</a>
@@ -112,9 +112,10 @@
                                 </div>
                             </li>
 
+                            @unlessrole('manager')
                             <li class="nav-item dropdown">
                                 <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                    <i class="fa fa-user"></i> Master <span class="caret"></span>
+                                    <i class="fa fa-archive"></i> Master <span class="caret"></span>
                                 </a>
 
                                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown">
@@ -128,9 +129,17 @@
                                     <a class="dropdown-item" href="{{route('jam-kerja.index')}}">Jam Kerja</a>
                                 </div>
                             </li>
+                            @endunlessrole
+
+                            @hasrole('administrator')
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{route('user')}}"><i class="fa fa-user"></i> {{ __('User') }}</a>
+                            </li>
+                            @endhasrole
+                                
                             <li class="nav-item dropdown">
                                 <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                    <i class="fa fa-user"></i> {{ Auth::user()->name ?? 'Akun' }} <span class="caret"></span>
+                                    <img class="img-circle" src="{{auth()->user()->image}}" alt="" width="20" height="20"> {{ auth()->user()->name ?? 'Akun' }} <span class="caret"></span>
                                 </a>
 
                                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown">

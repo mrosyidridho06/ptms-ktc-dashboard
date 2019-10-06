@@ -5,9 +5,6 @@
     <div class="row justify-content-center">
         <div class="col-md-12">
             <div class="float-right">
-                
-            </div>
-            <div class="float-right">
                 <button data-toggle="modal" data-target="#modal__create" class="btn btn-primary">
                     <i class="fa fa-plus"></i> Tambah Unit
                 </button>

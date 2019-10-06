@@ -34,6 +34,8 @@
                         Gagal menyinkronkan setup, <i class="fa fa-info-circle" data-toggle="tooltip" data-placement="top" title="{{$setup->sync_message}}"></i> <button class="btn btn-primary" id="sync_setup" data-id="{{$setup->id}}"><i class="fa fa-refresh"></i> Sync Setup</button>
                     </div>
                     @endif
+
+                    @hasrole('ccr')
                     <button class="btn btn-primary" data-toggle="modal" data-target="#modal__check-setup" data-placement="top" title="{{$setup->sync_message}}"><i class="fa fa-gear"></i> Check Setup</button>
                     {{-- <button class="btn btn-primary" data-toggle="modal" data-target="#modal__add-problem"><i class="fa fa-gear"></i> Tambah Problem</button> --}}
                     <button class="btn btn-primary" id="start_scan" disabled><i class="fa fa-play"></i> Mulai Scan</button>
@@ -41,6 +43,7 @@
                     <button class="btn btn-primary" id="sync_button" style="display:none"><i class="fa fa-exchange"></i> SYNC</button>
                     <br>
                     <br>
+                    @endhasrole
                     <input type="text" class="form-control" placeholder="Search...">
                     <br>
                     <table class="table display compact table-striped table-bordered" id="haulMonitor">

@@ -79,4 +79,13 @@ Route::middleware('auth')->group(function(){
     Route::get('/report/summary', 'ReportController@summary')->name('report.summary');
     Route::get('/report/summary/export', 'ReportController@summaryExport')->name('report.summary.export');
     Route::resource('jam-kerja', 'ShiftController');
+
+    Route::get('/profil', 'ProfileController@index')->name('profile');
+    Route::post('/profil', 'ProfileController@save');
+
+    Route::get('/user', 'UserController@index')->name('user');
+    Route::get('/user/_index', 'UserController@dtTable');
+    Route::post('/user', 'UserController@store');
+    Route::patch('/user/{user}', 'UserController@update');
+    Route::delete('/user/{user}', 'UserController@delete');
 });
