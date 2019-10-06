@@ -15,6 +15,8 @@ class AddUsernameTable extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->string('username')->unique()->after('name');
+            $table->string('image')->unique()->nullable()->after('password');
+            $table->boolean('is_default')->nullable()->after('image')->default(0);
         });
     }
 
@@ -27,6 +29,7 @@ class AddUsernameTable extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->dropColumn('username');
+            $table->dropColumn('password');
         });
     }
 }
