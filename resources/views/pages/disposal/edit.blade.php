@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('title', 'Edit ' . $disposal->name)
 @section('content')
 <div class="container">
     <div class="row justify-content-center">

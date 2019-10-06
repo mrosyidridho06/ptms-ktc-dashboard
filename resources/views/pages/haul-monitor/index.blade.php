@@ -1,5 +1,5 @@
-{{-- {{dd(gethostname())}} --}}
 @extends('layouts.app')
+@section('title', 'List Setup')
 @section('content')
 <div class="container" id="page__select-disposal">
     <div class="row justify-content-center">

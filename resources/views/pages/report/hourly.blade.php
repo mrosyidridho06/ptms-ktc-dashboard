@@ -1,5 +1,6 @@
 {{-- {{dd(gethostname())}} --}}
 @extends('layouts.app')
+@section('title', 'Record Hourly Production')
 @section('content')
 <div class="container-fluid">
     <div class="row justify-content-center">

@@ -1,5 +1,6 @@
 {{-- {{dd(gethostname())}} --}}
 @extends('layouts.app')
+@section('title', 'Record Timesheet')
 @section('content')
 <div class="container-fluid">
     <div class="row justify-content-center">

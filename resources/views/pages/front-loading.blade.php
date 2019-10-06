@@ -1,5 +1,6 @@
 {{-- {{dd(gethostname())}} --}}
 @extends('layouts.app')
+@section('title', 'Master Front Loading')
 @section('content')
 <div class="container" id="page__setup">
     

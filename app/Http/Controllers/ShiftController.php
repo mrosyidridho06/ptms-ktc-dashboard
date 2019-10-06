@@ -14,7 +14,7 @@ class ShiftController extends Controller
      */
     public function index()
     {
-        return view('pages.jam-kerja.index', [
+        return view('pages.jam-kerja', [
             'shifts' => Shift::all()
         ]);
     }

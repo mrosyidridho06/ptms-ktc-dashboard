@@ -1,5 +1,5 @@
-{{-- {{dd(gethostname())}} --}}
 @extends('layouts.app')
+@section('title', 'Haul Monitor')
 @section('content')
 <div class="container-fluid" id="page__monitor">
     <div class="row justify-content-center">

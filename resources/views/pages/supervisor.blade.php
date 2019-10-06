@@ -1,5 +1,6 @@
 {{-- {{dd(gethostname())}} --}}
 @extends('layouts.app')
+@section('title', 'Master Supervisor')
 @section('content')
 <div class="container" id="page__setup">
     <div class="row justify-content-center">

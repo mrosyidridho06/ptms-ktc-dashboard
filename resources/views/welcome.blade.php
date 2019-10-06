@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('title', 'Dashboard')
 @section('content')
 <div class="container">
     <h1 class="title float-left">{{ __('Dashboard') }}</h1>
@@ -152,11 +153,6 @@
                                         <option value="{{$disposal->id}}" data-content="{{$disposal->host}}">{{$disposal->name}}</option>
                                         @endforeach
                                     </select>
-                                    {{-- <select name="" id="" class="form-control" style="display:inline-block">
-                                        <option value="0">Daily</option>
-                                        <option value="0">Weekly</option>
-                                        <option value="0">Annualy</option>
-                                    </select> --}}
                                 </div>
                             </div>
                             <canvas id="myChart" width="400" height="200"></canvas>

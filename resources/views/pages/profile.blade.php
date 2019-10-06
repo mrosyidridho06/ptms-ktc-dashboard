@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('title', 'Profil ' . $user->name)
 @section('content')
 <div class="container" id="page__select-disposal">
     <div class="row justify-content-center">
