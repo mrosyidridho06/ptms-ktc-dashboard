@@ -36,17 +36,7 @@ class LoginController extends Controller
     {
         $this->middleware('guest')->except('logout');
     }
-
-    /**
-     * Get the login username to be used by the controller.
-     *
-     * @return string
-     */
-    public function username()
-    {
-        return 'username';
-    }
-
+    
     /**
      * Get the needed authorization credentials from the request.
      *
@@ -55,10 +45,9 @@ class LoginController extends Controller
      */
     protected function credentials($request)
     {
-        $field = filter_var($request->username, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
-
+        $field = filter_var($request->email, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
         return [
-            $field =>$request->username,
+            $field =>$request->email,
             'password' => $request->password
         ];
     }
