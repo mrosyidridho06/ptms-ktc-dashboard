@@ -43,6 +43,10 @@ class HaulController extends Controller
         $setup = Setup::getLatestByShift($disposal);
         
         if(!$setup){
+            if(auth()->user()->hasRole('manager')){
+                return redirect()->route('haul-monitor.setup-not-found', $disposal);
+            }
+
             return redirect()->route('haul-monitor.setup', $disposal);
         }
 
@@ -215,6 +219,16 @@ class HaulController extends Controller
 
         return ['status' => $status, 'message' => implode(' dan', $message)];
 
+    }
+
+    public function notfoundSetup(Disposal $disposal)
+    {
+        $setup = Setup::getLatestByShift($disposal);
+        if($setup){
+            return redirect()->route('haul-monitor.monitor', $disposal);
+        }
+
+        return view('pages.haul-monitor.setup-not-found');
     }
 
     public function addProblem(Disposal $disposal, Setup $setup_id, Request $request)

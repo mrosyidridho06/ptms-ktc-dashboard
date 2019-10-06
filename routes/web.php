@@ -30,13 +30,14 @@ Route::middleware('auth')->group(function(){
         Route::get('/_aggr', 'HaulController@getAggr');
         Route::get('/', 'HaulController@index')->name('haul-monitor.index');
         Route::get('/{disposal}', 'HaulController@monitor')->name('haul-monitor.monitor');
-        Route::get('/{disposal}/setup', 'HaulController@indexSetup')->name('haul-monitor.setup');
-        Route::post('/{disposal}/setup', 'HaulController@storeSetup');
+        Route::middleware('role:administrator|ccr')->get('/{disposal}/setup', 'HaulController@indexSetup')->name('haul-monitor.setup');
+        Route::middleware('role:administrator|ccr')->post('/{disposal}/setup', 'HaulController@storeSetup');
         Route::get('/{disposal}/setup/latest', 'HaulController@latestSetup');
         Route::get('/{disposal}/setup/{setup_id}', 'HaulController@detailSetup')->name('haul-monitor.setup.detail');
         Route::patch('/{disposal}/setup/{setup_id}', 'HaulController@updateSetup');
         Route::get('/{disposal}/setup/{setup_id}/problem', 'HaulController@addProblem');
         Route::post('/{disposal}/setup/{setup_id}/problem', 'HaulController@storeProblem');
+        Route::get('/{disposal}/notfound', 'HaulController@notfoundSetup')->name('haul-monitor.setup-not-found');
     });
 
     Route::get('/report/hourly', 'ReportController@hourly')->name('report.record-hourly');

@@ -10,7 +10,6 @@
         })
         
         if(host){
-            console.log("TCL: host", host)
             var socket = io.connect(host+'/tags')
         }
         
@@ -71,7 +70,6 @@
                 {data:'vessel', name: 'vessel '},
             ]
         })
-        console.log("TCL: init -> datatable", datatable)
         
         buttonStartScan.on('click', startMonitoring)
         buttonStopScan.on('click', stopMonitoring)

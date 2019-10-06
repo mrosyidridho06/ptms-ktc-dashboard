@@ -225,6 +225,28 @@
     function createPage(){
         var btnSubmit = $('#btn__submit_setup')
 
+        function deleteUnitFromList(){
+            var index = $(this).data('index')
+            console.log("TCL: index", index)
+            var row = dtTableSetup.row(index)
+            var data = row.data() == undefined ? {} : row.data()
+
+            selectUnit('add', data.houler_id )
+            dtTableSetup.row(index).remove()
+            dtTableSetup.rows().invalidate().draw()
+        }
+
+        function handleChangeOperator(){
+            var loaderID = $(this).closest('tr').find('select[name=loader_id]').val()
+            var operatorID = $(this).val()
+            console.log("TCL: handleChangeOperator -> operatorID", operatorID)
+
+            var fieldOtherLoader = $('#table__list-setups').find('select[name=loader_id]').filter(function(loader){return this.value == loaderID})
+            fieldOtherLoader.map(function(index, loader){
+                $(loader).closest('tr').find('select[name=operator_id]').val(operatorID)
+            })
+        }
+        
         window.dtTableSetup = $('#table__list-setups').DataTable({
             paging: false,
             columns: [
@@ -245,17 +267,10 @@
         window.dtTableSetup.on('draw.dt', function(){
             console.log('REDRAW')
             var btnDeleteUnit = $('button[data-toggle=delete]')
-            btnDeleteUnit.off().click(function(){
-                var index = $(this).data('index')
-                console.log("TCL: index", index)
-                var row = dtTableSetup.row(index)
-                var data = row.data() == undefined ? {} : row.data()
-    
-                selectUnit('add', data.houler_id )
-                dtTableSetup.row(index).remove()
-                dtTableSetup.rows().invalidate().draw()
-    
-            })
+            var selectOperator = $('select[name=operator_id]')
+
+            btnDeleteUnit.off().click(deleteUnitFromList)
+            selectOperator.off().on('change', handleChangeOperator)
         })
     
         $.get(window.location.pathname+'/latest', function(data){
