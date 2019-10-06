@@ -13,7 +13,7 @@ class UnitLoaderController extends Controller
         if(request()->ajax()){
             return Datatables::of(UnitLoader::with('model'))->addIndexColumn()->make(true);   
         }
-        return view('pages.unit-loader.index');
+        return view('pages.unit-loader');
     }
 
     public function store(Request $request)

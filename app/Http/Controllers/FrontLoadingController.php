@@ -15,7 +15,7 @@ class FrontLoadingController extends Controller
             return Datatables::of(FrontLoading::where('disposal_id', $request->disposal_id))->addIndexColumn()->make(true);
         }
 
-        return view('pages.front-loading.index', [
+        return view('pages.front-loading', [
             'disposals' => Disposal::all()
         ]);
     }

@@ -14,7 +14,7 @@ class ForemanController extends Controller
             return Datatables::of(Person::position('foreman'))->addIndexColumn()->make(true);
         }
 
-        return view('pages.foreman.index');
+        return view('pages.foreman');
     }
 
     public function store(Request $request)

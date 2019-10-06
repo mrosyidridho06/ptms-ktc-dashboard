@@ -14,7 +14,7 @@ class SupervisorController extends Controller
             return Datatables::of(Person::position('supervisor'))->addIndexColumn()->make(true);
         }
 
-        return view('pages.supervisor.index');
+        return view('pages.supervisor');
     }
 
     public function store(Request $request)

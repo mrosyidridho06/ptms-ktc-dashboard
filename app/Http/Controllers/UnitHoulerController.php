@@ -15,7 +15,7 @@ class UnitHoulerController extends Controller
             return Datatables::of(UnitHouler::with('model'))->addIndexColumn()->make(true);
         }
 
-        return view('pages.unit-houler.index');
+        return view('pages.unit-houler');
     }
 
     public function store(Request $request)

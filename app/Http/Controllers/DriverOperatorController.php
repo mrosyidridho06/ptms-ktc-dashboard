@@ -14,7 +14,7 @@ class DriverOperatorController extends Controller
             return Datatables::of(Person::position('driver|operator'))->addIndexColumn()->make(true);
         }
 
-        return view('pages.driver-operator.index');
+        return view('pages.driver-operator');
     }
 
     public function store(Request $request)
