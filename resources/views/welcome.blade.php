@@ -145,8 +145,9 @@
                                     <a href="#" class="btn btn-default btn__switch-chart" data-type="bar"><i class="fa fa-bar-chart" aria-hidden="true"></i></a>
                                 </div>
                                 <div class="d-flex">
+                                    <button id="refresh_chart" class="btn btn-secondary"><i class="fa fa-refresh" aria-hidden="true"></i></button>
                                     <select name="" id="filterDisposal" class="form-control" style="display:inline-block">
-                                        <option value="">All</option>
+                                        <option value="">Pilih Disposal</option>
                                         @foreach($disposals as $disposal)
                                         <option value="{{$disposal->id}}" data-content="{{$disposal->host}}">{{$disposal->name}}</option>
                                         @endforeach
@@ -189,15 +190,6 @@
 @push('footer')
 <script src="{{asset('/js/Chart.bundle.min.js')}}" integrity="sha256-xKeoJ50pzbUGkpQxDYHD7o7hxe0LaOGeguUidbq6vis=" crossorigin="anonymous"></script>
 <script src="{{asset('js/dashboard.js')}}"></script>
-<script>
-        // $(function() {
-        //   $('input[name="daterange"]').daterangepicker({
-        //     opens: 'left'
-        //   }, function(start, end, label) {
-        //     console.log("A new date selection was made: " + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD'));
-        //   });
-        // });
-        </script>
 @endpush
 
 @endsection

@@ -10,6 +10,17 @@
         window.chart  = new Chart(ctx, config);
     }
     
+    var refreshChart = function(){
+        var ctx = document.getElementById('myChart');
+        var data = data ? data : window.chart.data
+        var type = window.chart.config.type
+        var options = window.chart.options
+        var config = Object.assign(params, {options: options, type: type})
+
+        window.chart.destroy()
+        window.chart  = new Chart(ctx, config);
+    }
+    
     var makeChart = function(){
         var btnSwitch = $('.btn__switch-chart')
         
@@ -113,6 +124,9 @@
             switchChart({type_data: $(this).val()})
         })
 
+        $('#refresh_chart').click(function(){
+            refreshChart()
+        })
         // $('#table__laporan').dataTable()
     }
     $(document).ready(init);
