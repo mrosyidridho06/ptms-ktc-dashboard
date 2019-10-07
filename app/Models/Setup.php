@@ -104,7 +104,7 @@ class Setup extends Model implements SyncModel
                 $setupunit->updateSync($unit);
             }else{
                 $setupunit = new SetupUnit;
-                $unit['setup_id'] = $setup_id;
+                $unit['setup_id'] = $this->id;
                 $setupunit->createSync($unit);
             }
         }
