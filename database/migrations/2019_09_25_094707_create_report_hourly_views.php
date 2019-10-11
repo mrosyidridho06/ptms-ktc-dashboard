@@ -37,7 +37,7 @@ class CreateReportHourlyViews extends Migration
                     driver_id,
                     driver.name as driver,
                     shift,
-                    HOUR(time) as time,
+                    HOUR(`time`) as time,
                     date_in_disposal,
                     distance,
                     COUNT(haulmonitor.id) as ritasi,
@@ -57,7 +57,8 @@ class CreateReportHourlyViews extends Migration
                 JOIN `app_unit_models` houler_model ON houler_model.id = houler.model_id
                 GROUP BY 
                     houler_id,
-                    HOUR(time)
+                    HOUR(`time`),
+                    date_in_disposal
             )
         ");
 

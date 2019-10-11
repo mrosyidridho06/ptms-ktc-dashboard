@@ -75,6 +75,9 @@
                         <div class="col-md-12">
                             <br>
                             <br>
+                            <div id="unit__selected" style="display:none">
+                                <span id="total__unit_selected"></span> Unit Terpilih, <button class="btn btn-sm btn-danger" id="btn__reset_unit">Reset</button>
+                            </div>
                             <table id="table__list-setups" class="table table-sm" valign="center" style="vertical-align:center; text-align:center">
                                 <thead>
                                     <tr>
@@ -103,11 +106,11 @@
                 </div>
                 <div class="card-footer">
                     <div class="text-right">
-                        <button class="btn btn-primary" data-toggle="modal" data-target="#modal__preview">
+                        {{-- <button class="btn btn-primary" data-toggle="modal" data-target="#modal__preview">
                             <i class="fa fa-eye"></i> Preview
-                        </button>
+                        </button> --}}
                         <button class="btn btn-primary" id="btn__submit_setup">
-                            <i class="fa fa-eye"></i> Submit
+                            <i class="fa fa-check"></i> Submit
                         </button>
                     </div>
                 </div>

@@ -144,4 +144,40 @@ class SetupUnit extends Model
         $setup = $this->setup;
         $setup->synchronize();
     }
+
+    public function getTotalProduction($time=null)
+    {
+        $condition = [
+            'date_in_disposal' => $this->setup->date,
+            'houler_id' => $this->houler_id,
+        ];
+
+        $query =  HaulMonitor::where($condition);
+
+        
+        if($time){
+            $query = $query->where(\DB::raw('HOUR(time)'), $time->format('H'));
+        }
+
+        return $query->sum('vessel');
+
+    }
+
+    public function getTotalRitasi($time=null)
+    {
+        $condition = [
+            'setup_id' => $this->setup->id,
+            'houler_id' => $this->houler_id,
+        ];
+
+        $query =  HaulMonitor::where($condition);
+
+        
+        if($time){
+            $query = $query->where(\DB::raw('HOUR(time)'), $time->format('H'));
+        }
+
+        return $query->count('id');
+
+    }
 }

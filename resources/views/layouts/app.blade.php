@@ -106,6 +106,7 @@
                                 <a id="laporanMenu" class="nav-link dropdown-toggle" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" href="#" v-pre><i class="fa fa-server"></i> {{ __('Report') }}</a>
                                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="laporanMenu">
                                     <a class="dropdown-item" href="{{route('report.record-hourly')}}">Record Hourly</a>
+                                    <a class="dropdown-item" href="{{route('report.record-daily')}}">Record Daily</a>
                                     <a class="dropdown-item" href="{{route('report.time-sheet')}}">Record Time Sheet</a>
                                     <a class="dropdown-item" href="{{route('report.productivity-problem')}}">Record Productivity Problem</a>
                                     <a class="dropdown-item" href="{{route('report.summary')}}">Summary</a>

@@ -170,26 +170,6 @@
 <script>
     $('[data-toggle="tooltip"]').tooltip()
     $('button').tooltip()
-    $(document).ready(function(){
-        $('#sync_setup').click(function(){
-            var setupID = $(this).data('id')
-            $.ajax({
-                method: 'POST',
-                url: window.location.pathname + '/setup',
-                data: {sync: true, setup_id: setupID},
-                success: function(response){
-                    swal('Berhasil', response.message, 'success')
-                    setTimeout(() => {
-                        window.location.reload()
-                    }, 500);
-                },
-                error: function(response){
-                    console.log("TCL: response", response)
-                    swal('Gagal', response.responseJSON.message, 'error')
-                }
-            })
-        })
-    })
 </script>
 @endpush
 
