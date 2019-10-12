@@ -9,10 +9,14 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use \Carbon\Carbon;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Concerns\RegistersEventListeners;
+use Maatwebsite\Excel\Events\AfterSheet;
 
-class ReportHourlyExport implements FromQuery, WithMapping, WithHeadings, ShouldAutoSize
+class ReportHourlyExport implements FromQuery, WithMapping, WithHeadings, ShouldAutoSize, WithEvents
 {
-    use Exportable;
+    use Exportable, RegistersEventListeners;
 
     public $count = 0;
 
@@ -24,52 +28,69 @@ class ReportHourlyExport implements FromQuery, WithMapping, WithHeadings, Should
 
     public function map($report): array
     {
-        $this->count++;
+        // $this->count++;
+        $date = Carbon::parse($report->date_in_disposal);;
         return [
-            $this->count,
+            $date->format('l, F d, Y'),
+            $date->week(),
             $report->supervisor,
             $report->foreman,
             $report->pit,
             $report->blok,
+            '',
             $report->disposal,
+            '',
             $report->loader_model,
             $report->loader_id,
             $report->operator,
             $report->houler_model,
             $report->houler_id,
             $report->driver,
-            $report->shift,
+            strtoupper($report->shift),
             $report->time,
-            $report->date_in_disposal,
             $report->ritasi,
             $report->distance,
             $report->vessel,
             $report->bcm,
+            'NBL'
         ];
     }
 
     public function headings(): array
     {
         return [
-            'NO',
-            'SUPERVISOR',
-            'FOREMAN',
+            'TGL',
+            'WEEK',
+            'Supervisor',
+            'Foreman',
             'PIT',
-            'BLOK',
-            'DUMPING',
-            'TIPE EXCA',
-            'ID EXCA',
-            'NAMA OPR.',
-            'TIPE',
-            'ID HOULER',
+            'Blok',
+            'Seam',
+            'Dump',
+            'Fleet',
+            'Tipe Exca',
+            'ID Exca',
+            'Nama Opr.',
+            'Tipe Unit',
+            'ID DT/ADT/HD',
             'NAMA DRIVER',
             'SHIFT',
             'JAM',
-            'DATE IN DISPOSAL',
             'RET',
             'JARAK',
             'VESSEL',
-            'BCM'
+            'PROD (BCM)',
+            'SITE'
         ];
+    }
+
+    public function registerEvents(): array
+    {
+        return array(
+            AfterSheet::class => function(AfterSheet $event) {
+                $event->sheet->getDelegate()->setAutoFilter('A1:'.$event->sheet->getDelegate()->getHighestColumn().'1');
+                $event->sheet->freezePane('A2');
+            }
+        );
     }
 }
