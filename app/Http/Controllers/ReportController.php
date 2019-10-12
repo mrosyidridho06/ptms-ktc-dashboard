@@ -16,6 +16,9 @@ use App\Models\Views\HaulMonitorView;
 use App\Models\Person;
 use App\Models\FrontLoading;
 use App\Exports\SummaryExport;
+use App\Models\Setup;
+use App\Models\Views\TotalDailyProduction;
+use App\Models\Shift;
  
 class ReportController extends Controller
 {
@@ -129,5 +132,26 @@ class ReportController extends Controller
     public function summaryExport()
     {
         return (new SummaryExport)->download('summary_'.now()->format('d-M-Y_H-i-s'). '.xlsx');        
+    }
+
+    public function daily()
+    {
+        return view('pages.report.daily', [
+            'data' => TotalDailyProduction::all()
+        ]);
+    }
+
+    public function dailyDetailProduksi($date)
+    {
+        $setups = Setup::where('date', $date)->get();
+        $shifts = Shift::all();
+        return view('pages.report.daily-detail-prod', compact('setups', 'shifts', 'date'));
+    }
+
+    public function dailyDetailRitase($date)
+    {
+        $setups = Setup::where('date', $date)->get();
+        $shifts = Shift::all();
+        return view('pages.report.daily-detail-ritase', compact('setups', 'shifts', 'date'));
     }
 }

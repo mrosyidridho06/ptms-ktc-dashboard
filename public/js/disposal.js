@@ -63,7 +63,6 @@
                         <a class="dropdown-item" href="/disposal/${data.id}"><i class="fa fa-eye"></i> Detail</a>
                         <a class="dropdown-item" href="/disposal/${data.id}/edit"><i class="fa fa-pencil"></i> Edit</a>
                         <a class="dropdown-item ${data.is_deleteable ? 'delete_disposal' : 'disabled'}" href="#" ${data.is_deleteable ? 'data-toggle="modal" data-target="#modal_delete" data-id="'+data.id+'"' : ''}><i class="fa fa-trash"></i> Hapus</a>
-                        <a class="dropdown-item" href="/area/create?disposal=${data.id}"><i class="fa fa-bandcamp"></i> Tambahkan ke area</a>
                     </div>
                 </div>
                 `

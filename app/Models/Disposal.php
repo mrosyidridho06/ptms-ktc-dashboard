@@ -41,11 +41,12 @@ class Disposal extends Model
 
     public function getUrl($type)
     {
-        $routes = [
-            'setups' => $this->host.'/api/setups'
-        ];
+        $routes = ['setups', 'info'];
+        if(in_array($type, $routes)){
+            return $this->host.'/api/'.$type;
+        }
 
-        return $routes[$type];
+        throw new \Exception('invalid type');
     }
 
     public function getIsDeleteableAttribute()
@@ -67,12 +68,7 @@ class Disposal extends Model
         $ip_address = $this->ip_address;
         $port = $this->port;
         
-        $client = new Client(['base_uri' => $ip_address.':'.$port], [
-            'request.options' => [
-                'exceptions' => false,
-                'connect_timeout' => 3.14
-            ]
-        ]);
+        $client = request_client();
         
         $options = [
            'json' => [
@@ -84,7 +80,7 @@ class Disposal extends Model
         ];
 
         try {
-            $response = $client->post("/api/info", $options);
+            $response = $client->post($this->getUrl('info'), $options);
             $this->setStatus(true);
             return true;
         } catch (\Exception $e) {
@@ -95,9 +91,7 @@ class Disposal extends Model
 
     public function deleteSync()
     {
-        $client = new Client(['base_uri' => $this->host], [
-            'request.options' => ['exceptions' => false]
-        ]);
+        $client = request_client();
 
         $this->delete();
         if(\config('app.sync') == false) return false;

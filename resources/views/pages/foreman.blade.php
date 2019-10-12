@@ -20,7 +20,7 @@
                         <input type="text" class="form-control" placeholder="Nama Foreman" id="create_name_foreman">
                     </div>
                     <button id="btn__create_foreman" class="btn btn-primary btn-block" disabled>
-                        Tambah
+                        <i class="fa fa-plus"></i> Tambah
                     </button>
                     <br><br/>
                     <table class="table display compact table-striped table-bordered" id="table__foreman">
@@ -57,7 +57,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Tutup</button>
-                <button class="btn btn-primary" id="btn__update_foreman">Simpan</button>
+                <button class="btn btn-primary" id="btn__update_foreman"><i class="fa fa-save"></i> Simpan</button>
             </div>
         </div>
     </div>
@@ -80,7 +80,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Tutup</button>
-                <button class="btn btn-danger" id="btn__delete_foreman">Hapus</button>
+                <button class="btn btn-danger" id="btn__delete_foreman"><i class="fa fa-trash"></i> Hapus</button>
             </div>
         </div>
     </div>

@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use GuzzleHttp\Client;
 use App\SyncModel;
 use App\SyncTrait;
 
@@ -44,6 +43,10 @@ class Setup extends Model implements SyncModel
         return $this->hasMany(SetupUnit::class);
     }
 
+    public function haulMonitors()
+    {
+        return $this->hasMany(HaulMonitor::class);
+    }
     // public static function getLatest($disposal)
     // {
     //     $disposal_id = $disposal instanceof Disposal ? $disposal->id : $disposal;
@@ -163,16 +166,15 @@ class Setup extends Model implements SyncModel
         }
 
         $attributes = [
+            '_id' => $this->id,
             'shift' => ucwords($this->shift),
             'supervisor' => $this->supervisor,
             'foreman' => $this->foreman,
             'date' => $this->date,
             'units' => $units
         ];
-        // dd($units);
-        $client = new Client([], [
-            'request.options' => ['exceptions' => false]
-        ]);
+
+        $client = request_client();
 
         try {
              $client->post($this->disposal->getUrl('setups'), ['json' => $attributes]);
@@ -187,5 +189,15 @@ class Setup extends Model implements SyncModel
     public function isUpdateable()
     {
         return (bool) $this->units()->where('hourmeter_akhir', 0)->orWhere('kilometer_akhir', 0)->count();
+    }
+
+    public function getTotalProductionAttribute()
+    {
+        return HaulMonitor::where('setup_id', $this->id)->sum('vessel');
+    }
+
+    public function getTotalRitasiAttribute()
+    {
+        return HaulMonitor::where('setup_id', $this->id)->count('id');
     }
 }

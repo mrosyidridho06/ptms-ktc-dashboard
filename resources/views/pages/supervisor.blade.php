@@ -20,7 +20,7 @@
                         <input type="text" class="form-control" placeholder="Nama Supervisor" id="create_name_supervisor">
                     </div>
                     <button id="btn__create_supervisor" class="btn btn-primary btn-block" disabled>
-                        Tambah
+                        <i class="fa fa-plus"></i> Tambah
                     </button>
                     <br><br/>
                     <table class="table display compact table-striped table-bordered" id="table__supervisor">
@@ -57,7 +57,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Tutup</button>
-                <button class="btn btn-primary" id="btn__update_supervisor">Simpan</button>
+                <button class="btn btn-primary" id="btn__update_supervisor"><i class="fa fa-save"></i> Simpan</button>
             </div>
         </div>
     </div>
@@ -80,7 +80,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Tutup</button>
-                <button class="btn btn-danger" id="btn__delete_supervisor">Hapus</button>
+                <button class="btn btn-danger" id="btn__delete_supervisor"><i class="fa fa-trash"></i> Hapus</button>
             </div>
         </div>
     </div>

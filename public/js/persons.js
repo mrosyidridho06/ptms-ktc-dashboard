@@ -37,18 +37,21 @@ Person.prototype.getAttribute = function(event){
 
 Person.prototype.create = function(){
     var input = $('#create_name_'+this.type)
-    console.log("TCL: Person.prototype.create -> input", input)
-    console.log("TCL: Person.prototype.create -> input", this.getAttribute('create'))
+    var btn = $(this.buttons.create)
+
+    btn.prop('disabled', true).find('i').removeClass('fa-plus').addClass('fa-spin fa-spinner')
     $.ajax({
         url: window.location.pathname,
         method: 'POST',
         data: this.getAttribute('create'),
         success: function(response,b,c){
+            btn.prop('disabled', false).find('i').addClass('fa-plus').removeClass('fa-spin fa-spinner')
             window.dtTable.ajax.reload()
-            $(input).val('');
+            $(input).val('').trigger('change');
             swal("Berhasil", response.data.name + ' berhasil ditambahkan', "success");
         },
         error(response){
+            btn.prop('disabled', false).find('i').addClass('fa-plus').removeClass('fa-spin fa-spinner')
             swal('Gagal', response.responseJSON.message, 'error')
         }
     })
@@ -56,17 +59,21 @@ Person.prototype.create = function(){
 
 Person.prototype.update = function(){
     var _this = this
+    var btn = $(this.buttons.update)
+    btn.prop('disabled', true).find('i').removeClass('fa-save').addClass('fa-spin fa-spinner')
     $.ajax({
         url: window.location.pathname + '/' + $(this.buttons.update).data('id'),
         method: 'PATCH',
         data: this.getAttribute('edit'),
         success:function(response){
+            btn.prop('disabled', true).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner')
             $('#edit_name_'+this.type).val('')
             $(_this.modals.edit).modal('hide')
             window.dtTable.ajax.reload()
             swal("Berhasil", response.data.name + ' berhasil diperbarui', "success");
         },
         error(response){
+            btn.prop('disabled', true).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner')
             swal('Gagal', response.responseJSON.message, 'error')
         }
     })
@@ -75,18 +82,21 @@ Person.prototype.update = function(){
 Person.prototype.delete = function(){
     var _this = this
     var inputID = $(this.modals.delete).find('input[name=id]')
-    console.log("TCL: Person.prototype.delete -> window.location.pathname", window.location.pathname + '/' + inputID.val())
+    var btn = $(this.buttons.delete)
+    btn.prop('disabled', true).find('i').removeClass('fa-plus').addClass('fa-spin fa-spinner')
+
     $.ajax({
         url: window.location.pathname + '/' + inputID.val(),
         method: 'DELETE',
         success: function(response){
-        console.log("TCL: Person.prototype.delete -> response", response)
+            btn.prop('disabled', false).find('i').addClass('fa-trash').removeClass('fa-spin fa-spinner')
             inputID.val('')
             $(_this.modals.delete).modal('hide')
             window.dtTable.ajax.reload()
             swal("Berhasil", response.data.name + ' berhasil dihapus', "success");
         },
         error(response){
+            btn.prop('disabled', false).find('i').addClass('fa-trash').removeClass('fa-spin fa-spinner')
             swal('Gagal', response.responseJSON.message, 'error')
         }
     })

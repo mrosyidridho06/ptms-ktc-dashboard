@@ -27,7 +27,7 @@
                         </select>
                     </div>
                     <button id="btn__create_driver-operator" class="btn btn-primary btn-block" disabled>
-                        Tambah
+                        <i class="fa fa-plus"></i> Tambah
                     </button>
                     <br><br/>
                     <table class="table display compact table-striped table-bordered" id="table__driver-operator">
@@ -64,7 +64,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Tutup</button>
-                <button class="btn btn-primary" id="btn__update_driver-operator">Simpan</button>
+                <button class="btn btn-primary" id="btn__update_driver-operator"><i class="fa fa-save"></i> Simpan</button>
             </div>
         </div>
     </div>
@@ -87,7 +87,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Tutup</button>
-                <button class="btn btn-danger" id="btn__delete_driver-operator">Hapus</button>
+                <button class="btn btn-danger" id="btn__delete_driver-operator"><i class="fa fa-trash"></i> Hapus</button>
             </div>
         </div>
     </div>

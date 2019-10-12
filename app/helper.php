@@ -2,6 +2,7 @@
 
 use App\Models\Shift;
 use Carbon\Carbon;
+use GuzzleHttp\Client;
 
 function get_shift(){
     $pagi = Shift::where('name', 'Day')->first();
@@ -16,5 +17,23 @@ function get_shift(){
         return $malam;
     }
 
+    
+    if($now->gte(Carbon::parse($pagi->end))){
+        return $malam;
+    }
+    
+    if($now->gte(Carbon::parse($malam->end))){
+        return $pagi;
+    }
+
     return $malam;
+}
+
+function request_client(){
+    return new Client([], [
+        'request.options' => [
+            'exceptions' => false,
+            'connect_timeout' => 3.14
+        ]
+    ]);
 }

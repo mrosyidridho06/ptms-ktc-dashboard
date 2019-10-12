@@ -3,10 +3,6 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use App\Models\Disposal;
-use App\Observers\DisposalObserver;
-use App\Models\Unit;
-use App\Observers\UnitObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,7 +23,5 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        Disposal::observe(DisposalObserver::class);
-        Unit::observe(UnitObserver::class);
     }
 }

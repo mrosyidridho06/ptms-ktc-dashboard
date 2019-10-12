@@ -86,7 +86,7 @@
             <div class="modal-footer">
                 <div class="text-right">
                     <button id="btn__create_front_loading" class="btn btn-primary" @if($disposals->count() == 0) disabled @endif>
-                        Tambah
+                        <i class="fa fa-plus"></i> Tambah
                     </button>
                 </div>
             </div>
@@ -131,7 +131,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Tutup</button>
-                <button class="btn btn-primary" id="btn__edit_front_loading">Simpan</button>
+                <button class="btn btn-primary" id="btn__edit_front_loading"><i class="fa fa-save"></i> Simpan</button>
             </div>
         </div>
     </div>
@@ -154,7 +154,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-default" data-dismiss="modal">Tutup</button>
-                <button class="btn btn-danger" id="btn__delete_front_loading">Hapus</button>
+                <button class="btn btn-danger" id="btn__delete_front_loading"><i class="fa fa-trash"></i> Hapus</button>
             </div>
         </div>
     </div>
@@ -177,18 +177,22 @@
         var modalDelete = $('#modal__delete')
 
         function createFrontLoading(){
+            var btn = $(this)
             var attributes = {
                 pit: modalCreate.find('input[name=pit]').val(),
                 blok: modalCreate.find('input[name=blok]').val(),
                 disposal_id: modalCreate.find('select[name=disposal_id]').val(),
                 distance: modalCreate.find('input[name=distance]').val(),
             }
+            
+            btn.prop('disabled', true).find('i').removeClass('fa-plus').addClass('fa-spin fa-spinner')
 
             $.ajax({
                 url: window.location.pathname,
                 method: "POST",
                 data: attributes,
                 success: function(response){
+                btn.prop('disabled', false).find('i').addClass('fa-plus').removeClass('fa-spin fa-spinner')
                     modalCreate.modal('hide')
                     swal('Berhasil', response.message, 'success')
                     window.dtTable.ajax.reload()
@@ -199,12 +203,14 @@
                     modalCreate.find('input[name=distance]').val('')
                 },
                 error: function(response){
+                    btn.prop('disabled', false).find('i').addClass('fa-plus').removeClass('fa-spin fa-spinner')
                     swal('Gagal', response.responseJSON.message, 'error')
                 }
             })
         }
 
         function updateFrontLoading(){
+            var btn = $(this)
             var attributes = {
                 pit: modalEdit.find('input[name=pit]').val(),
                 blok: modalEdit.find('input[name=blok]').val(),
@@ -212,11 +218,13 @@
                 distance: modalEdit.find('input[name=distance]').val(),
             }
 
+            btn.prop('disabled', true).find('i').removeClass('fa-save').addClass('fa-spin fa-spinner')
             $.ajax({
                 url: window.location.pathname + '/' + modalEdit.find('input[name=id]').val(),
                 method: "PATCH",
                 data: attributes,
                 success: function(response){
+                    btn.prop('disabled', false).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner')
                     modalEdit.modal('hide')
                     swal('Berhasil', response.message, 'success')
                     window.dtTable.ajax.reload()
@@ -226,18 +234,30 @@
                     modalEdit.find('input[name=blok]').val('')
                     modalEdit.find('select[name=disposal_id]').val('')
                     modalEdit.find('input[name=distance]').val('')
+                },
+                error: function(response){
+                    btn.prop('disabled', false).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner')
+                    swal('Gagal', response.message, 'error')
+                    
                 }
             })
         }
 
         function deleteFrontLoading(){
+            var btn = $(this)
+            btn.prop('disabled', true).find('i').removeClass('fa-plus').addClass('fa-spin fa-spinner')            
             $.ajax({
                 url: window.location.pathname + '/' + modalEdit.find('input[name=id]').val(),
                 method: 'DELETE',
                 success: function(response){
+                    btn.prop('disabled', false).find('i').addClass('fa-plus').removeClass('fa-spin fa-spinner')
                     modalDelete.modal('hide')
                     swal('Berhasil', response.message, 'success')
                     window.dtTable.ajax.reload()
+                },
+                error: function(response){
+                    btn.prop('disabled', false).find('i').addClass('fa-plus').removeClass('fa-spin fa-spinner')
+                    swal('Gagal', response.message, 'error')
                 }
             })
         }

@@ -72,6 +72,7 @@
 
     function submitSetup(){
         var units = [];
+        var btn = $(this)
 
         window.dtTableSetup.rows().toArray()[0].map(function(index){
             var data = getAttributeFromTable(index)
@@ -85,19 +86,22 @@
             foreman_id: $('#selected_foreman').val(),
             units: units
         }
-        console.log("TCL: submitSetup -> attributes", attributes)
 
+        btn.prop('disabled', true).find('i').removeClass('fa-check').addClass('fa-spin fa-spinner')
+        
         $.ajax({
             url: window.location.pathname,
             method: 'POST',
             data: attributes,
             success: function(response){
+                btn.prop('disabled', false).find('i').addClass('fa-check').removeClass('fa-spin fa-spinner')
                 swal('Berhasil', 'Berhasil disetup', 'success')
                 setTimeout(function(){
                     window.location.reload()
                 }, 500)
             },
             error: function(response){
+                btn.prop('disabled', false).find('i').addClass('fa-check').removeClass('fa-spin fa-spinner')
                 swal('Gagal', response.responseJSON.message, 'error')
                 // console.log("TCL: submitSetup -> response", )
                 
@@ -177,7 +181,7 @@
         var previous = getAttributeFromTable(config.row-1)
 
         JSON.parse(localStorage.getItem('operator')).map(function(data){
-            var selected = (current.loader_id == previous.loader_id) && (data.id == previous.operator_id) || (value == data.id)
+            var selected = (current.loader_id == previous.loader_id) && (data.operator_id == previous.operator_id) || (value == data.id)
             options += `<option value="${data.id}" ${selected ? 'selected' : ''}>${data.name}</option>`
         })
         return `<select name="operator_id" class="form-control" ${data.status === 0  && !isPage('create') ? 'disabled' : ''}>${options}</select>`
@@ -186,14 +190,13 @@
     var renderFrontLoading = (value, a, data, config) => {
         var options = '';
         JSON.parse(localStorage.getItem('front_loadings')).map(function(data){
-            var selected = value == data.id ? 'selected' : ''
+            var selected = value == data.front_loading_id ? 'selected' : ''
             options += `<option value="${data.id}" ${selected}>PIT ${data.pit} Blok ${data.blok}</option>`
         })
         return `<select name="front_loading_id" class="form-control" ${data.status === 0 && !isPage('create') ? 'disabled' : ''}>${options}</select>`
     }
 
     var renderAction = (value, a, data, config) => {
-        console.log("TCL: renderAction -> config", config)
         return `
             <button class="btn btn-danger btn-sm" data-toggle="delete" data-index="${config.row}"><i class="fa fa-times"></i></button>
         `
@@ -201,7 +204,6 @@
 
 
     var renderActionDetail = (value, a, data, config) => {
-        console.log("TCL: renderAction -> config", config)
         return `
             <button class="btn btn-primary btn-sm" data-index="${config.row}"><i class="fa fa-eye"></i> Lihat Detail</button>
         `
@@ -224,6 +226,7 @@
 
     function createPage(){
         var btnSubmit = $('#btn__submit_setup')
+        var btnReset = $('#btn__reset_unit')
 
         function deleteUnitFromList(){
             var index = $(this).data('index')
@@ -233,18 +236,61 @@
 
             selectUnit('add', data.houler_id )
             dtTableSetup.row(index).remove()
+            console.log("TCL: deleteUnitFromList -> dtTableSetup", dtTableSetup.data())
             dtTableSetup.rows().invalidate().draw()
         }
 
         function handleChangeOperator(){
             var loaderID = $(this).closest('tr').find('select[name=loader_id]').val()
             var operatorID = $(this).val()
-            console.log("TCL: handleChangeOperator -> operatorID", operatorID)
-
+            var currentIndex = $(this).closest('tr')
             var fieldOtherLoader = $('#table__list-setups').find('select[name=loader_id]').filter(function(loader){return this.value == loaderID})
+            var data = dtTableSetup.row(currentIndex).data()
+
+            data.operator_id = operatorID
+            
             fieldOtherLoader.map(function(index, loader){
                 $(loader).closest('tr').find('select[name=operator_id]').val(operatorID)
             })
+        }
+
+        function handleChangeLoader(){
+            var loaderID = $(this).val()
+            var currentIndex = $(this).closest('tr').index()
+            var data = dtTableSetup.row(currentIndex).data()
+            var fieldOtherLoader = $('#table__list-setups').find('select[name=loader_id]').filter(function(index){
+                return this.value == loaderID && currentIndex !== index
+            }) 
+
+            data.loader_id = loaderID
+            
+            if(fieldOtherLoader.length){
+                operatorID = fieldOtherLoader.closest('tr').find('select[name=operator_id]').val()
+                frontLoadingID = fieldOtherLoader.closest('tr').find('select[name=front_loading_id]').val()
+                $(this).closest('tr').find('select[name=operator_id]').val(operatorID)
+                $(this).closest('tr').find('select[name=front_loading_id]').val(frontLoadingID)
+            }
+        }
+        
+        function handleChangeDriver(){
+            var driverID = $(this).val()
+            var currentIndex = $(this).closest('tr').index()
+            var data = dtTableSetup.row(currentIndex).data()
+            data.driver_id = driverID
+        }
+        
+        function handleChangeFrontLoading(){
+            var frontLoadingID = $(this).val()
+            var currentIndex = $(this).closest('tr').index()
+            var data = dtTableSetup.row(currentIndex).data()
+            data.front_loading_id = frontLoadingID
+        }
+        
+        function resetUnitSelected(){
+            dtTableSetup.data().toArray().map(function(data){
+                selectUnit('add', data.houler_id)
+            })
+            dtTableSetup.clear().draw()
         }
         
         window.dtTableSetup = $('#table__list-setups').DataTable({
@@ -265,19 +311,32 @@
         })
     
         window.dtTableSetup.on('draw.dt', function(){
-            console.log('REDRAW')
             var btnDeleteUnit = $('button[data-toggle=delete]')
             var selectOperator = $('select[name=operator_id]')
+            var selectLoader = $('select[name=loader_id]')
+            var selectDriver = $('select[name=driver_id]')
+            var selectFrontLoading = $('select[name=front_loading_id]')
 
             btnDeleteUnit.off().click(deleteUnitFromList)
             selectOperator.off().on('change', handleChangeOperator)
+            selectLoader.off().on('change', handleChangeLoader)
+            selectDriver.off().on('change', handleChangeDriver)
+            selectFrontLoading.off().on('change', handleChangeFrontLoading)
+            
+            var total = dtTableSetup.page.info().recordsTotal
+            var selectedUnitElement = $('#unit__selected')
+            var totalUnitElement = $('#total__unit_selected')
+            selectedUnitElement.hide();
+
+            if(total){
+                selectedUnitElement.show();
+                totalUnitElement.html(total)
+            }
         })
     
         $.get(window.location.pathname+'/latest', function(data){
-            console.log("TCL: data.units !== undefined", data.units)
             if(data.units !== undefined){
                 data.units.map(function(unit){
-                console.log("TCL: unit", unit)
                     addUnit(unit)
                 })
             }
@@ -305,11 +364,10 @@
         })
 
         btnSubmit.click(submitSetup)
+        btnReset.click(resetUnitSelected)
     }
     
     function detailPage(){
-        console.log('HELLO DETAIL')
-        
         var renderKilometerAkhir = function(value, a, data, config){
             return (!value) ? renderInputNumber('kilometer_akhir') : value
         }
@@ -337,10 +395,8 @@
         })
 
         $.get(window.location.pathname, function(data){
-            console.log("TCL: data.units !== undefined", data.units)
             if(data.units !== undefined){
                 data.units.map(function(unit){
-                console.log("TCL: unit", unit)
                     addUnit(unit, false)
                 })
             }
@@ -349,8 +405,6 @@
     }
 
     function monitorPage(){
-        console.log('MONITORRRRR')
-
         window.dtTableSetup = $('#table__list-setups').DataTable({
             paging: false,
             columns: [
@@ -394,6 +448,30 @@
             addUnit({houler_id: $(selectUnitElement).val()})
         })
         btnSave.click(saveSetup)
+
+
+        $('#sync_setup').click(function(){
+            var setupID = $(this).data('id')
+            var btn = $(this)
+            btn.prop('disabled', true).find('i').removeClass('fa-refresh').addClass('fa-spin fa-spinner')
+            $.ajax({
+                method: 'POST',
+                url: window.location.pathname + '/setup',
+                data: {sync: true, setup_id: setupID},
+                success: function(response){
+                    swal('Berhasil', response.message, 'success')
+                    setTimeout(() => {
+                        window.location.reload()
+                    }, 500);
+                    btn.prop('disabled', false).find('i').addClass('fa-refresh').removeClass('fa-spin fa-spinner')
+                },
+                error: function(response){
+                    console.log("TCL: response", response)
+                    swal('Gagal', response.responseJSON.message, 'error')
+                    btn.prop('disabled', false).find('i').addClass('fa-refresh').removeClass('fa-spin fa-spinner')
+                }
+            })
+        })
     }
     
     $(document).ready(function(){
@@ -404,9 +482,7 @@
         }
 
         Object.keys(pages).map(function(pageID){
-        console.log("TCL: pageID", pageID)
             if($(pageID).length){
-                console.log("TCL: pages[pageID]", pages[pageID])
                 pages[pageID]()
             }
         })

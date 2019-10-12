@@ -26,10 +26,10 @@ class HaulMonitor extends Model
         return $this->belongsTo(Disposal::class, 'disposal_id');
     }
 
-    public function getDateInDisposalAttribute($value)
-    {
-        return \Carbon\Carbon::parse($value)->format('H:i');
-    }
+    // public function getDateInDisposalAttribute($value)
+    // {
+    //     return \Carbon\Carbon::parse($value)->format('H:i');
+    // }
 
     public function scopeFilters($query, $request)
     {
