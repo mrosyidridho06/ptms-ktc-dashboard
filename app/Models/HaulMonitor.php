@@ -68,7 +68,7 @@ class HaulMonitor extends Model
             if(count($value) == 2){
                 if($value[0] == $value[1]){
                     $date = Carbon::parse($value[0]);
-                    $periode = [$date->subDays(7), $date];
+                    return [$date, $date];
                 }else{
                     $periode =  [ Carbon::parse($value[0]), Carbon::parse($value[1])];
                 }

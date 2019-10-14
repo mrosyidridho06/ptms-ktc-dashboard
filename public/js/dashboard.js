@@ -128,6 +128,7 @@
             refreshChart()
         })
         // $('#table__laporan').dataTable()
+        $('#periode_value').html($('#filterPeriode').val())
     }
     $(document).ready(init);
 })()

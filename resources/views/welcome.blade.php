@@ -6,84 +6,10 @@
 
     <div class="text-right">
         <input type="text" id="filterPeriode" name="periode" class="form-control" value="" style="display:inline-block; width:auto" />
-
-        {{-- <select name="" id="" class="form-control" style="display:inline-block; width:auto" aria-placeholder="Shift">
-            <option value="0">Shift</option>
-            <option value="0">Pagi</option>
-            <option value="0">Siang</option>
-            <option value="0">Malam</option>
-        </select> --}}
-        {{-- <select name="" id="" class="form-control" style="display:inline-block; width:auto">
-            <option value="0">Unit A</option>
-            <option value="0">Unit B</option>
-            <option value="0">Unit C</option>
-        </select> --}}
         <br>
         <br>
     </div>
     <div class="row justify-content-center">
-        <div class="col-md-12">
-            {{-- <div class="row">
-                <div class="col-md-3">
-                    <div class="card flex-row flex-wrap">
-                        <div class="card-body px-2">
-                            <h4 class="card-title"><i class="fa fa-truck"></i> Unit</h4>
-                            <p class="card-text">
-                                <div class="float-right">
-                                    <h4 style="display:inline-block">150</h4>
-                                </div>
-                                Total
-                            </p>
-                        </div>
-                    </div>
-        
-                </div>
-                <div class="col-md-3">
-                    <div class="card flex-row flex-wrap">
-                        <div class="card-body px-2">
-                            <h4 class="card-title"><i class="fa fa-truck"></i> Unit</h4>
-                            <p class="card-text">
-                                <div class="float-right">
-                                    <h4 style="display:inline-block">150</h4>
-                                </div>
-                                Total
-                            </p>
-                        </div>
-                    </div>
-        
-                </div>
-                <div class="col-md-3">
-                    <div class="card flex-row flex-wrap">
-                        <div class="card-body px-2">
-                            <h4 class="card-title"><i class="fa fa-truck"></i> Unit</h4>
-                            <p class="card-text">
-                                <div class="float-right">
-                                    <h4 style="display:inline-block">150</h4>
-                                </div>
-                                Total
-                            </p>
-                        </div>
-                    </div>
-        
-                </div>
-                <div class="col-md-3">
-                    <div class="card flex-row flex-wrap">
-                        <div class="card-body px-2">
-                            <h4 class="card-title"><i class="fa fa-truck"></i> Unit</h4>
-                            <p class="card-text">
-                                <div class="float-right">
-                                    <h4 style="display:inline-block">150</h4>
-                                </div>
-                                Total
-                            </p>
-                        </div>
-                    </div>
-        
-                </div>
-            </div>
-            <br>
-            <br> --}}
-        </div>
         <div class="col-md-12">
             @include('components.alert-disposal')
             <div class="card">
@@ -91,23 +17,11 @@
                     Dashboard
                 </div>
                 <div class="card-body">
-                    {{-- <div class="alert alert-info text-center">
-                        <i class="fa fa-info-circle"></i> Data ini hanya demo
-                    </div> --}}
+                    <i>Menampilkan data periode <span id="periode_value"></span></i>
+                    <br>
+                    <br>
                     <div class="row">
                         <div class="col-md-4">
-                            {{-- <table class="table">
-                                <tr>
-                                    <td>Disposal</td>
-                                    <td>:</td>
-                                    <td><b>{{$selected_disposal->name ?? '-'}}</b></td>
-                                </tr>
-                                <tr>
-                                    <td>Status</td>
-                                    <td>:</td>
-                                    <td><b>{!!$selected_disposal->status ?? '-'!!}</b></td>
-                                </tr>
-                            </table> --}}
                             <div class="card flex-row flex-wrap">
                                 <div class="card-header margin-balance border-0 flex-row justify-content-center margin">
                                     <img src="{{asset('images/home.png')}}" alt="" style="height:50px">
@@ -156,12 +70,6 @@
                                 </div>
                             </div>
                             <canvas id="myChart" width="400" height="200"></canvas>
-                            <div class="text-center">
-                                {{-- <select name="" id="" class="form-control" style="display:inline-block; width:150px">
-                                    <option value="ritasi">Ritasi</option>
-                                    <option value="loaded">Produksi</option>
-                                </select> --}}
-                            </div>
                         </div>
                     </div>
                 </div>
