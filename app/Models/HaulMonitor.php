@@ -68,7 +68,7 @@ class HaulMonitor extends Model
             if(count($value) == 2){
                 if($value[0] == $value[1]){
                     $date = Carbon::parse($value[0]);
-                    $periode = [$date->subDays(7), $date];
+                    return [$date, $date];
                 }else{
                     $periode =  [ Carbon::parse($value[0]), Carbon::parse($value[1])];
                 }
@@ -116,6 +116,14 @@ class HaulMonitor extends Model
         
         if($disposal = $request->query('disposal')){
             $query = $query->where('disposal_id', $disposal);
+        }
+
+        if($shift = $request->query('shift')){
+            $query = $query->where('shift', $shift);
+        }
+
+        if($unit = $request->query('unit')){
+            $query = $query->where('houler_id', $unit);
         }
                
         $response = $query->groupBy('date_in_disposal')->get();

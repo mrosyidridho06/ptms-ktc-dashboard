@@ -21,6 +21,6 @@ class HomeController extends Controller
     {
         $selected_disposal = Disposal::first();
         $disposals = Disposal::all();
-        return view('welcome', compact('selected_disposal', 'disposals'));
+        return view('dashboard', compact('selected_disposal', 'disposals'));
     }
 }

@@ -88,4 +88,9 @@ class UnitHoulerController extends Controller
             'message' => 'Tags untuk ' . $houler->id . $message
         ]);
     }
+
+    public function hasMonitors(Request $request)
+    {
+        return UnitHouler::whereHas('monitors')->get();
+    }
 }

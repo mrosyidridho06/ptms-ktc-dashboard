@@ -302,8 +302,8 @@ class HaulController extends Controller
             'total' => count($data),
             'data' => $data,
             'aggr' => [
-                'ritasi' => 0,
-                'loaded' => 0
+                'ritasi' => $data->sum('ritasi'),
+                'loaded' => $data->sum('loaded')
             ],
         ]);
     }

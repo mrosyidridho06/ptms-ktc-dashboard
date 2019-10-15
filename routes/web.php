@@ -45,6 +45,7 @@ Route::middleware('auth')->group(function(){
     Route::get('/report/daily', 'ReportController@daily')->name('report.record-daily');
     Route::get('/report/daily/{date}/produksi', 'ReportController@dailyDetailProduksi')->name('report.record-daily.detail-prod');
     Route::get('/report/daily/{date}/ritase', 'ReportController@dailyDetailRitase')->name('report.record-daily.detail-rit');
+    Route::get('/report/daily/{date}/_data', 'ReportController@dailyData');
     Route::get('/report/timesheet', 'ReportController@timesheet')->name('report.time-sheet');
     Route::get('/report/productivity-problem', 'ProductivityProblemController@index')->name('report.productivity-problem');
     Route::post('/report/productivity-problem', 'ProductivityProblemController@store')->name('report.productivity-problem');
@@ -99,4 +100,6 @@ Route::middleware('auth')->group(function(){
         
         Route::resource('jam-kerja', 'ShiftController');
     });
+
+    Route::get('unit-houler/_hasmonitors', 'UnitHoulerController@hasMonitors');
 });

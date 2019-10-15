@@ -93,4 +93,9 @@ class UnitHouler extends Model
             }
         }
     }
+
+    public function monitors()
+    {
+        return $this->hasMany(HaulMonitor::class, 'houler_id');
+    }
 }
