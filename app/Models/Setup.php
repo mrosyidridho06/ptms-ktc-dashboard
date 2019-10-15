@@ -170,7 +170,7 @@ class Setup extends Model implements SyncModel
             'shift' => ucwords($this->shift),
             'supervisor' => $this->supervisor,
             'foreman' => $this->foreman,
-            'date' => $this->date,
+            'date' => $this->date->format('Y-m-d'),
             'units' => $units
         ];
 
