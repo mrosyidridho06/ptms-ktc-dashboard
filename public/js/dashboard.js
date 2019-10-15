@@ -33,6 +33,7 @@
 
         var labels = _currentData.map(a => moment(a.date_in_disposal).format('DD MMM'))
         var value_ritasi = _currentData.map(a => a.ritasi)
+        console.log("TCL: makeChart -> value_ritasi", value_ritasi)
         var value_loaded = _currentData.map(a => a.loaded)
         var ctx = document.getElementById('myChart');
         var data = {

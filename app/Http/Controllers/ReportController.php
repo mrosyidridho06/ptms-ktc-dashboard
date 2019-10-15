@@ -154,4 +154,48 @@ class ReportController extends Controller
         $shifts = Shift::all();
         return view('pages.report.daily-detail-ritase', compact('setups', 'shifts', 'date'));
     }
+
+    public function dailyData(Request $request, $date)
+    {
+        $data = [];
+        $setups = Setup::where('date', $date)->get();
+        $index = 0;
+        $shifts  = Shift::all();
+
+        if($request->query('shift') && $request->houler_id){
+            $shifts = $shifts->where('name', ucwords($request->shift));
+        }
+        
+        foreach($shifts as $shift){
+            $setup = $setups->where('shift', strtolower($shift->name))->first();
+            $model = $setup;
+            $start = \Carbon\Carbon::parse($shift->start);
+            $end = \Carbon\Carbon::parse($shift->end);
+            $list_clocks = [];
+
+            if($start->gte($end)){
+                $end = $end->addDays();
+            }
+            $diff = $start->diffInHours($end);
+            $data[$index] = $setup ? $setup->toArray()  : ['shift' => strtolower($shift->name)];
+            if($houler_id = $request->query('houler_id')){
+                $model = $model ? $setup->units()->where('houler_id', $houler_id)->first() : $setup;
+            }
+
+            for ($i=0; $i<$diff; $i++) { 
+                $hour_awal = ($i == 0 ? $start : $start->addHours());
+
+                
+                $data[$index]['data'][$hour_awal->format('H:i')] = [
+                    'total_ritasi' => $model ? (int) $model->getTotalRitasi($hour_awal) : 0,
+                    'total_produksi' => $model ? (int) $model->getTotalProduction($hour_awal) : 0
+                ];
+            }
+            // $dataset = $data[$index]['datasets'][];
+            // $dataset['label']
+            $index++;
+        }
+
+        return $data;
+    }
 }

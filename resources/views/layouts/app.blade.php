@@ -20,6 +20,7 @@
     <link href="{{ asset('css/font-awesome.min.css') }}" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
 
     <link rel="stylesheet" type="text/css" href="{{ asset('css/daterangepicker.css') }}" />
+    <link rel="stylesheet" type="text/css" href="{{ asset('css/select2.min.css') }}" />
     @stack('header')
     <style>
         .tt-query {
@@ -187,6 +188,7 @@
     <script src="{{asset('/js/socket.io.js')}}"></script>
     <script src="{{asset('/js/socket-client.js')}}"></script>
     <script src="{{asset('/js/sweetalert.min.js') }}"></script>
+    <script src="{{asset('/js/select2.min.js') }}"></script>
     @stack('footer')
 </body>
 </html>

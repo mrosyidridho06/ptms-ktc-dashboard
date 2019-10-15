@@ -200,4 +200,29 @@ class Setup extends Model implements SyncModel
     {
         return HaulMonitor::where('setup_id', $this->id)->count('id');
     }
+
+    public function getTotalProduction($time=null)
+    {
+        $query =  HaulMonitor::where('setup_id', $this->id);
+
+        
+        if($time){
+            $query = $query->where(\DB::raw('HOUR(time)'), $time->format('H'));
+        }
+
+        return $query->sum('vessel');
+
+    }
+
+    public function getTotalRitasi($time=null)
+    {
+        $query =  HaulMonitor::where('setup_id', $this->id);
+
+        if($time){
+            $query = $query->where(\DB::raw('HOUR(time)'), $time->format('H'));
+        }
+
+        return $query->count('id');
+
+    }
 }

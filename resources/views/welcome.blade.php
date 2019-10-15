@@ -2,13 +2,7 @@
 @section('title', 'Dashboard')
 @section('content')
 <div class="container">
-    <h1 class="title float-left">{{ __('Dashboard') }}</h1>
-
-    <div class="text-right">
-        <input type="text" id="filterPeriode" name="periode" class="form-control" value="" style="display:inline-block; width:auto" />
-        <br>
-        <br>
-    </div>
+    <h1 class="title">{{ __('Dashboard') }}</h1>
     <div class="row justify-content-center">
         <div class="col-md-12">
             @include('components.alert-disposal')
@@ -17,11 +11,53 @@
                     Dashboard
                 </div>
                 <div class="card-body">
-                    <i>Menampilkan data periode <span id="periode_value"></span></i>
-                    <br>
+                    <div id="filter__chart">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="">Tanggal</label>
+                                    <input type="text" id="filterPeriode" name="periode" class="form-control" value="" style="display:inline-block;" />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="">Disposal</label>
+                                    <select name="" id="filterDisposal" class="form-control" style="display:inline-block">
+                                        <option value="">Pilih Disposal</option>
+                                        @foreach($disposals as $disposal)
+                                        <option value="{{$disposal->id}}" data-content="{{$disposal->host}}">{{$disposal->name}}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="">Shift</label>
+                                    <select name="" id="filterDisposal" class="form-control" style="display:inline-block">
+                                        <option value="">Semua</option>
+                                        <option>day</option>
+                                        <option>night</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="">Unit</label>
+                                    <select name="" id="filterDisposal" class="form-control" style="display:inline-block">
+                                        <option value="">Semua</option>
+                                        <option>2210</option>
+                                        <option>2211</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <br>
                     <div class="row">
                         <div class="col-md-4">
+                            <i>Menampilkan data periode <span id="periode_value"></span></i>
+                            <br>
+                            <br>
                             <div class="card flex-row flex-wrap">
                                 <div class="card-header margin-balance border-0 flex-row justify-content-center margin">
                                     <img src="{{asset('images/home.png')}}" alt="" style="height:50px">
@@ -61,12 +97,6 @@
                                 </div>
                                 <div class="d-flex">
                                     <button id="refresh_chart" class="btn btn-secondary"><i class="fa fa-refresh" aria-hidden="true"></i></button>
-                                    <select name="" id="filterDisposal" class="form-control" style="display:inline-block">
-                                        <option value="">Pilih Disposal</option>
-                                        @foreach($disposals as $disposal)
-                                        <option value="{{$disposal->id}}" data-content="{{$disposal->host}}">{{$disposal->name}}</option>
-                                        @endforeach
-                                    </select>
                                 </div>
                             </div>
                             <canvas id="myChart" width="400" height="200"></canvas>
