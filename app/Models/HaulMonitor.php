@@ -33,9 +33,10 @@ class HaulMonitor extends Model
 
     public function scopeFilters($query, $request)
     {
-        // if($shift = $request['shift']){
-        //     $query = $query->shift($shift);
-        // }
+        dd($request);
+        if($shift = $request['shift']){
+            $query = $query->where('shift', $shift);
+        }
         if($request['start_date'] && $request['end_date']){
             $query = $query->periode([
                 $request['start_date'],

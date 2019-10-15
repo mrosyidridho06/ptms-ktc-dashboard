@@ -66,13 +66,36 @@ class Person extends Model implements SyncModel
         return $this->hasMany(SetupUnit::class, 'driver_id');
     }
 
+    public function getPeriode()
+    {
+        if($date = request()->query('date')){
+            $date = explode(' - ',$date);
+            return [
+                \Carbon\Carbon::parse($date[0]),
+                \Carbon\Carbon::parse($date[1]),
+            ];
+        }
+
+        return null;
+    }
+    
     public function totalRitasi()
     {
-        return $this->haulMonitors($this->position)->count();
+        $models = $this->haulMonitors($this->position);
+        if($periode = $this->getPeriode()){
+            $models = $models->whereBetween('date_in_disposal', $periode);
+        }
+
+        return $models->count();
     }
     
     public function totalBCM()
     {
-        return $this->haulMonitors($this->position)->sum('vessel');
+        $models = $this->haulMonitors($this->position);
+        if($periode = $this->getPeriode()){
+            $models = $models->whereBetween('date_in_disposal', $periode);
+        }
+
+        return $models->sum('vessel');
     }
 }

@@ -35,7 +35,7 @@ class HaulMonitorView extends Model
         return $query;
     }
     
-    public function scopeShift($query, $shift = "day")
+    public function scopeShift($query, $shift = null)
     {
         if(empty($shift)) return $query;
 
@@ -49,7 +49,7 @@ class HaulMonitorView extends Model
             });
         }
         
-        return $query->where('time', '>=', $start)->where('time', '<=', $end);
+        return $query->where('shift', $shift);
     }
     
     public function scopePeriode($query, $periode)

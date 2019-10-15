@@ -10,36 +10,38 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-4">
-                            <table class="w-100">
-                                <tr>
-                                    <td>Date</td>
-                                    <td>:</td>
-                                    <td><input id="filterDate" type="text" name="" id="" class="form-control"></td>
-                                </tr>
-                                <tr>
-                                    <td>Disposal</td>
-                                    <td>:</td>
-                                    <td>
-                                        <select id="filterDisposal" name="" id="" class="form-control">
-                                            <option value="">Semua</option>
-                                            {{-- @foreach($disposals as $disposal)
-                                            <option value="{{$disposal->id}}" data-content="{{$disposal->toJson()}}">{{$disposal->name}}</option>
-                                            @endforeach --}}
-                                        </select>
-                                    </td>
-                                </tr>
-                            </table>
+                            <form action="">
+                                <table class="w-100">
+                                    <tr>
+                                        <td>Date</td>
+                                        <td>:</td>
+                                        <td><input id="filterDate" type="text" name="date" id="" class="form-control"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Disposal</td>
+                                        <td>:</td>
+                                        <td>
+                                            <select id="filterDisposal" name="disposal" id="" class="form-control">
+                                                <option value=""></option>
+                                                @foreach($disposals as $disposal)
+                                                <option value="{{$disposal->id}}" data-content="{{$disposal->toJson()}}" {{$disposal->id == request()->query('disposal') ? 'selected' : ''}}>{{$disposal->name}}</option>
+                                                @endforeach
+                                            </select>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <br>
+                                <button type="submit" class="btn btn-primary" id="filterButton"><i class="fa fa-search"></i> Filter</button>
+                                <a href="{{route('report.record-daily')}}" class="btn btn-secondary"> Reset</a>
+                            </form>
                         </div>
                     </div>
                     <br>
                     {{-- <button class="btn-secondary" data-toggle="export" data-report="hourly" data-type="xlsx"><i class="fag fa-download"></i> Export to Excel</button>
                     <button class="btn-secondary" data-toggle="export" data-report="hourly" data-type="pdf"><i class="fa fa-download"></i> Export to PDF</button> --}}
                     {{-- <div class="float-right"> --}}
-                        <button class="btn btn-default"><i class="fa fa-undo"></i> Refresh</button>
-                        <button class="btn btn-primary" id="filterButton"><i class="fa fa-search"></i> Filter</button>
+                        {{-- <button class="btn btn-default"><i class="fa fa-undo"></i> Refresh</button> --}}
                     {{-- </div>   --}}
-                    <br>
-                    <br>
                     <table class="table table-sm display compact table-striped table-bordered" id="table__report-daily">
                         <thead class="thead-dark">
                             <tr>
@@ -97,6 +99,13 @@
 <script src="{{asset('/js/jquery.dataTables.min.js') }}"></script>
 <script type="text/javascript" src="{{asset('/js/jszip.min.js') }}"></script>
 <script src="{{asset('js/laporan.js')}}"></script>
+<script>
+    $('#filterDisposal').select2({
+        width:'100%',
+        minimumInputLength: -1,
+        placeholder: 'Semua'
+    })
+</script>
 @endpush
 
 @endsection
