@@ -481,6 +481,9 @@
             '#modal__check-setup': monitorPage
         }
 
+        $('#select__add_houler').select2({
+            width: '100%'
+        })
         Object.keys(pages).map(function(pageID){
             if($(pageID).length){
                 pages[pageID]()

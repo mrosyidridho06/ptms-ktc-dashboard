@@ -223,5 +223,9 @@
         if($('#table__report-timesheet').length){
             _handleCreateReportTimesheet()
         }
+
+        $('select').select2({
+            width: '100%',
+        })
     })
 }(jQuery))

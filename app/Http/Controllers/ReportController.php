@@ -52,7 +52,7 @@ class ReportController extends Controller
             'aggr' => [
                 'total_ritasi' => $queryDT->sum('ritasi'),
                 'total_produksi' => $queryDT->sum('bcm'),
-                'total_distance' => (int) $queryDT->avg('ritasi')
+                'total_distance' => (int) $queryDT->avg('distance')
             ]
         ];
 
@@ -121,12 +121,19 @@ class ReportController extends Controller
                          ->make(true);
     }
 
-    public function summary()
+    public function summary(Request $request)
     {
-        return view('pages.report.summary', [
-            'persons' => Person::position('supervisor|foreman|operator')->get(),
-            'drivers' => Person::position('driver')->get()
-        ]);
+        if($request->query('export')){
+            return $this->summaryExport();
+        }
+        $model = new Person;
+        if($name = $request->query('name')){
+            $model = $model->where('name','like', '%'.$name.'%');
+        }
+
+        $persons = $model->get();
+
+        return view('pages.report.summary', compact('persons'));
     }
 
     public function summaryExport()
@@ -136,8 +143,18 @@ class ReportController extends Controller
 
     public function daily()
     {
+        $data = new TotalDailyProduction;
+        if($date = request()->query('date')){
+            $date = explode(' - ', $date);
+            $data = $data->whereBetween('date', [
+                \Carbon\Carbon::parse($date[0]),
+                \Carbon\Carbon::parse($date[1]),
+            ]);
+        }
+        
         return view('pages.report.daily', [
-            'data' => TotalDailyProduction::all()
+            'data' => $data->paginate(),
+            'disposals' => Disposal::all()
         ]);
     }
 

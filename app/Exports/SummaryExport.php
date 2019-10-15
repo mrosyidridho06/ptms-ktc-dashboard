@@ -16,7 +16,11 @@ class SummaryExport implements FromView, ShouldAutoSize
     {
         $datas = [];
         $position = 'operator|foreman|supervisor|driver';
-        $collection = Person::position($position)->get();
+        $model = Person::position($position);
+        if($name = request()->query('name')){
+            $model = $model->where('name', 'like', '%'.$name.'%');
+        }
+        $collection = $model->get();
         $groupByPerson = $collection->groupBy('position');
         $positions = $groupByPerson->keys();
         $maxTotal = count($groupByPerson->max());
