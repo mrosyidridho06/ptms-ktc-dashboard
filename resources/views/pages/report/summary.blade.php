@@ -2,7 +2,7 @@
 @extends('layouts.app')
 @section('title', 'Summary')
 @section('content')
-<div class="container-fluid">
+<div class="container">
     <div class="row justify-content-center">
         <div class="col-md-12">
             <h1 class="title">Summary</h1>
@@ -28,7 +28,7 @@
                             <br>
                         </div>
                     </div>
-                    <table class="table table-sm">
+                    <table id="table__summary" class="table table-sm">
                         <thead>
                             <tr>
                                 <th colspan="2"></th>
@@ -49,19 +49,12 @@
                             </tr>
                             @endforeach
                             @endforeach
-                        </tbody>
-                    </table>
-
-                    <table class="table table-sm">
-                        <thead>
                             <tr>
                                 <th></th>
                                 <th>UNIT</th>
                                 <th>RET</th>
                                 <th>BCM</th>
                             </tr>
-                        </thead>
-                        <tbody>
                             <tr style="background:#333; color:white">
                                 <td colspan="4">DRIVER</td>
                             </tr>
@@ -94,8 +87,12 @@
 <script>
     jQuery(document).ready(function(){
         $('.datepicker').daterangepicker({
-            autoUpdateInput: false,
+            // autoUpdateInput: false,
         })
+
+        // $('#table__summary').DataTable({
+        //     paging: false
+        // });
     })
 </script>
 @endpush
