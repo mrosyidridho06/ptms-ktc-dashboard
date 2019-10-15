@@ -2,7 +2,7 @@
 @extends('layouts.app')
 @section('title', 'Record Daily')
 @section('content')
-<div class="container-fluid">
+<div class="container">
     <div class="row justify-content-center">
         <div class="col-md-12">
             <h1 class="title">Record Daily</h1>
@@ -32,12 +32,12 @@
                         </div>
                     </div>
                     <br>
-                    <button class="btn-secondary" data-toggle="export" data-report="hourly" data-type="xlsx"><i class="fag fa-download"></i> Export to Excel</button>
-                    <button class="btn-secondary" data-toggle="export" data-report="hourly" data-type="pdf"><i class="fa fa-download"></i> Export to PDF</button>
-                    <div class="float-right">
+                    {{-- <button class="btn-secondary" data-toggle="export" data-report="hourly" data-type="xlsx"><i class="fag fa-download"></i> Export to Excel</button>
+                    <button class="btn-secondary" data-toggle="export" data-report="hourly" data-type="pdf"><i class="fa fa-download"></i> Export to PDF</button> --}}
+                    {{-- <div class="float-right"> --}}
                         <button class="btn btn-default"><i class="fa fa-undo"></i> Refresh</button>
                         <button class="btn btn-primary" id="filterButton"><i class="fa fa-search"></i> Filter</button>
-                    </div>  
+                    {{-- </div>   --}}
                     <br>
                     <br>
                     <table class="table table-sm display compact table-striped table-bordered" id="table__report-daily">
