@@ -100,4 +100,6 @@ Route::middleware('auth')->group(function(){
         
         Route::resource('jam-kerja', 'ShiftController');
     });
+
+    Route::get('unit-houler/_hasmonitors', 'UnitHoulerController@hasMonitors');
 });

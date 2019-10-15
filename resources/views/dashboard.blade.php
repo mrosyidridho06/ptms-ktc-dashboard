@@ -23,7 +23,7 @@
                                 <div class="form-group">
                                     <label for="">Disposal</label>
                                     <select name="" id="filterDisposal" class="form-control" style="display:inline-block">
-                                        <option value="">Pilih Disposal</option>
+                                        <option value=""></option>
                                         @foreach($disposals as $disposal)
                                         <option value="{{$disposal->id}}" data-content="{{$disposal->host}}">{{$disposal->name}}</option>
                                         @endforeach
@@ -33,7 +33,7 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="">Shift</label>
-                                    <select name="" id="filterDisposal" class="form-control" style="display:inline-block">
+                                    <select name="" id="filterShift" class="form-control" style="display:inline-block">
                                         <option value="">Semua</option>
                                         <option>day</option>
                                         <option>night</option>
@@ -43,10 +43,8 @@
                             <div class="col-md-3">
                                 <div class="form-group">
                                     <label for="">Unit</label>
-                                    <select name="" id="filterDisposal" class="form-control" style="display:inline-block">
+                                    <select name="" id="filterUnit" class="form-control" style="display:inline-block">
                                         <option value="">Semua</option>
-                                        <option>2210</option>
-                                        <option>2211</option>
                                     </select>
                                 </div>
                             </div>
@@ -55,9 +53,6 @@
                     <br>
                     <div class="row">
                         <div class="col-md-4">
-                            <i>Menampilkan data periode <span id="periode_value"></span></i>
-                            <br>
-                            <br>
                             <div class="card flex-row flex-wrap">
                                 <div class="card-header margin-balance border-0 flex-row justify-content-center margin">
                                     <img src="{{asset('images/home.png')}}" alt="" style="height:50px">

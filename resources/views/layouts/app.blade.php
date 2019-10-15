@@ -21,6 +21,7 @@
 
     <link rel="stylesheet" type="text/css" href="{{ asset('css/daterangepicker.css') }}" />
     <link rel="stylesheet" type="text/css" href="{{ asset('css/select2.min.css') }}" />
+    <link rel="stylesheet" type="text/css" href="{{ asset('css/select2-bootstrap.css') }}" />
     @stack('header')
     <style>
         .tt-query {
@@ -176,19 +177,20 @@
     <script type="text/javascript" src="{{asset('js/jquery.min.js')}}"></script>
     <script type="text/javascript" src="{{asset('js/moment.min.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
-    <script>
-        $.ajaxSetup({
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            }
-        });
-    </script>
     <script src="{{ asset('js/bootstrap.min.js') }}" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
     <script type="text/javascript" src="{{ asset('js/daterangepicker.min.js') }}"></script>
     <script src="{{asset('/js/socket.io.js')}}"></script>
     <script src="{{asset('/js/socket-client.js')}}"></script>
     <script src="{{asset('/js/sweetalert.min.js') }}"></script>
     <script src="{{asset('/js/select2.min.js') }}"></script>
+    <script>
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+        $.fn.select2.defaults.set( "theme", "bootstrap" );
+    </script>
     @stack('footer')
 </body>
 </html>

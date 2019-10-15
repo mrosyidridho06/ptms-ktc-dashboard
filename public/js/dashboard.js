@@ -76,11 +76,9 @@
     }
     
     var getChart = function(id){
-        var filters = getFilters()
-        var params = "?disposal=" + filters.disposal + "&periode=" + JSON.stringify(filters.periode)
-        console.log("TCL: getChart -> params", params)
+        var params = getFilters(true)
         
-        axios.get('/haul-monitor/_aggr' + params).then(response => {
+        axios.get('/haul-monitor/_aggr?' + params).then(response => {
             var el_ritasi = $('#aggr_total_ritasi');
             var el_loaded = $('#aggr_total_loaded');
             
@@ -93,14 +91,28 @@
         })
     }
 
-    var getFilters = function(){
-        return {
+    var getFilters = function(toParams){
+        var filters = {
             disposal: $('#filterDisposal').val(),
             periode: [
                 $('#filterPeriode').data('daterangepicker').startDate.format('YYYY-MM-DD'),
                 $('#filterPeriode').data('daterangepicker').endDate.format('YYYY-MM-DD'),
-            ]
+            ],
+            shift: $('#filterShift').val(),
+            unit: $('#filterUnit').val()
         }
+
+        if(toParams){
+            return Object.keys(filters).map(function(index){
+                var value = filters[index]
+                if(typeof value == "object"){
+                    value = JSON.stringify(value)
+                }
+                return index + '=' + value
+            }).join('&');
+        }
+
+        return filters;
     }
 
     function init(){
@@ -112,21 +124,48 @@
           });
 
         getChart()
-
-        $('#filterDisposal').on('change', function(){
-            getChart()
-        })
         
-        $('#filterPeriode').on('change', function(){
-            getChart()
+        var filters = [
+            '#filterDisposal',
+            '#filterUnit',
+            '#filterShift',
+            '#filterPeriode'
+        ]
+
+        $.ajax({
+            url: '/unit-houler/_hasmonitors',
+            success: function(response){
+            console.log("TCL: init -> responsde", response)
+                var _el = $('#filterUnit')
+                var options = response.map(function(houler){
+                    return '<option>' + houler.id + '</option>'
+                }).join('')
+                _el.html('<option value=""></option>' + options)
+            }
         })
+
+        filters.map(function(_filter){
+            if(_filter !== '#filterPeriode'){
+                $(_filter).select2({
+                    width: '100%',
+                    minimumInputLength: -1,
+                    placeholder: 'Semua',
+                    allowClear: true,
+                })
+            }
+            
+            $(_filter).on('change', function(){
+                getChart()
+            })
+        })
+
         
         $('input[name=chart_type_data]').on('change', function(){
             switchChart({type_data: $(this).val()})
         })
 
         $('#refresh_chart').click(function(){
-            refreshChart()
+            getChart()
         })
         // $('#table__laporan').dataTable()
         $('#periode_value').html($('#filterPeriode').val())

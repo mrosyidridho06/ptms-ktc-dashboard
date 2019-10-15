@@ -117,6 +117,14 @@ class HaulMonitor extends Model
         if($disposal = $request->query('disposal')){
             $query = $query->where('disposal_id', $disposal);
         }
+
+        if($shift = $request->query('shift')){
+            $query = $query->where('shift', $shift);
+        }
+
+        if($unit = $request->query('unit')){
+            $query = $query->where('houler_id', $unit);
+        }
                
         $response = $query->groupBy('date_in_disposal')->get();
         return self::parseResponse($response, $periode);
