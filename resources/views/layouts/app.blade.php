@@ -183,6 +183,7 @@
     <script src="{{asset('/js/socket-client.js')}}"></script>
     <script src="{{asset('/js/sweetalert.min.js') }}"></script>
     <script src="{{asset('/js/select2.min.js') }}"></script>
+    <script src="{{asset('/js/jquery.inputmask.min.js') }}"></script>
     <script>
         $.ajaxSetup({
             headers: {

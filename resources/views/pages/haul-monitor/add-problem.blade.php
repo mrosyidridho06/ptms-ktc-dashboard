@@ -39,46 +39,134 @@
                             </dl>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label for="">Problem</label>
-                        <select name="problem_id" id="" class="form-control">
-                            @foreach($problems as $problem)
-                            <option value="{{$problem->id}}">
-                                {{$problem->name}}
-                            </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="form-group row">
-                        <input type="hidden" name="setup_unit_id" value="{{$setupunit->id}}" class="form-control">
-                        <input type="hidden" name="houler_id" value="{{$setupunit->houler_id}}" class="form-control">
-                        <div class="col-md-6">
-                            <label for="">Jam Awal</label>
-                            <input type="text" name="hour_awal" class="form-control">
+                    <div id="accordion">
+                        <div class="card">
+                            <div class="card-header" id="headingOne">
+                            <h5 class="mb-0">
+                                <button class="btn btn-link" data-toggle="collapse" data-target="#addProblem" aria-expanded="true" aria-controls="addProblem">
+                                <i class="fa fa-plus-circle"></i> Tambah
+                                </button>
+                            </h5>
+                            </div>
+                        
+                            <div id="addProblem" class="collapse" aria-labelledby="headingOne" data-parent="#accordion">
+                            <div class="card-body">
+                                <form action="" id="form__create">
+                                    <div class="form-group">
+                                        <label for="">Problem</label>
+                                        <select name="problem_id" id="" class="form-control">
+                                            @foreach($problems as $problem)
+                                            <option value="{{$problem->id}}">
+                                                {{$problem->name}}
+                                            </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <input type="hidden" name="setup_unit_id" value="{{$setupunit->id}}" class="form-control">
+                                    <input type="hidden" name="houler_id" value="{{$setupunit->houler_id}}" class="form-control">
+                                    <div class="form-group">
+                                        <label for="">Unit Houler</label>
+                                        <select name="unit_houler" class="form-control" id="">
+                                            <option>{{$setupunit->houler_id}}</option>
+                                            <option value="all">Semua Unit</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-6">
+                                            <label for="">IN</label>
+                                            <input type="text" name="hour_awal" class="form-control time">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="">OUT</label>
+                                            <input type="text"  name="hour_akhir" class="form-control time">
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-6">
+                                            <label for="">Hourmeter</label>
+                                            <input type="text" name="hourmeter" class="form-control">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="">Kilometer</label>
+                                            <input type="text"  name="kilometer" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="">Lokasi</label>
+                                        <input type="text" name="location" id="" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="">Catatan</label>
+                                        <textarea class="form-control" name="note" id="" ></textarea>
+                                    </div>
+                                    <br>
+                                    <br>
+                                    <h4>Pindah Houler?</h4>
+                                    <select name="move_houler" id="" class="form-control">
+                                        <option value="">Pilih Houler</option>
+                                        @foreach($units as $unit)
+                                        <option value="{{$unit->id}}">{{$unit->id}}</option>
+                                        @endforeach
+                                    </select>
+                                    <br>
+                                    <br>
+                                </form>
+                                <button class="btn btn-primary" id="btn__save-problem">
+                                    <i class="fa fa-save"></i> Simpan
+                                </button>
+                            </div>
                         </div>
-                        <div class="col-md-6">
-                            <label for="">Jam Akhir</label>
-                            <input type="text"  name="hour_akhir" class="form-control">
+                        <div class="card">
+                            <div class="card-header" id="headingOne">
+                            <h5 class="mb-0">
+                                <button class="btn btn-link" data-toggle="collapse" data-target="#listProblem" aria-expanded="true" aria-controls="listProblem">
+                                <i class="fa fa-list"></i> List Problem
+                                </button>
+                            </h5>
+                            </div>
+                        
+                            <div id="listProblem" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
+                            <div class="card-body">
+                                <table id="list__problem" class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>No</th>
+                                            <th>Problem</th>
+                                            <th>In</th>
+                                            <th>Out</th>
+                                            <th>Hourmeter</th>
+                                            <th>Kilometer</th>
+                                            <th>Lokasi</th>
+                                            <th>Ket</th>
+                                            <th>#</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse($setupunit->houler->problems($setup->id)->get() as $index => $problem)
+                                        <tr>
+                                            <td>{{++$index}}</td>
+                                            <td>{{$problem->problem->name}}</td>
+                                            <td>{{$problem->hour_awal}}</td>
+                                            <td>{{$problem->hour_akhir}}</td>
+                                            <td>{{$problem->hourmeter}}</td>
+                                            <td>{{$problem->kilometer}}</td>
+                                            <td>{{$problem->location}}</td>
+                                            <td>{{$problem->note}}</td>
+                                            <td>
+                                                <button class="btn__edit btn btn-sm btn-primary" data-toggle="modal" data-target="#modal__edit" data-content="{{$problem->toJson()}}"><i class="fa fa-pencil"></i> Edit</button>
+                                                <button class="btn__delete btn btn-sm btn-danger" data-toggle="modal" data-target="#modal__delete"><i class="fa fa-trash"></i> Hapus</button>
+                                            </td>
+                                        </tr>
+                                        @empty
+                                        <tr>
+                                            <td colspan="9" class="text-center">Tidak ada data</td>
+                                        </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label for="">Catatan</label>
-                        <textarea class="form-control" name="note" id="" ></textarea>
-                    </div>
-                    <br>
-                    <br>
-                    <h4>Pindah Houler?</h4>
-                    <select name="move_houler" id="" class="form-control">
-                        <option value="">Pilih Houler</option>
-                        @foreach($units as $unit)
-                        <option value="{{$unit->id}}">{{$unit->id}}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="card-footer">
-                    <button class="btn btn-primary" id="btn__save-problem">
-                        <i class="fa fa-save"></i> Simpan
-                    </button>
                 </div>
             </div>
         </div>
@@ -86,6 +174,105 @@
 </div>
 <!-- Modal -->
 
+<!-- Modal -->
+<div class="modal fade" id="modal__edit" tabindex="-1" role="dialog" aria-labelledby="modal__editLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="modal__editLabel">Edit </h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form action="" id="form__edit">
+                <div class="form-group">
+                    <label for="">Problem</label>
+                    <select name="problem_id" id="" class="form-control">
+                        @foreach($problems as $problem)
+                        <option value="{{$problem->id}}">
+                            {{$problem->name}}
+                        </option>
+                        @endforeach
+                    </select>
+                </div>
+                <input type="hidden" name="setup_unit_id" value="{{$setupunit->id}}" class="form-control">
+                <input type="hidden" name="houler_id" value="{{$setupunit->houler_id}}" class="form-control">
+                <div class="form-group">
+                    <label for="">Unit Houler</label>
+                    <select name="unit_houler" class="form-control" id="">
+                        <option>{{$setupunit->houler_id}}</option>
+                        <option value="all">Semua Unit</option>
+                    </select>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-6">
+                        <label for="">IN</label>
+                        <input type="text" name="hour_awal" class="form-control time">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">OUT</label>
+                        <input type="text"  name="hour_akhir" class="form-control time">
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-6">
+                        <label for="">Hourmeter</label>
+                        <input type="text" name="hourmeter" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">Kilometer</label>
+                        <input type="text"  name="kilometer" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="">Lokasi</label>
+                    <input type="text" name="location" id="" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="">Catatan</label>
+                    <textarea class="form-control" name="note" id="" ></textarea>
+                </div>
+                <br>
+                <br>
+                <h4>Pindah Houler?</h4>
+                <select name="move_houler" id="" class="form-control">
+                    <option value="">Pilih Houler</option>
+                    @foreach($units as $unit)
+                    <option value="{{$unit->id}}">{{$unit->id}}</option>
+                    @endforeach
+                </select>
+                <br>
+                <br>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary">Save changes</button>
+        </div>
+        </div>
+    </div>
+</div>
+<!-- Modal -->
+<div class="modal fade" id="modal__delete" tabindex="-1" role="dialog" aria-labelledby="modal__editLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="modal__editLabel">Hapus </h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            Anda yakin akan menghapus ini
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-danger">Hapus</button>
+        </div>
+        </div>
+    </div>
+</div>
 @push('header')
 <link rel="stylesheet" href="{{asset('/css/jquery.dataTables.min.css') }}">
 <link rel="stylesheet" href="{{asset('/css/fixedHeader.dataTables.min.css') }}">
@@ -97,15 +284,31 @@
 <script type="text/javascript" src="{{asset('/js/jszip.min.js') }}"></script>
 <script>
     jQuery(document).ready(function(){
-        function getAttribute(){
+        var modalEdit = $('#modal__edit')
+        var modalDelete = $('#modal__delete')
+        
+        $('select').select2({
+            width: '100%',
+        })
+
+        $('.time').inputmask('99:99')
+        
+        function getAttribute(parentEl){
+            if(typeof parentEl == 'undefined'){
+                parentEl = $
+            }
+
             return {
-                setup_unit_id: $('input[name=setup_unit_id]').val(),
-                houler_id: $('input[name=houler_id]').val(),
-                problem_id: $('select[name=problem_id]').val(),
-                hour_awal: $('input[name=hour_awal]').val(),
-                hour_akhir: $('input[name=hour_akhir]').val(),
-                note: $('textarea[name=note]').val(),
-                move_houler: $('select[name=move_houler]').val()
+                setup_unit_id: parentEl.find('input[name=setup_unit_id]').val(),
+                unit_houler: parentEl.find('select[name=unit_houler]').val(),
+                problem_id: parentEl.find('select[name=problem_id]').val(),
+                hour_awal: parentEl.find('input[name=hour_awal]').val(),
+                hour_akhir: parentEl.find('input[name=hour_akhir]').val(),
+                note: parentEl.find('textarea[name=note]').val(),
+                hourmeter: parentEl.find('input[name=hourmeter]').val(),
+                kilometer: parentEl.find('input[name=hourmeter]').val(),
+                location: parentEl.find('input[name=location]').val(),
+                move_houler: parentEl.find('select[name=move_houler]').val()
             }
         }
 
@@ -117,21 +320,24 @@
             $.ajax({
                 url: window.location.pathname,
                 method: 'POST',
-                data: getAttribute(),
+                data: getAttribute($('#form__create')),
                 success: function(response){
                     console.log("TCL: response", response)
                     swal('Berhasil', response.message, 'success')
                     btnProblem.find('i').addClass('fa-save').removeClass('fa-spin fa-spinner').parent().prop('disabled', false);
-                    setTimeout(function(){
-                        window.close()
-                    }, 1000)
                 },
                 error: function(response){
-                console.log("TCL: response", response.responseJSON.message)
-                    swal('Gagal', response.responseJSON.message.problem_id, 'error')
+                    console.log("TCL: response", response.responseJSON.message)
                     btnProblem.find('i').addClass('fa-save').removeClass('fa-spin fa-spinner').parent().prop('disabled', false);
+                    swal('Gagal', response.responseJSON.message.problem_id, 'error')
                 }
             })
+        })
+
+        $('.btn__edit').click(function(){
+            var data = $(this).data('content')
+            console.log("TCL: data", data)
+            modalEdit.find('')
         })
     })
 </script>

@@ -244,13 +244,21 @@ class HaulController extends Controller
     {
         $setup = $setup_id;
         $problem = new ProductivityProblem;
-        $problem->houler_id = $request->houler_id;
         $problem->hour_awal = $request->hour_awal;
         $problem->hour_akhir = $request->hour_akhir;
         $problem->problem_id = $request->problem_id;
         $problem->note = $request->note;
         $problem->setup_unit_id = $request->setup_unit_id;
+        $problem->hourmeter = $request->hourmeter;
+        $problem->kilometer = $request->kilometer;
+        $problem->location = $request->location;
         $problem->save();
+        if($request->unit_houler == 'all'){
+            $problem->houlers()->sync($setup->units->map(function($setupunit){return $setupunit->houler;}));
+        }else{
+            $houler = UnitHouler::find($request->unit_houler);
+            $problem->houlers()->sync($houler);
+        }
 
         if(isset($request->move_houler)){
             $setupunit = SetupUnit::find($request->setup_unit_id);

@@ -7,13 +7,20 @@ use Illuminate\Database\Eloquent\Model;
 class ProductivityProblem extends Model
 {
     protected $fillable = [
-        'houler_id',
         'hour_awal',
         'hour_akhir',
         'problem_id',
         'note',
-        'shift'
+        'shift',
+        'location',
+        'kilometer',
+        'hourmeter'
     ];
+    
+    public function houlers()
+    {
+        return $this->belongsToMany(UnitHouler::class, 'productivity_problem_houlers', 'problem_id', 'houler_id');
+    }
     
     public function problem()
     {
@@ -45,7 +52,10 @@ class ProductivityProblem extends Model
         parent::boot();
 
         static::creating(function($model){
-            $model->shift = get_shift()->name;            
+            $model->shift = get_shift()->name;    
+            if(empty($model->date))        {
+                $model->date = now();
+            }
         });
     }
 }

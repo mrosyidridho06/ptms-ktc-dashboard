@@ -23,6 +23,11 @@ class UnitHouler extends Model
         return $this->belongsTo(UnitModel::class)->where('category', 'houler');
     }
     
+    public function problems($setup_id)
+    {
+        return $this->belongsToMany(ProductivityProblem::class,'productivity_problem_houlers', 'houler_id', 'problem_id');
+    }
+    
     public function tags()
     {
         return $this->hasMany(UnitHoulerTag::class, 'houler_id');
