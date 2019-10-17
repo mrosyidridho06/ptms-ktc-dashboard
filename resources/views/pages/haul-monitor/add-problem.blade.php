@@ -6,6 +6,11 @@
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-12">
+            <div class="pull-right">
+                <a href="{{route('haul-monitor.monitor', $setup->disposal_id)}}" class="btn btn-primary">
+                    <i class="fa fa-arrow-left"></i> Kembali
+                </a>
+            </div>
             <h1 class="title">Productivity Problem</h1>
             <div class="card">
                 <div class="card-body">
@@ -111,7 +116,7 @@
                                     <br>
                                     <br>
                                 </form>
-                                <button class="btn btn-primary" id="btn__save-problem">
+                                <button class="btn btn-primary" id="btn__add-problem">
                                     <i class="fa fa-save"></i> Simpan
                                 </button>
                             </div>
@@ -198,6 +203,7 @@
                 </div>
                 <input type="hidden" name="setup_unit_id" value="{{$setupunit->id}}" class="form-control">
                 <input type="hidden" name="houler_id" value="{{$setupunit->houler_id}}" class="form-control">
+                <input type="hidden" name="productivity_problem_id">
                 <div class="form-group">
                     <label for="">Unit Houler</label>
                     <select name="unit_houler" class="form-control" id="">
@@ -248,7 +254,7 @@
         </div>
         <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-primary">Save changes</button>
+            <button type="button" class="btn btn-primary" id="btn__save">Save changes</button>
         </div>
         </div>
     </div>
@@ -312,10 +318,10 @@
             }
         }
 
-        var btnProblem = $('#btn__save-problem')
-        btnProblem.click(function(e){
+        var btnAddProblem = $('#btn__add-problem')
+        btnAddProblem.click(function(e){
             e.preventDefault()
-            btnProblem.find('i').removeClass('fa-save').addClass('fa-spin fa-spinner').parent().prop('disabled', true);
+            btnAddProblem.find('i').removeClass('fa-save').addClass('fa-spin fa-spinner').parent().prop('disabled', true);
 
             $.ajax({
                 url: window.location.pathname,
@@ -324,12 +330,12 @@
                 success: function(response){
                     console.log("TCL: response", response)
                     swal('Berhasil', response.message, 'success')
-                    btnProblem.find('i').addClass('fa-save').removeClass('fa-spin fa-spinner').parent().prop('disabled', false);
+                    btnAddProblem.find('i').addClass('fa-save').removeClass('fa-spin fa-spinner').parent().prop('disabled', false);
                 },
                 error: function(response){
                     console.log("TCL: response", response.responseJSON.message)
-                    btnProblem.find('i').addClass('fa-save').removeClass('fa-spin fa-spinner').parent().prop('disabled', false);
-                    swal('Gagal', response.responseJSON.message.problem_id, 'error')
+                    btnAddProblem.find('i').addClass('fa-save').removeClass('fa-spin fa-spinner').parent().prop('disabled', false);
+                    swal('Gagal', response.responseJSON.message, 'error')
                 }
             })
         })
@@ -337,7 +343,39 @@
         $('.btn__edit').click(function(){
             var data = $(this).data('content')
             console.log("TCL: data", data)
-            modalEdit.find('')
+            modalEdit.find('input[name=productivity_problem_id]').val(data.id)
+            modalEdit.find('select[name=unit_houler]').val(data.is_all_unit ? 'all' : data.pivot.houler_id).trigger('change')
+            modalEdit.find('select[name=problem_id]').val(data.problem_id).trigger('change')
+            modalEdit.find('input[name=hour_awal]').val(data.hour_awal)
+            modalEdit.find('input[name=hour_akhir]').val(data.hour_akhir)
+            modalEdit.find('textarea[name=note]').val(data.note)
+            modalEdit.find('input[name=hourmeter]').val(data.hourmeter)
+            modalEdit.find('input[name=kilometer]').val(data.kilometer)
+            modalEdit.find('input[name=location]').val(data.location)
+        })
+
+        var btnSaveProblem = $('#btn__save')
+        btnSaveProblem.click(function(){
+            btnSaveProblem.prop('disabled', true).find('i').removeClass('fa-save').addClass('fa-spin fa-spinner');
+            var attributes = getAttribute(modalEdit)
+            $.ajax({
+                method: 'PATCH',
+                url: window.location.pathname + '/' + modalEdit.find('input[name=productivity_problem_id]').val(),
+                data: attributes,
+                success: function(response){
+                    btnSaveProblem.prop('disabled', false).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner');
+                    swal('Berhasil', response.message, 'success')                    
+                    modalEdit.modal('hide')
+                    setTimeout(function(){
+                        window.location.reload()
+                    }, 1000)
+                },
+                error: function(response){
+                    console.log("TCL: response", response.responseJSON.message)
+                    btnSaveProblem.find('i').addClass('fa-save').removeClass('fa-spin fa-spinner').parent().prop('disabled', false);
+                    swal('Gagal', response.responseJSON.message, 'error')
+                }
+            })
         })
     })
 </script>

@@ -37,6 +37,7 @@ Route::middleware('auth')->group(function(){
         Route::patch('/{disposal}/setup/{setup_id}', 'HaulController@updateSetup');
         Route::get('/{disposal}/setup/{setup_id}/problem', 'HaulController@addProblem');
         Route::post('/{disposal}/setup/{setup_id}/problem', 'HaulController@storeProblem');
+        Route::patch('/{disposal}/setup/{setup_id}/problem/{problem}', 'HaulController@updateProblem');
         Route::get('/{disposal}/notfound', 'HaulController@notfoundSetup')->name('haul-monitor.setup-not-found');
     });
 

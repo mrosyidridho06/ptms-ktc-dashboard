@@ -218,7 +218,7 @@
                 Pilih Aksi
             </button>
             <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                <a class="dropdown-item text-primary" target="_blank" href="${window.location.pathname + '/setup/' + setupID + '/problem?houler='+data.houler_id}"><i class="fa fa-plus"></i> Tambah Problem</a>
+                <a class="dropdown-item text-primary" href="${window.location.pathname + '/setup/' + setupID + '/problem?houler='+data.houler_id}"><i class="fa fa-plus"></i> Tambah Problem</a>
             </div>
         </div>
         `

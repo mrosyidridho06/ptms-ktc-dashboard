@@ -14,7 +14,8 @@ class Setup extends Model implements SyncModel
         'disposal_id',
         'foreman_id',
         'shift',
-        'supervisor_id'
+        'supervisor_id',
+        'date'
     ];
 
     public $timestamps = false;
@@ -170,7 +171,7 @@ class Setup extends Model implements SyncModel
             'shift' => ucwords($this->shift),
             'supervisor' => $this->supervisor,
             'foreman' => $this->foreman,
-            'date' => $this->date->format('Y-m-d'),
+            'date' => is_string($this->date) ? $this->date : $this->date->format('Y-m-d'),
             'units' => $units
         ];
 

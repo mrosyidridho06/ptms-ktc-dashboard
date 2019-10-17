@@ -25,7 +25,11 @@ class UnitHouler extends Model
     
     public function problems($setup_id)
     {
-        return $this->belongsToMany(ProductivityProblem::class,'productivity_problem_houlers', 'houler_id', 'problem_id');
+        $relations =  $this->belongsToMany(ProductivityProblem::class,'productivity_problem_houlers', 'houler_id', 'problem_id');
+        if($setup_id){
+            $relations->where('setup_id', $setup_id);
+        }
+        return $relations;
     }
     
     public function tags()

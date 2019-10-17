@@ -249,9 +249,11 @@ class HaulController extends Controller
         $problem->problem_id = $request->problem_id;
         $problem->note = $request->note;
         $problem->setup_unit_id = $request->setup_unit_id;
+        $problem->setup_id = $setup_id->id;
         $problem->hourmeter = $request->hourmeter;
         $problem->kilometer = $request->kilometer;
         $problem->location = $request->location;
+        $problem->is_all_unit = $request->unit_houler == 'all';
         $problem->save();
         if($request->unit_houler == 'all'){
             $problem->houlers()->sync($setup->units->map(function($setupunit){return $setupunit->houler;}));
@@ -267,6 +269,24 @@ class HaulController extends Controller
 
         return response()->json([
             'message' => 'Berhasil ditambahkan'
+        ]);
+    }
+
+    public function updateProblem(Disposal $disposal, Setup $setup_id, ProductivityProblem $problem, Request $request)
+    {
+        $problem->hour_awal = $request->hour_awal;
+        $problem->hour_akhir = $request->hour_akhir;
+        $problem->problem_id = $request->problem_id;
+        $problem->note = $request->note;
+        $problem->setup_unit_id = $request->setup_unit_id;
+        $problem->setup_id = $setup_id->id;
+        $problem->hourmeter = $request->hourmeter;
+        $problem->kilometer = $request->kilometer;
+        $problem->location = $request->location;
+        $problem->is_all_unit = $request->unit_houler == 'all';
+        $problem->save();
+        return response()->json([
+            'message' => 'Berhasil diperbarui'
         ]);
     }
     
