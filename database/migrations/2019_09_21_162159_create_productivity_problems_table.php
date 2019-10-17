@@ -27,6 +27,7 @@ class CreateProductivityProblemsTable extends Migration
             $table->foreign('houler_id')->references('id')->on('unit_houlers');
             $table->foreign('problem_id')->references('id')->on('problems');
             $table->foreign('setup_unit_id')->references('id')->on('setup_units');
+            $table->foreign('setup_id')->references('id')->on('setups');
         });
     }
 
