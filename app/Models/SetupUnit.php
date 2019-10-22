@@ -145,7 +145,7 @@ class SetupUnit extends Model
         $setup->synchronize();
     }
 
-    public function getTotalProduction($time=null)
+    public function getTotalProduksi($time=null)
     {
         $condition = [
             'date_in_disposal' => $this->setup->date,
@@ -179,5 +179,10 @@ class SetupUnit extends Model
 
         return $query->count('id');
 
+    }
+
+    public function isHasProblem($setup_id, $hour)
+    {
+        return $this->houler->problems($setup_id)->inRangeHour($hour)->count();
     }
 }

@@ -40,7 +40,8 @@ class HaulController extends Controller
             return $this->getDatatable();
         }
 
-        $setup = Setup::getLatestByShift($disposal);
+        $setup = Setup::getLatest($disposal)->first();
+        // $setup = Setup::getLatestByShift($disposal);
         
         if(!$setup){
             if(auth()->user()->hasRole('manager')){
@@ -287,6 +288,14 @@ class HaulController extends Controller
         $problem->save();
         return response()->json([
             'message' => 'Berhasil diperbarui'
+        ]);
+    }
+    
+    public function deleteProblem(Disposal $disposal, Setup $setup_id, ProductivityProblem $problem, Request $request)
+    {
+        $problem->delete();
+        return response()->json([
+            'message' => 'Berhasil dihapus'
         ]);
     }
     

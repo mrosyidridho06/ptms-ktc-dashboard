@@ -192,7 +192,7 @@ class Setup extends Model implements SyncModel
         return (bool) $this->units()->where('hourmeter_akhir', 0)->orWhere('kilometer_akhir', 0)->count();
     }
 
-    public function getTotalProductionAttribute()
+    public function getTotalProduksiAttribute()
     {
         return HaulMonitor::where('setup_id', $this->id)->sum('vessel');
     }
@@ -202,7 +202,7 @@ class Setup extends Model implements SyncModel
         return HaulMonitor::where('setup_id', $this->id)->count('id');
     }
 
-    public function getTotalProduction($time=null)
+    public function getTotalProduksi($time=null)
     {
         $query =  HaulMonitor::where('setup_id', $this->id);
 

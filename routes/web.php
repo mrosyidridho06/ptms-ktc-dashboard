@@ -38,15 +38,16 @@ Route::middleware('auth')->group(function(){
         Route::get('/{disposal}/setup/{setup_id}/problem', 'HaulController@addProblem');
         Route::post('/{disposal}/setup/{setup_id}/problem', 'HaulController@storeProblem');
         Route::patch('/{disposal}/setup/{setup_id}/problem/{problem}', 'HaulController@updateProblem');
+        Route::delete('/{disposal}/setup/{setup_id}/problem/{problem}', 'HaulController@deleteProblem');
         Route::get('/{disposal}/notfound', 'HaulController@notfoundSetup')->name('haul-monitor.setup-not-found');
     });
 
     Route::get('/report/hourly', 'ReportController@hourly')->name('report.record-hourly');
     Route::get('/report/hourly/detail', 'ReportController@hourlyDetail');
     Route::get('/report/daily', 'ReportController@daily')->name('report.record-daily');
-    Route::get('/report/daily/{date}/produksi', 'ReportController@dailyDetailProduksi')->name('report.record-daily.detail-prod');
-    Route::get('/report/daily/{date}/ritase', 'ReportController@dailyDetailRitase')->name('report.record-daily.detail-rit');
+    Route::get('/report/daily/{date}/{type_of_detail}', 'ReportController@dailyDetail')->where('type_of_detail', 'produksi|ritasi')->name('report.record-daily.detail');
     Route::get('/report/daily/{date}/_data', 'ReportController@dailyData');
+    Route::get('/report/daily/{date}/_problems', 'ReportController@dailyProblem');
     Route::get('/report/timesheet', 'ReportController@timesheet')->name('report.time-sheet');
     Route::get('/report/productivity-problem', 'ProductivityProblemController@index')->name('report.productivity-problem');
     Route::post('/report/productivity-problem', 'ProductivityProblemController@store')->name('report.productivity-problem');

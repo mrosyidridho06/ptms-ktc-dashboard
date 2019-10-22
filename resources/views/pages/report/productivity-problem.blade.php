@@ -33,10 +33,10 @@
                         </div>
                         <br>
                         <button class="btn btn-primary" id="filterButton"><i class="fa fa-search"></i> Filter</button>
-                        <div class="float-right">
+                        {{-- <div class="float-right">
                             <button class="btn btn-primary" data-target="#modal__create" data-toggle="modal"><i class="fa fa-plus"></i> Tambah Data</button>
                             <br>
-                        </div>
+                        </div> --}}
                         
 
                     </div>  

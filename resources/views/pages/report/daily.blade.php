@@ -61,7 +61,7 @@
                                 <td>{{$d->total_units}}</td>
                                 <td>{{$d->total_ritasi}}</td>
                                 <td>{{$d->total_production}}</td>
-                                <td><a href="{{route('report.record-daily.detail-prod', $d->date)}}" class="btn btn-sm btn-primary">Detail</a></td>
+                                <td><a href="{{route('report.record-daily.detail', [$d->date, 'produksi'])}}" class="btn btn-sm btn-primary">Detail</a></td>
                             </tr>
                             @endforeach
                         </tbody>

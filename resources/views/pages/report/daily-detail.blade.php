@@ -6,11 +6,19 @@
     <div class="row justify-content-center">
         <div class="col-md-12">
             <div class="pull-right">
+                @if($type_of_detail == 'produksi')
                 <a href="{{route('report.record-daily')}}" class="btn btn-default"><i class="fa fa-arrow-left"></i> Kembali</a>
                 <div class="btn-group" role="group" aria-label="First group">
                     <button type="button" class="btn btn-secondary">Produksi</button>
-                    <a class="btn btn-primary" href="{{route('report.record-daily.detail-rit', $date)}}">Ritasi</a>
+                    <a class="btn btn-primary" href="{{route('report.record-daily.detail', [$date, 'ritasi'])}}">Ritasi</a>
                 </div>
+                @else
+                <a href="{{route('report.record-daily')}}" class="btn btn-default"><i class="fa fa-arrow-left"></i> Kembali</a>
+                <div class="btn-group" role="group" aria-label="First group">
+                    <a class="btn btn-primary" href="{{route('report.record-daily.detail', [$date, 'produksi'])}}">Produksi</a>
+                    <button type="button" class="btn btn-secondary">Ritasi</button>
+                </div>
+                @endif
             </div>
             <h1 class="title">Record Daily {{$setups->first()->date}}</h1>
             @foreach($shifts as $shift)
@@ -22,9 +30,9 @@
                 $end = $end->addDays();
             }
             $diff = $start->diffInHours($end);
-            $collect_production_loader = collect();
+            $collect_data_loader = collect();
             $list_clocks = [];
-            $list_produksi = [];
+            $list_data = []; //data produksi / ritase tergantung type_of_detail
             @endphp
             <div class="card">
                 <div class="card-header">
@@ -34,8 +42,8 @@
                     <dl class="row">
                         <dt class="col-sm-3">Total Unit</dt>
                         <dd class="col-sm-9">{{$setup ? $setup->units()->count() : 0}}</dd>
-                        <dt class="col-sm-3">Total Production</dt>
-                        <dd class="col-sm-9">{{$setup ? $setup->total_production : 0}}</dd>
+                        <dt class="col-sm-3">Total {{ucwords($type_of_detail)}}</dt>
+                        <dd class="col-sm-9">{{$setup ? $setup->{'total_'.$type_of_detail} : 0}}</dd>
                     </dl>
                     <br>
                     <ul class="nav nav-tabs" id="myTab" role="tablist">
@@ -82,7 +90,7 @@
                                         if($start->gte($end)){
                                             $end = $end->addDays();
                                         }
-                                        $collect_production = collect();
+                                        $collect_data = collect();
                                         @endphp
                                         <tr style="background: #d9d3d3dd">
                                             <td>+</td>
@@ -95,17 +103,17 @@
                                             @php
                                             $hour_awal = $i == 0 ? $start : $start->addHours();
                                             $hour_akhir = \Carbon\Carbon::parse($hour_awal)->addHours();
-                                            $totalPerHour = $units->sum(function($unit) use($hour_awal) { return $unit->getTotalProduction($hour_awal); });
-                                            $collect_production->push($totalPerHour);
+                                            $totalPerHour = $units->sum(function($unit) use($hour_awal, $type_of_detail) { return $unit->{'getTotal'.ucwords($type_of_detail)}($hour_awal); });
+                                            $collect_data->push($totalPerHour);
                                             @endphp
                                             <td>{{$totalPerHour}}</td>
                                             @endfor
                                             @php
-                                            $total_production_loader = round($collect_production->sum());
-                                            $collect_production_loader->push($total_production_loader);
+                                            $total_production_loader = round($collect_data->sum());
+                                            $collect_data_loader->push($total_production_loader);
                                             @endphp
                                             <td>{{$total_production_loader}}</td>
-                                            <td>{{round($collect_production->avg())}}</td>
+                                            <td>{{round($collect_data->avg())}}</td>
                                         </tr>
             
             
@@ -126,12 +134,13 @@
                                             @php
                                             $hour_awal = $i == 0 ? $start : $start->addHours();
                                             $hour_akhir = \Carbon\Carbon::parse($hour_awal)->addHours();
-                                            $produksi = $unit->getTotalProduction($hour_awal);
-                                            array_push($list_produksi, $produksi);
+                                            $data_total = $unit->{'getTotal'.ucwords($type_of_detail)}($hour_awal);
+                                            $hasproblem = $unit->isHasProblem($setup->id, $hour_awal);
+                                            array_push($list_data, $data_total);
                                             @endphp
-                                            <td>{{$produksi}}</td>
+                                            <td @if($hasproblem) data-setup="{{$setup->id}}" data-houler="{{$unit->houler->id}}" data-hour="{{$hour_awal}}" data-toggle="modal" data-target="#modal__detail-problem" data-placement="right" title="Klik untuk detail" class="has-problem" @endif>{{$data_total}}</td>
                                             @endfor
-                                            <td>{{$unit->getTotalProduction()}}</td>
+                                            <td>{{$unit->{'getTotal'.ucwords($type_of_detail)}()}}</td>
                                             <td></td>
                                         </tr>
                                         @endforeach
@@ -144,7 +153,7 @@
                                     <tfoot>
                                         <tr>
                                             <td colspan="16" class="text-right">Total :</td>
-                                            <td>{{$collect_production_loader->sum()}}</td>
+                                            <td>{{$collect_data_loader->sum()}}</td>
                                             <td></td>
                                         </tr>
                                     </tfoot>
@@ -177,14 +186,65 @@
     </div>
 </div>
 
+<div class="modal fade" id="modal__detail-problem" role="dialog" tabindex="-1">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detail Problem</h5>
+
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="empty__state" style="display:none">
+                    <div style="text-align:center">
+                        <i class="fa fa-spin fa-spinner"></i>
+                    </div>
+                </div>
+                <div id="detail_problem" style="display:none">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>PROBLEM</th>
+                                    <th>IN</th>
+                                    <th>OUT</th>
+                                    <th>HOURMETER</th>
+                                    <th>KILOMETER</th>
+                                    <th>LOKASI</th>
+                                    <th>KET</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @push('header')
 <link rel="stylesheet" href="{{asset('/css/jquery.dataTables.min.css') }}">
 <link rel="stylesheet" href="{{asset('/css/fixedHeader.dataTables.min.css') }}">
-<link rel="stylesheet" href="{{asset('css/jquery-ui.min.css')}}">
+{{-- <link rel="stylesheet" href="{{asset('css/jquery-ui.min.css')}}"> --}}
 <link rel="stylesheet" href="{{asset('/css/Chart.css')}}" integrity="sha256-IvM9nJf/b5l2RoebiFno92E5ONttVyaEEsdemDC6iQA=" crossorigin="anonymous" />
+<style>
+    td.has-problem {
+        background: #ff5e5e;
+        color: white;
+        cursor: pointer;
+    }
+</style>
 @endpush
 @push('footer')
-<script src="{{asset('js/jquery-ui.min.js')}}"></script>
+{{-- <script src="{{asset('js/jquery-ui.min.js')}}"></script> --}}
 <script src="{{asset('/js/jquery.dataTables.min.js') }}"></script>
 <script type="text/javascript" src="{{asset('/js/jszip.min.js') }}"></script>
 <script src="{{asset('js/laporan.js')}}"></script>
@@ -259,6 +319,55 @@
             var shift = $(this).data('shift')
             getData($(this).val(), shift)
         })
+        
+        $('.has-problem').tooltip({title: 'asdasdas', placement:'right'})
+
+        var modelDetailProblem = $('#modal__detail-problem')
+        var emptyState = $('#empty__state')
+        var detailProblem = $('#detail_problem')
+
+        function createContent(data){
+            var tbody = detailProblem.find('tbody')
+            var html = data.map(function(problem){
+                return `
+                <tr>
+                    <td>${problem.problem_name}</td>
+                    <td>${problem.hour_awal}</td>
+                    <td>${problem.hour_akhir}</td>
+                    <td>${problem.hourmeter}</td>
+                    <td>${problem.kilometer}</td>
+                    <td>${problem.location}</td>
+                    <td>${problem.note}</td>
+                </tr>
+                `
+            }).join('')
+
+            tbody.html(html)
+            detailProblem.show()
+        }
+
+        $('.has-problem').click(function(){
+            var _el = $(this)
+            emptyState.show();
+            detailProblem.hide();
+            setTimeout(() => {
+                $.ajax({
+                    method: 'GET',
+                    url: '_problems',
+                    data: {setup: _el.data('setup'), houler: _el.data('houler'), hour: _el.data('hour')},
+                    success: function(response){
+                        emptyState.hide()
+                        createContent(response)
+                    },
+                    error: function(response){
+                        emptyState.hide()
+                        console.log("TCL: response", response.responseJSON)
+                        
+                    }
+                })
+            }, 500);
+        })
+
     })
 </script>
 @endpush

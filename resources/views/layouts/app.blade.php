@@ -177,7 +177,7 @@
     <script type="text/javascript" src="{{asset('js/jquery.min.js')}}"></script>
     <script type="text/javascript" src="{{asset('js/moment.min.js') }}"></script>
     <script src="{{ asset('js/app.js') }}"></script>
-    <script src="{{ asset('js/bootstrap.min.js') }}" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+    <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('js/daterangepicker.min.js') }}"></script>
     <script src="{{asset('/js/socket.io.js')}}"></script>
     <script src="{{asset('/js/socket-client.js')}}"></script>
@@ -191,6 +191,7 @@
             }
         });
         $.fn.select2.defaults.set( "theme", "bootstrap" );
+        $('[data-toggle="tooltip"]').tooltip({html:true})
     </script>
     @stack('footer')
 </body>

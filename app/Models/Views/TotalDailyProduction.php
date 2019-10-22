@@ -3,10 +3,7 @@
 namespace App\Models\Views;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Shift;
-use App\Models\HaulMonitor;
-use DB;
-use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 
 class TotalDailyProduction extends Model
 {
@@ -14,4 +11,13 @@ class TotalDailyProduction extends Model
     protected $table = 'total_daily_production';
     // protected $primaryKey = 'row_number';
     // public $incrementing = ;
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::addGlobalScope('order', function (Builder $builder) {
+            $builder->orderBy('date', 'desc');
+        });
+    }
 }
