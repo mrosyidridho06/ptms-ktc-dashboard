@@ -44,14 +44,13 @@
                     <table class="table display compact table-striped table-bordered" id="table__productivityProblem">
                         <thead class="thead-dark">
                             <tr>
-                                <th>No</th>
-                                <th>Jam Awal</th>
-                                <th>Jam Akhir</th>
-                                <th>Shift</th>
-                                <th>Houler</th>
-                                <th>Problem</th>
-                                <th>Note</th>
-                                <th>Tanggal</th>
+                                <th>NO</th>
+                                <th>PROBLEM</th>
+                                <th>IN</th>
+                                <th>OUT</th>
+                                <th>SHIFT</th>
+                                <th>NOTE</th>
+                                <th>TANGGAL</th>
                                 <th>#</th>
                             </tr>
                         </thead>
@@ -114,6 +113,7 @@
 </div>
 
 
+@hasrole('ccr')
 <div class="modal fade" id="modal__edit" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
@@ -185,6 +185,71 @@
         </div>
     </div>
 </div>
+@endhasrole
+
+
+<div class="modal fade" id="modal__detail" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailRitasiLabel">Detail</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="empty__state" style="display:none">
+                    <div style="text-align:center">
+                        <i class="fa fa-spin fa-spinner"></i>
+                    </div>
+                </div>
+                <div id="detail_problem" style="display:none">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-3">DATE</dt>
+                                <dd class="col-sm-9"><span id="detail_date"></span></dd>
+                                <dt class="col-sm-3">PROBLEM</dt>
+                                <dd class="col-sm-9"><span id="detail_problem_name"></span></dd>
+                                <dt class="col-sm-3">IN</dt>
+                                <dd class="col-sm-9"><span id="detail_hour_awal"></span></dd>
+                                <dt class="col-sm-3">OUT</dt>
+                                <dd class="col-sm-9"><span id="detail_hour_akhir"></span></dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-3">SHIFT</dt>
+                                <dd class="col-sm-9"><span id="detail_shift"></span></dd>
+                                <dt class="col-sm-3">LOCATION</dt>
+                                <dd class="col-sm-9"><span id="detail_location"></span></dd>
+                                <dt class="col-sm-3">HOURMETER</dt>
+                                <dd class="col-sm-9"><span id="detail_hourmeter"></span></dd>
+                                <dt class="col-sm-3">KILOMETER</dt>
+                                <dd class="col-sm-9"><span id="detail_kilometer"></span></dd>
+                            </dl>
+                        </div>
+                    </div>
+                    Note: <span id="detail_note"></span>
+                    <br>
+                    <br>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>HOULER</th>
+                                <th>DRIVER</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 @push('header')
 <link rel="stylesheet" href="{{asset('/css/jquery.dataTables.min.css') }}">
@@ -209,6 +274,42 @@
             }
         }
         
+        function createDetailProblem(problemID){
+            var emptyState = $('#empty__state')
+            var detailElement = $('#detail_problem')
+            var modalDetail = $('#modal__detail')
+
+            emptyState.show()
+            detailElement.hide()
+
+            $.ajax({
+                url: window.location.pathname +'/'+ problemID,
+                success: function(response){
+                    emptyState.hide()
+                    $('#detail_problem_name').html(response.problem_name)
+                    $('#detail_date').html(response.date)
+                    $('#detail_hour_awal').html(response.hour_awal)
+                    $('#detail_hour_akhir').html(response.hour_akhir)
+                    $('#detail_shift').html(response.shift)
+                    $('#detail_location').html(response.location)
+                    $('#detail_note').html(response.note)
+                    $('#detail_hourmeter').html(response.hourmeter)
+                    $('#detail_kilometer').html(response.kilometer)
+
+                    var tbody = modalDetail.find('tbody')
+                    var html = response.houlers.map(function(houler){
+                        return `<tr><td>${houler.id}</td><td></td></tr>`
+                    }).join('')
+                    tbody.html(html)
+                    detailElement.show()
+                },
+                error: function(response){
+                    console.error(response)
+                    swal('Error', 'Gagal mengambil detail', 'error')
+                }
+            })
+        }
+        
         window.dtTableProductivity = $("#table__productivityProblem").DataTable({
             processing: true,
             serverSide: true,
@@ -222,13 +323,12 @@
             order: [[1, 'desc']],
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
+                { data: 'problem_name', name: 'problem_name'},
                 { data: 'hour_awal', name: 'hour_awal'},
                 { data: 'hour_akhir', name: 'hour_akhir'},
                 { data: 'shift', name: 'shift'},
-                { data: 'houler_id', name: 'houler_id'},
-                { data: 'problem.name', name: 'problem.name'},
                 { data: 'note', name: 'note'},
-                { data: 'created_at', name: 'created_at'},
+                { data: 'date', name: 'date'},
                 { data: 'action', name: 'action'},
             ]
         }).on('draw.dt', function(){
@@ -247,6 +347,11 @@
                 var tr = $(this).closest('tr');
                 var data = window.dtTableProductivity.row(tr).data()
                 modalDelete.find('input[name=id]').val(data.id)
+            })
+
+            $('.btn_detail').click(function(){
+                var problemID = $(this).data('id')
+                createDetailProblem(problemID)
             })
         });
 

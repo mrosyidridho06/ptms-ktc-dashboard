@@ -51,6 +51,7 @@ Route::middleware('auth')->group(function(){
     Route::get('/report/timesheet', 'ReportController@timesheet')->name('report.time-sheet');
     Route::get('/report/productivity-problem', 'ProductivityProblemController@index')->name('report.productivity-problem');
     Route::post('/report/productivity-problem', 'ProductivityProblemController@store')->name('report.productivity-problem');
+    Route::get('/report/productivity-problem/{problem}', 'ProductivityProblemController@detail');
     Route::patch('/report/productivity-problem/{problem}', 'ProductivityProblemController@update');
     Route::delete('/report/productivity-problem/{problem}', 'ProductivityProblemController@delete');
     Route::get('/report/summary', 'ReportController@summary')->name('report.summary');

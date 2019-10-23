@@ -14,15 +14,22 @@ class ProductivityProblemController extends Controller
     public function index()
     {
         if(request()->ajax()){
+            $checkUserRole = auth()->user()->hasRole('ccr');
             return Datatables::of(ProductivityProblem::filters(request())->latest()->with(['problem']))
                             ->addIndexColumn()
-                            ->addColumn('action', function($model){
+                            ->addColumn('problem_name', function($model){
+                                return $model->problem_name;
+                            })
+                            ->addColumn('action', function($model)use($checkUserRole){
                                 $disabled = $model->setupunits()->exists() ? 'disabled' : '';
+                                $problemID = $model->id;
 
-                                return "
-                                    <button class=\"btn_edit btn btn-primary btn-sm\" data-toggle=\"modal\" data-target=\"#modal__edit\"><i class=\"fa fa-pencil\"></i></button>
-                                    <button class=\"btn_delete btn btn-danger btn-sm\" data-toggle=\"modal\" data-target=\"#modal__delete\" $disabled><i class=\"fa fa-trash\"></i></button>
-                                ";
+                                $btn =  "<button class=\"btn_detail btn btn-primary btn-sm\" data-toggle=\"modal\" data-target=\"#modal__detail\" data-id=\"$problemID\"><i class=\"fa fa-eye\"></i></button>";
+                                if($checkUserRole){
+                                    $btn .= "<button class=\"btn_edit btn btn-primary btn-sm\" data-toggle=\"modal\" data-target=\"#modal__edit\"><i class=\"fa fa-pencil\"></i></button>
+                                    <button class=\"btn_delete btn btn-danger btn-sm\" data-toggle=\"modal\" data-target=\"#modal__delete\" $disabled><i class=\"fa fa-trash\"></i></button>";
+                                }
+                                return $btn;
                             })
                             ->rawColumns(['action'])
                             ->make(true);
@@ -98,5 +105,10 @@ class ProductivityProblemController extends Controller
             'data' => $problem,
             'message' => 'Berhasil dihapus'
         ]);
+    }
+
+    public function detail($problem)
+    {
+        return response()->json(ProductivityProblem::with('houlers')->find($problem));
     }
 }
