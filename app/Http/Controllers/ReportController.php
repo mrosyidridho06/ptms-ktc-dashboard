@@ -158,18 +158,16 @@ class ReportController extends Controller
         ]);
     }
 
-    public function dailyDetailProduksi($date)
+    public function dailyDetail($date, $type_of_detail)
     {
         $setups = Setup::where('date', $date)->get();
         $shifts = Shift::all();
-        return view('pages.report.daily-detail-prod', compact('setups', 'shifts', 'date'));
+        return view('pages.report.daily-detail', compact('setups', 'shifts', 'date', 'type_of_detail'));
     }
 
-    public function dailyDetailRitase($date)
+    public function dailyProblem(Request $request, $data)
     {
-        $setups = Setup::where('date', $date)->get();
-        $shifts = Shift::all();
-        return view('pages.report.daily-detail-ritase', compact('setups', 'shifts', 'date'));
+        return UnitHouler::find($request->houler)->problems($request->setup, \Carbon\Carbon::parse($request->hour))->get();
     }
 
     public function dailyData(Request $request, $date)
@@ -205,7 +203,7 @@ class ReportController extends Controller
                 
                 $data[$index]['data'][$hour_awal->format('H:i')] = [
                     'total_ritasi' => $model ? (int) $model->getTotalRitasi($hour_awal) : 0,
-                    'total_produksi' => $model ? (int) $model->getTotalProduction($hour_awal) : 0
+                    'total_produksi' => $model ? (int) $model->getTotalProduksi($hour_awal) : 0
                 ];
             }
             // $dataset = $data[$index]['datasets'][];

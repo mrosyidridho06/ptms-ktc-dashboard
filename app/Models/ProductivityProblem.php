@@ -17,6 +17,8 @@ class ProductivityProblem extends Model
         'hourmeter'
     ];
     
+    protected $appends = ['problem_name'];
+    
     public function houlers()
     {
         return $this->belongsToMany(UnitHouler::class, 'productivity_problem_houlers', 'problem_id', 'houler_id');
@@ -30,6 +32,11 @@ class ProductivityProblem extends Model
     public function setupunits()
     {
         return $this->belongsTo(SetupUnit::class, 'setup_unit_id');
+    }
+    
+    public function getProblemNameAttribute()
+    {
+        return $this->problem->name;
     }
     
     public function scopeFilters($query, $request)
@@ -47,6 +54,22 @@ class ProductivityProblem extends Model
         return $query;
     }
     
+    public function scopeInRangeHour($query, $hour)
+    {
+        // return $query->whereTime('hour_awal', '>=', $hour);
+        // if($hour->format('H') == 12){
+        //     return $query->whereTime('hour_awal', '>=', $hour)->whereTime('hour_akhir', '<=', $hour);
+        // }
+
+        return $query->where(function($model)use($hour){
+            $model->whereRaw('HOUR(hour_awal) = ?', [$hour->format('H')])->whereTime('hour_akhir', '>', $hour);
+        })
+        ->orWhere(function($model)use($hour){
+            $model->whereTime('hour_akhir', '>', $hour)->whereTime('hour_awal', '<', $hour);
+        })
+        ;
+    }
+    
     public static function boot()
     {
         parent::boot();
@@ -56,6 +79,10 @@ class ProductivityProblem extends Model
             if(empty($model->date))        {
                 $model->date = now();
             }
+        });
+
+        static::deleting(function($model){
+            $model->houlers()->detach();
         });
     }
 }

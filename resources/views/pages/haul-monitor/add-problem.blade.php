@@ -132,43 +132,45 @@
                         
                             <div id="listProblem" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
                             <div class="card-body">
-                                <table id="list__problem" class="table table-sm">
-                                    <thead>
-                                        <tr>
-                                            <th>No</th>
-                                            <th>Problem</th>
-                                            <th>In</th>
-                                            <th>Out</th>
-                                            <th>Hourmeter</th>
-                                            <th>Kilometer</th>
-                                            <th>Lokasi</th>
-                                            <th>Ket</th>
-                                            <th>#</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @forelse($setupunit->houler->problems($setup->id)->get() as $index => $problem)
-                                        <tr>
-                                            <td>{{++$index}}</td>
-                                            <td>{{$problem->problem->name}}</td>
-                                            <td>{{$problem->hour_awal}}</td>
-                                            <td>{{$problem->hour_akhir}}</td>
-                                            <td>{{$problem->hourmeter}}</td>
-                                            <td>{{$problem->kilometer}}</td>
-                                            <td>{{$problem->location}}</td>
-                                            <td>{{$problem->note}}</td>
-                                            <td>
-                                                <button class="btn__edit btn btn-sm btn-primary" data-toggle="modal" data-target="#modal__edit" data-content="{{$problem->toJson()}}"><i class="fa fa-pencil"></i> Edit</button>
-                                                <button class="btn__delete btn btn-sm btn-danger" data-toggle="modal" data-target="#modal__delete"><i class="fa fa-trash"></i> Hapus</button>
-                                            </td>
-                                        </tr>
-                                        @empty
-                                        <tr>
-                                            <td colspan="9" class="text-center">Tidak ada data</td>
-                                        </tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
+                                <div class="table-responsive">
+                                    <table id="list__problem" class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>No</th>
+                                                <th>Problem</th>
+                                                <th>In</th>
+                                                <th>Out</th>
+                                                <th>Hourmeter</th>
+                                                <th>Kilometer</th>
+                                                <th>Lokasi</th>
+                                                <th>Ket</th>
+                                                <th>#</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @forelse($setupunit->houler->problems($setup->id)->get() as $index => $problem)
+                                            <tr>
+                                                <td>{{++$index}}</td>
+                                                <td>{{$problem->problem->name}}</td>
+                                                <td>{{$problem->hour_awal}}</td>
+                                                <td>{{$problem->hour_akhir}}</td>
+                                                <td>{{$problem->hourmeter}}</td>
+                                                <td>{{$problem->kilometer}}</td>
+                                                <td>{{$problem->location}}</td>
+                                                <td>{{$problem->note}}</td>
+                                                <td>
+                                                    <button class="btn__edit btn btn-sm btn-primary" data-toggle="modal" data-target="#modal__edit" data-content="{{$problem->toJson()}}"><i class="fa fa-pencil"></i> Edit</button>
+                                                    <button class="btn__delete btn btn-sm btn-danger" data-toggle="modal" data-target="#modal__delete" data-content="{{$problem->toJson()}}"><i class="fa fa-trash"></i> Hapus</button>
+                                                </td>
+                                            </tr>
+                                            @empty
+                                            <tr>
+                                                <td colspan="9" class="text-center">Tidak ada data</td>
+                                            </tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -270,11 +272,12 @@
             </button>
         </div>
         <div class="modal-body">
+            <input type="hidden" name="id">
             Anda yakin akan menghapus ini
         </div>
         <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-danger">Hapus</button>
+            <button type="button" class="btn btn-danger" id="btn__delete">Hapus</button>
         </div>
         </div>
     </div>
@@ -292,7 +295,9 @@
     jQuery(document).ready(function(){
         var modalEdit = $('#modal__edit')
         var modalDelete = $('#modal__delete')
-        
+        var btnSaveProblem = $('#btn__save')
+        var btnDeleteProblem = $('#btn__delete')        
+
         $('select').select2({
             width: '100%',
         })
@@ -331,6 +336,9 @@
                     console.log("TCL: response", response)
                     swal('Berhasil', response.message, 'success')
                     btnAddProblem.find('i').addClass('fa-save').removeClass('fa-spin fa-spinner').parent().prop('disabled', false);
+                    setTimeout(function(){
+                        window.location.reload()
+                    }, 500)
                 },
                 error: function(response){
                     console.log("TCL: response", response.responseJSON.message)
@@ -354,7 +362,12 @@
             modalEdit.find('input[name=location]').val(data.location)
         })
 
-        var btnSaveProblem = $('#btn__save')
+        $('.btn__delete').click(function(){
+            var data = $(this).data('content')
+            console.log("TCL: data", data)
+            modalDelete.find('input[name=id]').val(data.id)
+        })
+
         btnSaveProblem.click(function(){
             btnSaveProblem.prop('disabled', true).find('i').removeClass('fa-save').addClass('fa-spin fa-spinner');
             var attributes = getAttribute(modalEdit)
@@ -368,11 +381,34 @@
                     modalEdit.modal('hide')
                     setTimeout(function(){
                         window.location.reload()
-                    }, 1000)
+                    }, 500)
                 },
                 error: function(response){
                     console.log("TCL: response", response.responseJSON.message)
                     btnSaveProblem.find('i').addClass('fa-save').removeClass('fa-spin fa-spinner').parent().prop('disabled', false);
+                    swal('Gagal', response.responseJSON.message, 'error')
+                }
+            })
+        })
+
+        btnDeleteProblem.click(function(){
+            btnDeleteProblem.prop('disabled', true).find('i').removeClass('fa-save').addClass('fa-spin fa-spinner');
+            var productivityProblemID = modalDelete.find('input[name=id]').val()
+            console.log("TCL: productivityProblemID", productivityProblemID)
+            $.ajax({
+                method: 'DELETE',
+                url: window.location.pathname + '/' + productivityProblemID,
+                success: function(response){
+                    btnDeleteProblem.prop('disabled', false).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner');
+                    swal('Berhasil', response.message, 'success')                    
+                    modalDelete.modal('hide')
+                    setTimeout(function(){
+                        window.location.reload()
+                    }, 500)
+                },
+                error: function(response){
+                    console.log("TCL: response", response.responseJSON.message)
+                    btnDeleteProblem.prop('disabled', false).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner');
                     swal('Gagal', response.responseJSON.message, 'error')
                 }
             })
