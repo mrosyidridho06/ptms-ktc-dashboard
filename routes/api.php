@@ -23,3 +23,5 @@ Route::get('/unit-houlers', 'UnitHoulerController@indexAPI');
 Route::get('/unit-loaders', 'UnitLoaderController@indexAPI');
 Route::get('/front-loadings', 'FrontLoadingController@indexAPI');
 Route::get('/persons', 'PersonController@index');
+Route::get('/setup-units', 'SetupUnitController@index');
+Route::patch('/haul-monitors', 'HaulController@updateAPI');

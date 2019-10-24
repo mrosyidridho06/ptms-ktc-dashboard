@@ -60,6 +60,10 @@ class UnitHoulerController extends Controller
         if($request->has('except')){
             $houlers = $houlers->where('id', '!=', $request->except);
         }
+
+        if($houler_id=$request->query('id')){
+            $houlers = $houlers->where('id', 'like', '%'.$houler_id);
+        }
         
         if($request->has('tags')){
             if($request->tags == 'false'){
@@ -67,7 +71,9 @@ class UnitHoulerController extends Controller
             }
         }
         
-        return $houlers->get();
+        $data = $houlers->paginate();
+        // $data['pagination'] = 12;
+        return $data;
     }
     
     public function indexTags(UnitHouler $houler)

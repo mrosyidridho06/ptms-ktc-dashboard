@@ -41,9 +41,9 @@
                     <button class="btn btn-primary" id="start_scan" disabled><i class="fa fa-play"></i> Mulai Scan</button>
                     <button class="btn btn-danger" id="stop_scan" style="display:none"><i class="fa fa-stop"></i> Berhenti</button>
                     <button class="btn btn-primary" id="sync_button" style="display:none"><i class="fa fa-exchange"></i> SYNC</button>
-                    {{-- <div class="float-right">
-                        <button class="btn btn-primary" onclick="window.alert('Fitur dalam tahap maintenance')"><i class="fa fa-pencil"></i> Edit Data</button>
-                    </div> --}}
+                    <div class="float-right">
+                        <button class="btn btn-primary" data-toggle="modal" data-target="#modal__edit"><i class="fa fa-pencil"></i> Edit Data</button>
+                    </div>
                     <br>
                     <br>
                     @endhasrole
@@ -99,7 +99,86 @@
         </div>
     </div>
 </div>
-
+<div class="modal fade" id="modal__edit" role="dialog">
+    <div class="modal-dialog modal-lg" role="document" >
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa fa-pencil"></i> Edit Data</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group row">
+                    <div class="col-md-6">
+                        <label for="">Pilih Houler</label>
+                        <select name="" id="option__houler" class="form-control">
+                        </select>
+                        <input type="checkbox" name="all_unit" id="option__all_unit"> Semua Unit
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">Vessel</label>
+                        <input type="text" class="form-control" id="option__vessel">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="">Driver</label>
+                    <select name="" id="option__driver" class="form-control">
+                        <option value=""></option>
+                    </select>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-6">
+                        <label for="">Loader</label>
+                        <select name="" id="option__loader" class="form-control">
+                            <option value=""></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">Operator</label>
+                        <select name="" id="option__operator" class="form-control">
+                            <option value=""></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-6">
+                        <label for="">Front Loading</label>
+                        <select name="" class="form-control" id="option__front_loading">
+                            <option value=""></option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">Distance</label>
+                        <input type="text" class="form-control" id="option__distance">
+                    </div>
+                </div>
+                <br/>
+                <hr/>
+                <div class="form-group row">
+                    <div class="col-md-6">
+                        <label for="">Dari Jam</label>
+                        <input type="text" name="hour_awal" id="option__hour_awal" class="form-control clock" placeholder="">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">Sampai dengan</label>
+                        <input type="text" name="hour_akhir" id="option__hour_akhir" class="form-control clock" placeholder="">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="text-right">
+                    <button class="btn btn-secondary" data-dismiss="modal" aria-label="close">
+                        Tutup
+                    </button>
+                    <button class="btn btn-primary" id="btn__edit_data">
+                        <i class="fa fa-save"></i> Simpan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="modal fade" id="modal__check-setup" role="dialog" tabindex="-1">
     <div class="modal-dialog modal-lg" role="document" style="max-width:1200px">
         <div class="modal-content">
@@ -173,6 +252,220 @@
 <script>
     $('[data-toggle="tooltip"]').tooltip()
     $('button').tooltip()
+    $('select').select2({
+        width: '100%'
+    })
+    $('.clock').inputmask('99:99')
+
+    $(document).ready(function(){
+        var inputs = {
+            houler: $("#option__houler"),
+            vessel: $('#option__vessel'),
+            driver: $('#option__driver'),
+            loader: $('#option__loader'),
+            distance: $('#option__distance'),
+            operator: $('#option__operator'),
+            frontLoading: $('#option__front_loading'),
+            distance: $('#option__distance'),
+            hour_awal: $('#option__hour_awal'),
+            hour_akhir: $('#option__hour_akhir'),
+            all_unit: $("#option__all_unit")
+        }
+        
+        var selectElements = [
+            {
+                key: 'houler',
+                url: '/api/setup-units',
+                placeholder: 'Pilih Unit',
+                search: 'houler_id',
+                params: {
+                    setup_id: $('#selected_setup').val()
+                },
+                result: function (item) {
+                    return Object.assign(item, {
+                        id: item.houler_id,
+                        text: item.houler_id
+                    });
+                },
+                select2: {
+                    multiple: true
+                }
+            },
+            {
+                key: 'driver',
+                url: '/api/persons',
+                placeholder: 'Pilih Driver',
+                search: 'id',
+                params: {
+                    position: 'driver'
+                },
+                result: function (item) {
+                    return Object.assign(item, {
+                        id: item.id,
+                        text: item.name
+                    });
+                }
+            },
+            {
+                key: 'operator',
+                placeholder: 'Pilih Operator',
+                url: '/api/persons',
+                search: 'id',
+                params: {
+                    position: 'operator'
+                },
+                result: function (item) {
+                    return Object.assign(item, {
+                        id: item.id,
+                        text: item.name
+                    });
+                }
+            },
+            {
+                key: 'frontLoading',
+                placeholder: 'Pilih Front Loading',
+                url: '/api/front-loadings',
+                search: 'id',
+                params: {
+                    disposal_id: {{$disposal}}
+                },
+                result: function (item) {
+                    return Object.assign(item, {
+                        id: item.id,
+                        text: 'PIT' + item.pit + ' ' + 'BLOK' + ' ' + item.blok
+                    });
+                }
+            },
+            {
+                key: 'loader',
+                placeholder: 'Pilih Loader',
+                url: '/api/unit-loaders',
+                search: 'id',
+                result: function (item) {
+                    return Object.assign(item, {
+                        id: item.id_exc,
+                        text: item.id_exc
+                    });
+                }
+            }
+        ]
+        
+        selectElements.map(function(config){
+            var additional = config.select2 || {}
+            var options = Object.assign(additional, {
+                minimumInputLength: -1,
+                placeholder: config.placeholder,
+                ajax: {
+                    url: config.url,
+                    dataType: "json",
+                    type: "GET",
+                    data: function (params) {
+                        var additionalParameter = config.params || {} 
+                        return Object.assign(additionalParameter, {[config.search]: params.term || "", page: params.page || 1})
+                    },
+                    processResults: function (data) {
+                        data.page = data.page || 1;
+                        return {
+                            results: data.data.map(config.result),
+                            pagination: {
+                                more: data.next_page_url ? true : false
+                            }
+                        }
+                    },
+                    cache: true,
+                    delay: 250
+                }
+            })
+            inputs[config.key].select2(options);
+        })
+
+
+        inputs.houler.change(function(){
+            if(_.isEmpty($(this).val())){
+                return
+            }
+            var selected = inputs.houler.select2('data')[0]
+            inputs.vessel.val(selected.houler.bcm)
+
+            var driver = new Option(selected.driver.name, selected.driver_id, false, false)
+            var loader = new Option(selected.loader_id, selected.loader_id, false, false)
+            var operator = new Option(selected.operator.name, selected.operator_id, false, false)
+            var frontLoading = new Option(selected.front_loading_detail, selected.front_loading_id, false, false)
+            inputs.driver.append(driver).val(selected.driver.id).trigger('change')
+            inputs.loader.append(loader).val(selected.loader_id).trigger('change')
+            inputs.operator.append(operator).val(selected.operator_id).trigger('change')
+            inputs.frontLoading.append(frontLoading).val(selected.front_loading_id).trigger('change')
+            inputs.distance.val(selected.front_loading.distance)
+        })
+
+        inputs.frontLoading.change(function(){
+            if(_.isEmpty($(this).val())){
+                return
+            }
+            var selected = inputs.frontLoading.select2('data')[0]
+            inputs.distance.val(selected.distance)
+        })
+
+        inputs.all_unit.change(function(){
+            var value = $(this).prop('checked')
+            inputs.houler.prop('disabled', value).val('').trigger('change')
+            inputs.driver.prop('disabled', value).val('').trigger('change')
+        })
+
+        var btnEditData = $('#btn__edit_data')
+
+        function resetFormEditDataRecord(){
+            Object.keys(inputs).map(function(key){
+                if(key == 'all_unit'){
+                    $(inputs[key]).prop('checked', false).trigger('change')
+                }else{
+                    $(inputs[key]).val('').trigger('change')
+                }
+            })
+        }
+        
+        function getAttributeFromModal(){
+            var attr = {}
+            Object.keys(inputs).map(function(key){
+                var value = $(inputs[key]).val()
+                if(key == 'all_unit'){
+                    value = $(inputs[key]).prop('checked')
+                }
+                attr[key] = value
+            })
+
+            return Object.assign(attr, {setup_id: $('#selected_setup').val()})
+        }
+        
+        function changeDataRecord(){
+            var attributes = getAttributeFromModal()
+            console.log("TCL: changeDataRecord -> attributes", attributes)
+            var message = attributes.hour_awal ? 'data dari jam ' + attributes.hour_awal + ' s/d ' + attributes.hour_akhir : 'semua data'
+            if(!window.confirm('Anda akan mengedit ' + message)){
+                return null
+            }
+            btnEditData.prop('disabled', true).find('i').removeClass('fa-save').addClass('fa-spin fa-spinner')
+            $.ajax({
+                method: 'PATCH',
+                url: '/api/haul-monitors', 
+                data: attributes,
+                success: function(response){
+                    btnEditData.prop('disabled', false).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner')
+                    swal("Berhasil", response.message, "success");
+                    resetFormEditDataRecord()
+                    $('#haulMonitor').DataTable().ajax.reload()
+                },
+                error: function(response){
+                    console.log("TCL: changeDataRecord -> response", response.responseJSON)
+                    btnEditData.prop('disabled', false).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner')
+                    var message = response.responseJSON.message
+                    swal("Gagal", message, "error");
+                }
+            })
+        }
+
+        btnEditData.click(changeDataRecord)
+    })
 </script>
 @endpush
 

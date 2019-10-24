@@ -15,6 +15,7 @@ use App\Models\Setup;
 use App\Models\SetupUnit;
 use App\Models\Problem;
 use App\Models\ProductivityProblem;
+use App\Models\FrontLoading;
 
 class HaulController extends Controller
 {
@@ -53,6 +54,7 @@ class HaulController extends Controller
 
         return view('pages.haul-monitor.monitor', [
             'disposals' => Disposal::all(),
+            'disposal' => $disposal,
             'selected_disposal' => $request->disposal ? Disposal::find($request->disposal) : Disposal::first(),
             'setup' => $setup,
             'houlers' => UnitHouler::has('tags')->get()
@@ -343,5 +345,54 @@ class HaulController extends Controller
                 'loaded' => $data->sum('loaded')
             ],
         ]);
+    }
+
+    public function updateAPI(Request $request)
+    {
+        $rules = array_fill_keys(['distance', 'frontLoading', 'loader', 'operator', 'vessel','distance'], 'required');
+        $validator = \Validator::make($request->all(), $rules);
+        $response_error = response()->json(['message' => 'Silahkan isi inputan yang tersedia'], 422);
+        if($validator->fails()){
+            return $response_error;
+        }
+
+        $monitors = HaulMonitor::where('setup_id', $request->setup_id);
+        $front_loading = FrontLoading::find($request->frontLoading);
+        $attributes = [
+            'pit' => $front_loading->pit,
+            'blok' => $front_loading->blok,
+            'distance' => $request->distance,
+            'loader_id' => $request->loader,
+            'operator_id' => $request->operator,
+            'vessel' => $request->vessel
+        ];
+        
+        if(!$request->all_unit){
+            if(empty($request->houler) || empty($request->driver)){
+                return $response_error;
+            }
+
+            $attributes['driver'] = $request->driver;
+            $monitors = $monitors->where('houler_id', $request->houler);
+        }
+
+        if($request->hour_awal && $request->hour_akhir){
+            try {
+                $range_times = [
+                    Carbon::parse($request->hour_awal),
+                    Carbon::parse($request->hour_akhir)
+                ];
+            } catch (\Throwable $th) {
+                return response()->json([
+                    'message' => 'Format Jam Salah!'
+                ], 422);
+            }
+    
+            $monitors = $monitors->whereBetween('time', $range_times);
+        }
+
+        $monitors->update($attributes);
+
+        return response()->json(['message' => $monitors->count() . ' data berhasil diedit !'], 200);
     }
 }

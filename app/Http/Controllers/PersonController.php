@@ -9,7 +9,7 @@ class PersonController extends Controller
 {
     public function index(Request $request)
     {
-        $person = Person::where('position', $request->position)->get();
-        return $person;
+        $person = Person::where('position', $request->position);
+        return $person->paginate();
     }
 }
