@@ -42,7 +42,7 @@ class HaulController extends Controller
         }
 
         // $setup = Setup::getLatest($disposal)->first();
-        $setup = Setup::getLatestByShift($disposal);;
+        $setup = Setup::getLatestByShift($disposal);
         
         if(!$setup){
             if(auth()->user()->hasRole('manager')){
