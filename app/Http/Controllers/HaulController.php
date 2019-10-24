@@ -41,8 +41,8 @@ class HaulController extends Controller
             return $this->getDatatable();
         }
 
-        $setup = Setup::getLatest($disposal)->first();
-        // $setup = Setup::getLatestByShift($disposal);
+        // $setup = Setup::getLatest($disposal)->first();
+        $setup = Setup::getLatestByShift($disposal);
         
         if(!$setup){
             if(auth()->user()->hasRole('manager')){
