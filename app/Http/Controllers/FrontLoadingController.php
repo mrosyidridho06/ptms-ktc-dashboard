@@ -62,6 +62,6 @@ class FrontLoadingController extends Controller
 
     public function indexAPI(Request $request)
     {
-        return FrontLoading::where('disposal_id', $request->disposal_id)->paginate();
+        return FrontLoading::where('disposal_id', $request->disposal_id)->get();
     }
 }

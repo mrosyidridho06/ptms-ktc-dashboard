@@ -13,6 +13,6 @@ class PersonController extends Controller
         if($name = $request->query('name')){
             $person = $person->where('name', 'like', '%'.$name.'%');
         }
-        return $person->paginate();
+        return $person->get();
     }
 }

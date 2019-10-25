@@ -54,6 +54,6 @@ class UnitLoaderController extends Controller
 
     public function indexAPI(Request $request)
     {
-        return UnitLoader::paginate();
+        return UnitLoader::get();
     }
 }
