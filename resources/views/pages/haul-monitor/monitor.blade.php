@@ -44,7 +44,7 @@
                     {{-- <button class="btn btn-primary" id="sync_button" style="display:none"><i class="fa fa-exchange"></i> SYNC</button> --}}
                     <div class="float-right">
                         <button class="btn btn-primary" data-toggle="modal" data-target="#modal__edit"><i class="fa fa-pencil"></i> Edit Data</button>
-                        <button class="btn btn-primary" data-toggle="modal" data-target="#modal__edit"><i class="fa fa-pencil"></i> Lihat Report</button>
+                        <a class="btn btn-primary" href="{{route('report.record-daily.detail', [$setup->date, 'produksi'])}}"><i class=""></i> Lihat Report</a>
                     </div>
                     <br>
                     <br>
