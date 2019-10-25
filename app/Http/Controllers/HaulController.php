@@ -26,11 +26,10 @@ class HaulController extends Controller
      */
     public function index(Request $request)
     {
-        $setups = Setup::getLatestByDate()->paginate();
+        $setups = Setup::getLatestByDate()->paginate(10);
 
         return view('pages.haul-monitor.index', [
             'disposals' => Disposal::all(),
-            'selected_disposal' => $request->disposal ? Disposal::find($request->disposal) : Disposal::first(),
             'setups' => $setups
         ]);
     }

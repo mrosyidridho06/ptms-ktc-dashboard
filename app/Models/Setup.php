@@ -64,7 +64,7 @@ class Setup extends Model implements SyncModel
     {
         $date = now()->format('Y-m-d');
         $shift = strtolower(get_shift()->name);
-        return $query->whereRaw('(`date` != ?) OR (`date` = ? AND shift != ?)', [$date, $date, $shift]);
+        return $query->whereRaw('(`date` != ?) OR (`date` = ? AND shift != ?)', [$date, $date, $shift])->orderBy('date', 'desc');
     }
     
     public static function getLatestByShift($disposal)
