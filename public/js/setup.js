@@ -40,6 +40,7 @@
     }
 
     function addUnit(unit, isRemove = true){
+        console.log("TCL: addUnit -> unit", unit)
         window.dtTableSetup.row.add(unit).draw()
         if(isRemove){
             selectUnit('remove', unit.houler_id)
@@ -58,6 +59,7 @@
             kilometer_akhir: element.find('input[name=kilometer_akhir]').val(),
             loader_id: element.find('select[name=loader_id]').val(),
             operator_id: element.find('select[name=operator_id]').val(),
+            operator_name: element.find('select[name=operator_id]').find(':selected').text(),
             front_loading_id: element.find('select[name=front_loading_id]').val(),
         }
         
@@ -158,41 +160,52 @@
     }
 
     var renderDriver = (value, a, data, config, page) => {
-        var options = '';
-        JSON.parse(localStorage.getItem('driver')).map(function(data){
-            var selected = value == data.id ? 'selected' : ''
-            options += `<option value="${data.id}" ${selected}>${data.name}</option>`
-        })
-        return `<select name="driver_id" class="form-control" ${data.status === 0 && !isPage('create') ? 'disabled' : ''}>${options}</select>`
+        var options = value ? `<option value="${data.driver_id}" selected>${data.driver_name}</option>` : '';
+        return `<select style="100px" name="driver_id" class="form-control" ${data.status === 0 && !isPage('create') ? 'disabled' : ''}>${options}</select>`
     }
 
-    var renderLoader = (value, a, data, config) => {
-        var options = '';
-        JSON.parse(localStorage.getItem('loaders')).map(function(data){
-            var selected = value == data.id_exc ? 'selected' : ''
-            options += `<option value="${data.id_exc}" ${selected}>${data.id_exc}</option>`
-        })
-        return `<select name="loader_id" class="form-control" ${data.status === 0 && !isPage('create') ? 'disabled' : ''}>${options}</select>`
+    var renderLoader = (value, a, data, config, page) => {
+        var current = getAttributeFromTable(config.row)
+        var previous = getAttributeFromTable(config.row-1)
+        var options = ""
+        if(!data.loader_id && previous.loader_id){
+            data.loader_id = previous.loader_id
+            data.loader = previous.loader
+        }
+        if(data.loader_id){
+            options = `<option value="${data.loader_id}" selected>${data.loader_id}</option>`
+        }
+        return `<select style="100px" name="loader_id" class="form-control" ${data.status === 0 && !isPage('create') ? 'disabled' : ''}>${options}</select>`
     }
 
     var renderOperator = (value, a, data, config) => {
-        var options = '';
         var current = getAttributeFromTable(config.row)
         var previous = getAttributeFromTable(config.row-1)
-
-        JSON.parse(localStorage.getItem('operator')).map(function(data){
-            var selected = (current.loader_id == previous.loader_id) && (data.operator_id == previous.operator_id) || (value == data.id)
-            options += `<option value="${data.id}" ${selected ? 'selected' : ''}>${data.name}</option>`
-        })
+        console.log("TCL: renderOperator -> previous", previous)
+        var options = ""
+        var selected = (current.loader_id == previous.loader_id) && (data.operator_id == previous.operator_id)
+        if(!data.operator_id && previous.operator_id){
+            data.operator_id = previous.operator_id
+            data.operator_name = previous.operator_name
+        }   
+        if(data.operator_id && data.operator_name){
+            options = `<option value="${data.operator_id}" ${selected ? 'selected' : ''}>${data.operator_name}</option>`
+        }
         return `<select name="operator_id" class="form-control" ${data.status === 0  && !isPage('create') ? 'disabled' : ''}>${options}</select>`
     }
     
     var renderFrontLoading = (value, a, data, config) => {
-        var options = '';
-        JSON.parse(localStorage.getItem('front_loadings')).map(function(data){
-            var selected = value == data.front_loading_id ? 'selected' : ''
-            options += `<option value="${data.id}" ${selected}>PIT ${data.pit} Blok ${data.blok}</option>`
-        })
+        var current = getAttributeFromTable(config.row)
+        var previous = getAttributeFromTable(config.row-1)
+        if(!data.front_loading && previous.front_loading){
+            console.log('masuk DISINIS')
+            data.front_loading_id = previous.front_loading_id
+            data.front_loading = previous.front_loading
+        }
+
+        if(data.front_loading){
+            options = `<option value="${data.front_loading_id}" selected>PIT ${data.front_loading.pit} Blok ${data.front_loading.blok}</option>`
+        }
         return `<select name="front_loading_id" class="form-control" ${data.status === 0 && !isPage('create') ? 'disabled' : ''}>${options}</select>`
     }
 
@@ -202,7 +215,6 @@
         `
     }
 
-
     var renderActionDetail = (value, a, data, config) => {
         return `
             <button class="btn btn-primary btn-sm" data-index="${config.row}"><i class="fa fa-eye"></i> Lihat Detail</button>
@@ -211,7 +223,7 @@
 
     var renderActionMonitorPage = (value, a, data, config) => {
         var setupID = $('input[name=setup_id]').val()
-                // <a class="dropdown-item text-danger" data-toggle="delete" data-index="${config.row}"><i class="fa fa-times"></i> Hapus</a>
+
         return `
         <div class="dropdown">
             <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"  ${data.status === 0 ? 'disabled' : ''}>
@@ -224,34 +236,138 @@
         `
     }
 
+    var select2Initialize = () => {
+        var configs = {
+            'driver_id': {
+                url: '/api/persons',
+                search: 'name',
+                width: '100%',
+                placeholder:'Pilih Driver',
+                params: {
+                    position: 'driver'
+                },
+                result: function (item) {
+                    return Object.assign(item, {
+                        id: item.id,
+                        text: item.name
+                    });
+                }
+            },
+            'operator_id': {
+                url: '/api/persons',
+                search: 'name',
+                width: '100%',
+                placeholder:'Pilih Operator',
+                params: {
+                    position: 'operator'
+                },
+                result: function (item) {
+                    return Object.assign(item, {
+                        id: item.id,
+                        text: item.name
+                    });
+                }
+            },
+            'loader_id': {
+                url: '/api/unit-loaders',
+                search: 'name',
+                width: '100%',
+                placeholder:'Pilih Exca',
+                result: function (item) {
+                    return Object.assign(item, {
+                        id: item.id_exc,
+                        text: item.id_exc
+                    });
+                }
+            },
+            'front_loading_id': {
+                url: '/api/front-loadings',
+                search: 'name',
+                width: '100%',
+                params: {
+                    disposal_id: $('#selected_disposal').val()
+                },
+                placeholder:'Pilih Front Loading',
+                result: function (item) {
+                    return Object.assign(item, {
+                        id: item.id,
+                        text: 'PIT' + item.pit + ' ' + 'BLOK' + ' ' + item.blok
+                    });
+                }
+            }
+        }
+
+        Object.keys(configs).map(function(key){
+            createSelect2('select[name='+key+']', configs[key])
+        })
+    }
+    
+    var changeValueSelect2 = function(el, data){
+        if (el.find("option[value='" + data.id + "']").length) {
+            el.val(data.id).trigger('change');
+        } else { 
+            // Create a DOM Option and pre-select by default
+            var newOption = new Option(data.text, data.id, true, true);
+            el.append(newOption);
+        } 
+    }
+    
+    var createSelect2 = function(el, config){
+        var options = {
+            minimumInputLength: -1,
+            placeholder: config.placeholder,
+            width: 'auto',
+            ajax: {
+                url: config.url,
+                dataType: "json",
+                type: "GET",
+                data: function (params) {
+                    var additionalParameter = config.params || {} 
+                    return Object.assign(additionalParameter, {[config.search]: params.term || "", page: params.page || 1})
+                },
+                processResults: function (data) {
+                    data.page = data.page || 1;
+                    return {
+                        results: data.data.map(config.result),
+                        pagination: {
+                            more: data.next_page_url ? true : false
+                        }
+                    }
+                },
+                cache: true,
+                delay: 250
+            }
+        }
+
+        $(el).select2(options)
+    }
+
     function createPage(){
         var btnSubmit = $('#btn__submit_setup')
         var btnReset = $('#btn__reset_unit')
 
         function deleteUnitFromList(){
             var index = $(this).data('index')
-            console.log("TCL: index", index)
             var row = dtTableSetup.row(index)
             var data = row.data() == undefined ? {} : row.data()
 
             selectUnit('add', data.houler_id )
             dtTableSetup.row(index).remove()
-            console.log("TCL: deleteUnitFromList -> dtTableSetup", dtTableSetup.data())
             dtTableSetup.rows().invalidate().draw()
         }
 
         function handleChangeOperator(){
             var loaderID = $(this).closest('tr').find('select[name=loader_id]').val()
             var operatorID = $(this).val()
-            var currentIndex = $(this).closest('tr')
-            var fieldOtherLoader = $('#table__list-setups').find('select[name=loader_id]').filter(function(loader){return this.value == loaderID})
+            var currentIndex = $(this).closest('tr').index()
+            // var fieldOtherLoader = $('#table__list-setups').find('select[name=loader_id]').filter(function(index){
+            //     return this.value == loaderID && currentIndex !== index
+            // })
             var data = dtTableSetup.row(currentIndex).data()
 
             data.operator_id = operatorID
             
-            fieldOtherLoader.map(function(index, loader){
-                $(loader).closest('tr').find('select[name=operator_id]').val(operatorID)
-            })
+            // changeValueSelect2(fieldOtherLoader.closest('tr').find('select[name=operator_id]'), {id: operatorID, text: $(this).find(':selected').text()})
         }
 
         function handleChangeLoader(){
@@ -265,10 +381,11 @@
             data.loader_id = loaderID
             
             if(fieldOtherLoader.length){
-                operatorID = fieldOtherLoader.closest('tr').find('select[name=operator_id]').val()
-                frontLoadingID = fieldOtherLoader.closest('tr').find('select[name=front_loading_id]').val()
-                $(this).closest('tr').find('select[name=operator_id]').val(operatorID)
-                $(this).closest('tr').find('select[name=front_loading_id]').val(frontLoadingID)
+                operator = fieldOtherLoader.closest('tr').find('select[name=operator_id]')
+                frontLoading = fieldOtherLoader.closest('tr').find('select[name=front_loading_id]')
+
+                changeValueSelect2($(this).closest('tr').find('select[name=operator_id]'), {id: operator.val(), text: operator.first().find(':selected').text()})
+                changeValueSelect2($(this).closest('tr').find('select[name=front_loading_id]'), {id: frontLoading.val(), text: frontLoading.first().find(':selected').text()})
             }
         }
         
@@ -332,6 +449,7 @@
                 selectedUnitElement.show();
                 totalUnitElement.html(total)
             }
+            select2Initialize()
         })
     
         $.get(window.location.pathname+'/latest', function(data){
@@ -342,23 +460,6 @@
             }
         })
         
-        
-        $.get('/api/persons?position=driver', function(data){
-            window.localStorage.setItem('driver', JSON.stringify(data))
-        })
-    
-        $.get('/api/persons?position=operator', function(data){
-            window.localStorage.setItem('operator', JSON.stringify(data))
-        })
-    
-        $.get('/api/unit-loaders', function(data){
-            window.localStorage.setItem('loaders', JSON.stringify(data))
-        })
-    
-        $.get('/api/front-loadings?disposal_id='+$('#selected_disposal').val(), function(data){
-            window.localStorage.setItem('front_loadings', JSON.stringify(data))
-        })
-    
         btnAddUnit.click(function(){
             addUnit({houler_id: $(selectUnitElement).val()})
         })
@@ -366,6 +467,8 @@
         btnSubmit.click(submitSetup)
         btnReset.click(resetUnitSelected)
     }
+    
+
     
     function detailPage(){
         var renderKilometerAkhir = function(value, a, data, config){
@@ -401,6 +504,9 @@
                 })
             }
         })
+
+        select2Initialize()
+        
         btnSave.click(saveSetup)
     }
 
@@ -434,6 +540,7 @@
                 dtTableSetup.rows().invalidate().draw()
     
             })
+            select2Initialize()
         })
 
         var setupID = $('input[name=setup_id]').val()
@@ -472,6 +579,8 @@
                 }
             })
         })
+
+        select2Initialize()
     }
     
     $(document).ready(function(){
@@ -484,9 +593,40 @@
         $('#select__add_houler').select2({
             width: '100%'
         })
+
         Object.keys(pages).map(function(pageID){
             if($(pageID).length){
                 pages[pageID]()
+            }
+        })
+
+        createSelect2('#selected_supervisor', {
+            url: '/api/persons',
+            search: 'name',
+            placeholder:'Pilih Supervisor',
+            params: {
+                position: 'supervisor'
+            },
+            result: function (item) {
+                return Object.assign(item, {
+                    id: item.id,
+                    text: item.name
+                });
+            }
+        })
+
+        createSelect2('#selected_foreman', {
+            url: '/api/persons',
+            search: 'name',
+            placeholder:'Pilih Foreman',
+            params: {
+                position: 'foreman'
+            },
+            result: function (item) {
+                return Object.assign(item, {
+                    id: item.id,
+                    text: item.name
+                });
             }
         })
     })

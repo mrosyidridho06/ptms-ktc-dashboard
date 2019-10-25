@@ -26,38 +26,36 @@
                     </div>
                     @endif
                     <input type="hidden" name="" id="selected_disposal" value="{{$disposal->id}}">
-                    <dl class="row">
-                        <dt class="col-sm-3">Dumping</dt>
-                        <dd class="col-sm-9">{{$disposal->name}}</dd>
-                        <dt class="col-sm-3">Tanggal</dt>
-                        <dd class="col-sm-9">{{now()->format('d M Y')}}</dd>
-                        <dt class="col-sm-3">Shift</dt>
-                        <dd class="col-sm-9">
-                            @php
-                            $shift = get_shift()->name;
-                            @endphp
-                            <input type="hidden" id="selected_shift" value="{{$shift}}">
-                            {{$shift}}
-                        </dd>
-                        <dt class="col-sm-3">Supervisor</dt>
-                        <dd class="col-sm-9">
-                            <select name="" id="selected_supervisor" class="form-control" style="max-width:190px">
-                                <option value="">Pilih Supervisor</option>
-                                @foreach($supervisors as $supervisor)
-                                <option value="{{$supervisor->id}}">{{$supervisor->name}}</option>
-                                @endforeach
-                            </select>
-                        </dd>
-                        <dt class="col-sm-3">Foreman</dt>
-                        <dd class="col-sm-9">
-                            <select name="" id="selected_foreman" class="form-control" style="max-width:190px">
-                                <option value="">Pilih Foreman</option>
-                                @foreach($foremans as $foreman)
-                                <option value="{{$foreman->id}}">{{$foreman->name}}</option>
-                                @endforeach
-                            </select>
-                        </dd>
-                    </dl>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <dl class="row">
+                                <dt class="col-sm-3">Dumping</dt>
+                                <dd class="col-sm-9">{{$disposal->name}}</dd>
+                                <dt class="col-sm-3">Tanggal</dt>
+                                <dd class="col-sm-9">{{now()->format('d M Y')}}</dd>
+                                <dt class="col-sm-3">Shift</dt>
+                                <dd class="col-sm-9">
+                                    @php
+                                    $shift = get_shift()->name;
+                                    @endphp
+                                    <input type="hidden" id="selected_shift" value="{{$shift}}">
+                                    {{$shift}}
+                                </dd>
+                                <dt class="col-sm-3">Supervisor</dt>
+                                <dd class="col-sm-9">
+                                    <select name="" id="selected_supervisor" class="form-control" style="max-width:190px">
+                                        <option value="">Pilih Supervisor</option>
+                                    </select>
+                                </dd>
+                                <dt class="col-sm-3">Foreman</dt>
+                                <dd class="col-sm-9">
+                                    <select name="" id="selected_foreman" class="form-control" style="max-width:190px">
+                                        <option value="">Pilih Foreman</option>
+                                    </select>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
                     <hr/>
                     <div class="row">
                         <div class="col-md-6">
@@ -145,7 +143,7 @@
 @push('footer')
 <script src="{{asset('/js/jquery.dataTables.min.js')}}"></script>
 <script src="{{asset('js/haul-monitor.js')}}"></script>
-<script src="{{asset('js/setups.js')}}"></script>
+<script src="{{asset('js/setup.js')}}"></script>
 @endpush
 
 @endsection
