@@ -35,7 +35,7 @@
                     </div>
                     @endif
 
-                    @hasrole('ccr')
+                    @hasrole('ccr|administrator')
                     <button class="btn btn-primary" data-toggle="modal" data-target="#modal__check-setup" data-placement="top" title="{{$setup->sync_message}}"><i class="fa fa-gear"></i> Check Setup</button>
                     {{-- <button class="btn btn-primary" data-toggle="modal" data-target="#modal__add-problem"><i class="fa fa-gear"></i> Tambah Problem</button> --}}
                     <button class="btn btn-primary" id="start_scan" disabled><i class="fa fa-play"></i> Mulai Scan</button>
