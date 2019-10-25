@@ -316,7 +316,7 @@
         var options = {
             minimumInputLength: -1,
             placeholder: config.placeholder,
-            width: 'auto',
+            width: '100px',
             ajax: {
                 url: config.url,
                 dataType: "json",
@@ -412,6 +412,8 @@
         
         window.dtTableSetup = $('#table__list-setups').DataTable({
             paging: false,
+            scrollX: true,
+            "scrollCollapse": true,
             columns: [
                 { data: 'no', render: (a,b,c,config) => config.row + 1 },
                 { data: 'driver_id', render: renderDriver },
@@ -545,6 +547,7 @@
 
         var setupID = $('input[name=setup_id]').val()
         $.get(window.location.pathname+'/setup/'+setupID, function(data){
+            console.log("TCL: monitorPage -> data", data)
             if(data.units !== undefined){
                 data.units.forEach(function(unit){
                     addUnit(unit)

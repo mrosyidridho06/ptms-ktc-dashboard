@@ -71,7 +71,7 @@ class UnitHoulerController extends Controller
             }
         }
         
-        $data = $houlers->get();
+        $data = $houlers->paginate();
         // $data['pagination'] = 12;
         return $data;
     }

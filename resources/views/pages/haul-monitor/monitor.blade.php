@@ -44,6 +44,7 @@
                     {{-- <button class="btn btn-primary" id="sync_button" style="display:none"><i class="fa fa-exchange"></i> SYNC</button> --}}
                     <div class="float-right">
                         <button class="btn btn-primary" data-toggle="modal" data-target="#modal__edit"><i class="fa fa-pencil"></i> Edit Data</button>
+                        <button class="btn btn-primary" data-toggle="modal" data-target="#modal__edit"><i class="fa fa-pencil"></i> Lihat Report</button>
                     </div>
                     <br>
                     <br>
@@ -247,7 +248,7 @@
 @push('footer')
 <script src="{{asset('/js/jquery.dataTables.min.js')}}"></script>
 <script src="{{asset('js/haul-monitor.js')}}"></script>
-<script src="{{asset('js/setups.js')}}"></script>
+<script src="{{asset('js/setup.js')}}"></script>
 {{-- <script src="{{asset('js/setup-monitors.js')}}"></script> --}}
 
 <script>

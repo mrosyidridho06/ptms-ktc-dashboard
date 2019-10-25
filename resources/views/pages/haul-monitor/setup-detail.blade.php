@@ -99,7 +99,7 @@
 @push('footer')
 <script src="{{asset('/js/jquery.dataTables.min.js')}}"></script>
 <script src="{{asset('js/haul-monitor.js')}}"></script>
-<script src="{{asset('js/setups.js')}}"></script>
+<script src="{{asset('js/setup.js')}}"></script>
 @endpush
 
 @endsection
