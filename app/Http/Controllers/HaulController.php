@@ -53,6 +53,7 @@ class HaulController extends Controller
 
         return view('pages.haul-monitor.monitor', [
             'disposal' => $disposal,
+            'disposals' => Disposal::all(),
             'selected_disposal' => $request->disposal ? Disposal::find($request->disposal) : Disposal::first(),
             'setup' => $setup,
             'houlers' => UnitHouler::has('tags')->get()
