@@ -40,8 +40,8 @@
                     {{-- <button class="btn btn-primary" data-toggle="modal" data-target="#modal__add-problem"><i class="fa fa-gear"></i> Tambah Problem</button> --}}
                     <button class="btn btn-primary" id="start_scan" disabled><i class="fa fa-play"></i> Mulai Scan</button>
                     <button class="btn btn-danger" id="stop_scan" style="display:none"><i class="fa fa-stop"></i> Berhenti</button>
-                    <button class="btn btn-primary" id="sync_buttonn" ><i class="fa fa-exchange"></i> SYNC</button>
-                    {{-- <button class="btn btn-primary" id="sync_button" style="display:none"><i class="fa fa-exchange"></i> SYNC</button> --}}
+                    {{-- <button class="btn btn-primary" id="sync_buttonn" ><i class="fa fa-exchange"></i> SYNC</button> --}}
+                    <button class="btn btn-primary" id="sync_button" style="display:none"><i class="fa fa-exchange"></i> SYNC</button>
                     <div class="float-right">
                         <button class="btn btn-primary" data-toggle="modal" data-target="#modal__edit"><i class="fa fa-pencil"></i> Edit Data</button>
                         <a class="btn btn-primary" href="{{route('report.record-daily.detail', [$setup->date, 'produksi'])}}"><i class=""></i> Lihat Report</a>

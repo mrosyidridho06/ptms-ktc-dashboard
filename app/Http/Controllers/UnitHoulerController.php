@@ -83,6 +83,18 @@ class UnitHoulerController extends Controller
 
     public function storeTags(Request $request, UnitHouler $houler)
     {
+        if(!count(array_filter($request->tags))){
+            return response()->json([
+                'message' => 'Silahkan isi salah satu tag'
+            ], 422);
+        }
+
+        $checktag = $this->checkTag($request->tags);
+        if(!$checktag){
+            return response()->json([
+                'message' => 'Tag sudah digunakan'
+            ], 422);
+        }
         $houler->saveTags($request->tags, $request->target_move_id);
         $message = ' berhasil disimpan';
         if($request->target_move_id){
@@ -98,5 +110,27 @@ class UnitHoulerController extends Controller
     public function hasMonitors(Request $request)
     {
         return UnitHouler::whereHas('monitors')->get();
+    }
+
+    public function checkTag($tag)
+    {
+        $check = true;
+        if(is_array($tag)){
+            foreach(array_filter($tag) as $t){
+                $check_tag = UnitHoulerTag::where('tag', $t)->count();
+                if($check_tag){
+                    $check = false;
+                    break;
+                }
+            }
+        }else{
+            $check_tag = UnitHoulerTag::where('tag', $tag)->count();
+            if($check_tag){
+                $check = false;   
+            }
+
+        }
+
+        return $check;
     }
 }

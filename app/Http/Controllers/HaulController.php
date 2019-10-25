@@ -37,7 +37,7 @@ class HaulController extends Controller
     public function monitor(Request $request, $disposal)
     {
         if($request->ajax()){
-            return $this->getDatatable();
+            return $this->getDatatable($request);
         }
 
         // $setup = Setup::getLatest($disposal)->first();
@@ -52,7 +52,6 @@ class HaulController extends Controller
         }
 
         return view('pages.haul-monitor.monitor', [
-            'disposals' => Disposal::all(),
             'disposal' => $disposal,
             'selected_disposal' => $request->disposal ? Disposal::find($request->disposal) : Disposal::first(),
             'setup' => $setup,
@@ -126,15 +125,24 @@ class HaulController extends Controller
         ], 200);
     }
     
-    public function detailSetup($disposal, $setup_id)
+    public function detailSetup(Request $request, $disposal, $setup_id)
     {
         $setup = Setup::with('units')->where('id', $setup_id)->first();
 
-        if(request()->ajax()){
+        if($request->ajax()){
+            if($request->has('datatable')){
+                return $this->getDatatable($request, $setup->date, $setup->shift);
+            }
             return $setup;
         }
 
-        return view('pages.haul-monitor.setup-detail', compact('setup'));
+
+        return view('pages.haul-monitor.setup-detail', [
+            'disposal' => $disposal,
+            'selected_disposal' => $request->disposal ? Disposal::find($request->disposal) : Disposal::first(),
+            'setup' => $setup,
+            'houlers' => UnitHouler::has('tags')->get()
+        ]);
     }
 
     public function latestSetup($disposal)
@@ -308,14 +316,20 @@ class HaulController extends Controller
         ]);
     }
     
-    public function getDatatable()
+    public function getDatatable($request,$date = null, $shift=null)
     {
+        $date = $date ? $date : now();
         $selected_disposal= request()->disposal ? Disposal::find(request()->disposal) : Disposal::first();
-        
+        $query = HaulMonitorView::whereDate('date_in_disposal', $date);
+
         if(request()->has('filters')){
-            $query = HaulMonitorView::filters(request()->query('filters'))->orderBy('date_in_disposal', 'DESC');
+            $query = $query->filters(request()->query('filters'))->orderBy('date_in_disposal', 'DESC');
         }else {
-            $query = HaulMonitorView::where('disposal_id', $selected_disposal->id)->whereDate('date_in_disposal', now())->orderBy('time', 'DESC');
+            $query = $query->where('disposal_id', $selected_disposal->id)->orderBy('time', 'DESC');
+        }
+
+        if($shift){
+            $query->where('shift', $shift);
         }
 
         $datatable = Datatables::of($query)->addIndexColumn();

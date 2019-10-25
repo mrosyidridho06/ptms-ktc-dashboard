@@ -367,6 +367,10 @@
                     window.dtTable.ajax.reload()
                     swal('Berhasil', response.message, 'success')
                     modalTags.find('input').val('')
+                },
+                error: function(response){
+                    console.error(response)
+                    swal('Gagal', response.responseJSON.message, 'error')
                 }
             })
         }

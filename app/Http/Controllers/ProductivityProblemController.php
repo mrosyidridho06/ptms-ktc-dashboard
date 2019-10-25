@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\ProductivityProblem;
+use App\Models\ProductivityProblemHouler;
 use App\Models\UnitHouler;
 use Illuminate\Support\Facades\Validator;
 use Yajra\Datatables\Datatables;
 use App\Models\Problem;
+use App\Exports\ProductivityProblemExport;
 
 class ProductivityProblemController extends Controller
 {
@@ -20,6 +22,12 @@ class ProductivityProblemController extends Controller
                             ->addColumn('problem_name', function($model){
                                 return $model->problem_name;
                             })
+                            ->addColumn('houler_id', function($model){
+                                return $model->setupunits->houler_id;
+                            })
+                            ->addColumn('driver', function($model){
+                                return $model->setupunits->driver->name;
+                            })
                             ->addColumn('action', function($model)use($checkUserRole){
                                 $disabled = $model->setupunits()->exists() ? 'disabled' : '';
                                 $problemID = $model->id;
@@ -31,8 +39,12 @@ class ProductivityProblemController extends Controller
                                 }
                                 return $btn;
                             })
-                            ->rawColumns(['action'])
+                            ->rawColumns(['action','houler_id', 'driver'])
                             ->make(true);
+        }
+        
+        if(request()->query('export')){
+            return (new ProductivityProblemExport)->download('productivity_problem_'.now()->format('d-M-Y_H-i-s'). '.xlsx');
         }
         
         return view('pages.report.productivity-problem', [

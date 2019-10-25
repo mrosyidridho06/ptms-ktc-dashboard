@@ -171,6 +171,49 @@
         });
 
     }
+
+
+    function handlePageSetupDetail(){
+        var disposal = $('#disposal');
+        var host = $('#disposal').data('content').host
+        console.log('ME HERE')
+
+        var datatable = $('#haulMonitor').DataTable({
+            processing: true,
+            serverSide: true,
+            scrollX: true,
+            ajax: {
+                url: window.location.pathname + '?datatable=true',
+                dataSrc: function(response){
+                    var aggr = response.aggr
+                    $('#totalRitasi').val(aggr.total_ritasi)
+                    $('#totalProduksi').val(aggr.total_produksi)
+                    $('#totalDistance').val(aggr.total_distance)
+                    return response.data
+                }
+            },
+            order: [[4, 'desc']],
+            columns: [
+                {data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
+                {data:'supervisor', name: 'supervisor'},
+                {data:'foreman', name: 'foreman'},
+                {data:'pit', name: 'pit'},
+                {data:'blok', name: 'blok'},
+                {data:'disposal', name: 'disposal'},
+                {data:'loader_model', name: 'loader_model'},
+                {data:'loader_id', name: 'loader_id'},
+                {data:'operator', name: 'operator '},
+                {data:'houler_model', name: 'houler_model '},
+                {data:'houler_id', name: 'houler_id '},
+                {data:'driver', name: 'driver '},
+                {data:'shift', name: 'shift '},
+                {data:'time', name: 'time '},
+                {data:'date_in_disposal', name: 'date_in_disposal '},
+                {data:'distance', name: 'distance '},
+                {data:'vessel', name: 'vessel '},
+            ]
+        })
+    }
     
     function handlePageSelectDisposal() {
         $('#btn__select_disposal').click(function(){
@@ -189,7 +232,8 @@
         var pages = {
             '#page__select-disposal': handlePageSelectDisposal,
             '#page__setup': handlePageSetup,
-            '#page__monitor': handlePageMonitor
+            '#page__monitor': handlePageMonitor,
+            '#page__setup_detail': handlePageSetupDetail
         }
 
         Object.keys(pages).forEach(function(index){

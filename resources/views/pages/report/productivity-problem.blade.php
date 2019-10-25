@@ -33,6 +33,7 @@
                         </div>
                         <br>
                         <button class="btn btn-primary" id="filterButton"><i class="fa fa-search"></i> Filter</button>
+                        <button class="btn btn-primary" id="exportButton"><i class="fa fa-download"></i> Export</button>
                         {{-- <div class="float-right">
                             <button class="btn btn-primary" data-target="#modal__create" data-toggle="modal"><i class="fa fa-plus"></i> Tambah Data</button>
                             <br>
@@ -45,13 +46,15 @@
                         <thead class="thead-dark">
                             <tr>
                                 <th>NO</th>
+                                <th>HOULER</th>
+                                <th>DRIVER</th>
                                 <th>PROBLEM</th>
                                 <th>IN</th>
                                 <th>OUT</th>
                                 <th>SHIFT</th>
                                 <th>NOTE</th>
                                 <th>TANGGAL</th>
-                                <th>#</th>
+                                {{-- <th>#</th> --}}
                             </tr>
                         </thead>
                         <tbody>
@@ -266,6 +269,7 @@
         var modalCreate = $('#modal__create')
         var modalDelete = $('#modal__delete')
         var filterButton = $('#filterButton')
+        var exportButton = $('#exportButton')
 
         function getFilterValue(){
             return {
@@ -323,13 +327,15 @@
             order: [[1, 'desc']],
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
+                { data: 'houler_id', name: 'houler_id'},
+                { data: 'driver', name: 'driver'},
                 { data: 'problem_name', name: 'problem_name'},
                 { data: 'hour_awal', name: 'hour_awal'},
                 { data: 'hour_akhir', name: 'hour_akhir'},
                 { data: 'shift', name: 'shift'},
                 { data: 'note', name: 'note'},
                 { data: 'date', name: 'date'},
-                { data: 'action', name: 'action'},
+                // { data: 'action', name: 'action'},
             ]
         }).on('draw.dt', function(){
             $('.btn_edit').click(function(){
@@ -429,6 +435,11 @@
                     }
                 })
             })
+        })
+        exportButton.click(function(){
+            var filter = getFilterValue()
+            var url = window.location.pathname + '?export=true&date=' + filter.date + '&shift=' + filter.shift
+            window.location.replace(url)
         })
     })
 </script>

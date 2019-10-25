@@ -75,8 +75,9 @@ class ProductivityProblem extends Model
         parent::boot();
 
         static::creating(function($model){
+            // $model->shift = 'Day';    
             $model->shift = get_shift()->name;    
-            if(empty($model->date))        {
+            if(empty($model->date)) {
                 $model->date = now();
             }
         });

@@ -17,6 +17,8 @@
         switch (name) {
             case 'create':
                 return $("#page__setup").length        
+            case 'detail':
+                return $('#page__setup_detail').length
             default:
                 return false;
         }
@@ -40,7 +42,6 @@
     }
 
     function addUnit(unit, isRemove = true){
-        console.log("TCL: addUnit -> unit", unit)
         window.dtTableSetup.row.add(unit).draw()
         if(isRemove){
             selectUnit('remove', unit.houler_id)
@@ -161,7 +162,7 @@
 
     var renderDriver = (value, a, data, config, page) => {
         var options = value ? `<option value="${data.driver_id}" selected>${data.driver_name}</option>` : '';
-        return `<select style="100px" name="driver_id" class="form-control" ${data.status === 0 && !isPage('create') ? 'disabled' : ''}>${options}</select>`
+        return `<select style="100px" name="driver_id" class="form-control" ${data.status === 0 && !isPage('create') || isPage('detail') ? 'disabled' : ''}>${options}</select>`
     }
 
     var renderLoader = (value, a, data, config, page) => {
@@ -181,7 +182,6 @@
     var renderOperator = (value, a, data, config) => {
         var current = getAttributeFromTable(config.row)
         var previous = getAttributeFromTable(config.row-1)
-        console.log("TCL: renderOperator -> previous", previous)
         var options = ""
         var selected = (current.loader_id == previous.loader_id) && (data.operator_id == previous.operator_id)
         if(!data.operator_id && previous.operator_id){
@@ -191,14 +191,13 @@
         if(data.operator_id && data.operator_name){
             options = `<option value="${data.operator_id}" ${selected ? 'selected' : ''}>${data.operator_name}</option>`
         }
-        return `<select name="operator_id" class="form-control" ${data.status === 0  && !isPage('create') ? 'disabled' : ''}>${options}</select>`
+        return `<select name="operator_id" class="form-control" ${data.status === 0  && !isPage('create') || isPage('detail') ? 'disabled' : ''}>${options}</select>`
     }
     
     var renderFrontLoading = (value, a, data, config) => {
         var current = getAttributeFromTable(config.row)
         var previous = getAttributeFromTable(config.row-1)
         if(!data.front_loading && previous.front_loading){
-            console.log('masuk DISINIS')
             data.front_loading_id = previous.front_loading_id
             data.front_loading = previous.front_loading
         }
@@ -206,7 +205,7 @@
         if(data.front_loading){
             options = `<option value="${data.front_loading_id}" selected>PIT ${data.front_loading.pit} Blok ${data.front_loading.blok}</option>`
         }
-        return `<select name="front_loading_id" class="form-control" ${data.status === 0 && !isPage('create') ? 'disabled' : ''}>${options}</select>`
+        return `<select name="front_loading_id" class="form-control" ${data.status === 0 && !isPage('create') || isPage('detail') ? 'disabled' : ''}>${options}</select>`
     }
 
     var renderAction = (value, a, data, config) => {
@@ -473,43 +472,73 @@
 
     
     function detailPage(){
-        var renderKilometerAkhir = function(value, a, data, config){
-            return (!value) ? renderInputNumber('kilometer_akhir') : value
-        }
-
-        var renderHourmeterAkhir = function(value, a, data, config){
-            return (!value) ? renderInputNumber('hourmeter_akhir') : value
-        }
-        
         window.dtTableSetup = $('#table__list-setups').DataTable({
             paging: false,
             columns: [
                 { data: 'no', render: (a,b,c,config) => config.row + 1 },
-                { data: 'driver_name' },
+                { data: 'driver_id', render: renderDriver },
                 { data: 'houler_id' },
-                { data: 'hourmeter_awal', name: 'hourmeter_awal'},
-                { data: 'hourmeter_akhir', render: renderHourmeterAkhir},
-                { data: 'kilometer_awal' },
-                { data: 'kilometer_akhir', render: renderKilometerAkhir},
+                { data: 'hourmeter_awal', render: (value,a,data) => renderInputNumber('hourmeter_awal', value, data) },
+                { data: 'hourmeter_akhir', render: (value,a,data) => renderInputNumber('hourmeter_akhir', value, data)},
+                { data: 'kilometer_awal', render: (value,a,data) => renderInputNumber('kilometer_awal', value, data)},
+                { data: 'kilometer_akhir', render: (value,a,data) => renderInputNumber('kilometer_akhir', value, data)},
                 { data: 'loader_id'},   
-                { data: 'operator_name'},   
-                { data: 'front_loading_detail',},
-                { data: 'total_ritasi',},
-                { data: 'action', render: renderActionDetail},   
+                { data: 'operator_id', render: renderOperator},   
+                { data: 'front_loading_id', render: renderFrontLoading},
+                // { data: 'action', render: renderActionMonitorPage},   
             ]
         })
 
+        window.dtTableSetup.on('draw.dt', function(){
+            var btnDeleteUnit = $('button[data-toggle=delete]')
+            btnDeleteUnit.off().click(function(){
+                var index = $(this).data('index')
+                var row = dtTableSetup.row(index)
+                var data = row.data() == undefined ? {} : row.data()
+    
+                selectUnit('add', data.houler_id )
+                dtTableSetup.row(index).remove()
+                dtTableSetup.rows().invalidate().draw()
+    
+            })
+            select2Initialize()
+        })
+
+        var setupID = $('input[name=setup_id]').val()
         $.get(window.location.pathname, function(data){
             if(data.units !== undefined){
-                data.units.map(function(unit){
-                    addUnit(unit, false)
+                data.units.forEach(function(unit){
+                    addUnit(unit)
                 })
             }
         })
-
-        select2Initialize()
-        
+        btnAddUnit.click(function(){
+            addUnit({houler_id: $(selectUnitElement).val()})
+        })
         btnSave.click(saveSetup)
+        $('#sync_setup').click(function(){
+            var setupID = $(this).data('id')
+            var btn = $(this)
+            btn.prop('disabled', true).find('i').removeClass('fa-refresh').addClass('fa-spin fa-spinner')
+            $.ajax({
+                method: 'POST',
+                url: window.location.pathname,
+                data: {sync: true, setup_id: setupID},
+                success: function(response){
+                    swal('Berhasil', response.message, 'success')
+                    setTimeout(() => {
+                        window.location.reload()
+                    }, 500);
+                    btn.prop('disabled', false).find('i').addClass('fa-refresh').removeClass('fa-spin fa-spinner')
+                },
+                error: function(response){
+                    console.log("TCL: response", response)
+                    swal('Gagal', response.responseJSON.message, 'error')
+                    btn.prop('disabled', false).find('i').addClass('fa-refresh').removeClass('fa-spin fa-spinner')
+                }
+            })
+        })
+        select2Initialize()
     }
 
     function monitorPage(){
@@ -589,8 +618,8 @@
     $(document).ready(function(){
         var pages = {
             '#page__setup': createPage,
-            '#page__setup-detail': detailPage,
-            '#modal__check-setup': monitorPage
+            '#page__setup_detail': detailPage,
+            '#page__monitor': monitorPage
         }
 
         $('#select__add_houler').select2({

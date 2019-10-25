@@ -350,22 +350,20 @@
             var _el = $(this)
             emptyState.show();
             detailProblem.hide();
-            setTimeout(() => {
-                $.ajax({
-                    method: 'GET',
-                    url: '_problems',
-                    data: {setup: _el.data('setup'), houler: _el.data('houler'), hour: _el.data('hour')},
-                    success: function(response){
-                        emptyState.hide()
-                        createContent(response)
-                    },
-                    error: function(response){
-                        emptyState.hide()
-                        console.log("TCL: response", response.responseJSON)
-                        
-                    }
-                })
-            }, 500);
+            $.ajax({
+                method: 'GET',
+                url: '_problems',
+                data: {setup: _el.data('setup'), houler: _el.data('houler'), hour: _el.data('hour')},
+                success: function(response){
+                    emptyState.hide()
+                    createContent(response)
+                },
+                error: function(response){
+                    emptyState.hide()
+                    console.log("TCL: response", response.responseJSON)
+                    
+                }
+            })
         })
 
     })
