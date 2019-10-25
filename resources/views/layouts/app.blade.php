@@ -168,7 +168,8 @@
             @yield('content')
         </main>
         <footer style="text-align:center; margin: 10px; margin-bottom:25px; color:rgb(189, 189, 189)">
-            Copyright &copy; 2019 PT Comtelindo &middot; <a style="color:rgb(119, 118, 118)" href="/docs">Dokumentasi</a>
+            Copyright &copy; 2019 PT Comtelindo &middot; 
+            {{-- <a style="color:rgb(119, 118, 118)" href="/docs">Dokumentasi</a> --}}
         </footer>
     </div>
     {{-- <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script> --}}
