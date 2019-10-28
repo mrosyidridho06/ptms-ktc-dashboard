@@ -107,4 +107,14 @@ class UnitHouler extends Model
     {
         return $this->hasMany(HaulMonitor::class, 'houler_id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+        static::deleting(function($model){
+            if($model->tags()->exists()){
+                $model->tags()->delete();
+            }
+        });
+    }
 }

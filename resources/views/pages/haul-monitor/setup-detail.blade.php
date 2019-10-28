@@ -42,7 +42,7 @@
                     </div>
                     <br>
                     <br>
-                    <input type="text" class="form-control" placeholder="Search...">
+                    {{-- <input type="text" class="form-control" placeholder="Search..."> --}}
                     <br>
                     <table class="table display compact table-striped table-bordered" id="haulMonitor">
                         <thead class="thead-dark">

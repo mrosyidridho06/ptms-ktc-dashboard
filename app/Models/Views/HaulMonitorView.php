@@ -16,7 +16,6 @@ class HaulMonitorView extends Model
     public function scopeFilters($query, $request)
     {
         $filters = collect($request)->only(['pit', 'blok', 'disposal_id', 'distance', 'loader_id'])->filter(function($a){return !empty($a);});
-
         if($filters->count()){
             $query = $query->where($filters->toArray());
         }
@@ -24,14 +23,13 @@ class HaulMonitorView extends Model
         if($shift = $request['shift']){
             $query = $query->shift($shift);
         }
-
+        
         if($request['start_date'] && $request['end_date']){
             $query = $query->periode([
                 $request['start_date'],
                 $request['end_date']
             ]);
         }
-
         return $query;
     }
     
@@ -56,7 +54,7 @@ class HaulMonitorView extends Model
     {
         $periode = array_unique($periode);
         if(count($periode) == 1){
-            return $query->whereDate('date_in_disposal', Carbon::parse($periode[0]));
+            return $query->whereDate('date_in_disposal', '2019-10-25');
         }
         return $query->whereBetween('date_in_disposal', [
             Carbon::parse($periode[0]),

@@ -26,7 +26,7 @@
                                 <th>ID EXC</th>
                                 <th>Brand</th>
                                 <th>Model</th>
-                                <th>#</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody> 
@@ -91,7 +91,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    {{-- <button class="btn btn-default" data-dismiss="modal">Tutup</button> --}}
+                    <a href="{{asset('format_import_unit_loader.csv')}}" class="btn btn-secondary"><i class="fa fa-download"></i> Download Format</a>
                     <button type="submit" class="btn btn-primary">Upload</button>
                 </div>
             </form>

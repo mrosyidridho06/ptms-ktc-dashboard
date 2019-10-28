@@ -26,8 +26,8 @@ class UserController extends Controller
                 ->addColumn('action', function($user){
                     $disabled = $user->is_default ? ' disabled' : '';
                     return "
-                        <button class=\"btn_edit btn btn-primary btn-sm\" data-toggle=\"modal\" data-target=\"#modal__edit\"><i class=\"fa fa-pencil\"></i></button>
-                        <button class=\"btn_delete btn btn-danger btn-sm\" data-toggle=\"modal\" data-target=\"#modal__delete\" $disabled><i class=\"fa fa-trash\"></i></button>
+                        <button class=\"btn_edit btn btn-primary btn-sm\" data-toggle=\"modal\" data-target=\"#modal__edit\"><i class=\"fa fa-pencil\"></i> Edit</button>
+                        <button class=\"btn_delete btn btn-danger btn-sm\" data-toggle=\"modal\" data-target=\"#modal__delete\" $disabled><i class=\"fa fa-trash\"></i> Hapus</button>
                     ";
                 })
                 ->rawColumns(['action', 'role'])

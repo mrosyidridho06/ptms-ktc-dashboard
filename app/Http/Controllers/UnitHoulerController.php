@@ -89,7 +89,7 @@ class UnitHoulerController extends Controller
             ], 422);
         }
 
-        $checktag = $this->checkTag($request->tags);
+        $checktag = $this->checkTag($request->tags, $houler);
         if(!$checktag){
             return response()->json([
                 'message' => 'Tag sudah digunakan'
@@ -112,15 +112,17 @@ class UnitHoulerController extends Controller
         return UnitHouler::whereHas('monitors')->get();
     }
 
-    public function checkTag($tag)
+    public function checkTag($tag, $houler)
     {
         $check = true;
         if(is_array($tag)){
             foreach(array_filter($tag) as $t){
-                $check_tag = UnitHoulerTag::where('tag', $t)->count();
+                $check_tag = UnitHoulerTag::where('tag', $t)->first();
                 if($check_tag){
-                    $check = false;
-                    break;
+                    if($check_tag->houler_id !== $houler->id){
+                        $check = false;
+                        break;
+                    }
                 }
             }
         }else{
@@ -130,7 +132,6 @@ class UnitHoulerController extends Controller
             }
 
         }
-
         return $check;
     }
 }

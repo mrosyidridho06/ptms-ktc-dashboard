@@ -33,7 +33,7 @@ function request_client(){
     return new Client([], [
         'request.options' => [
             'exceptions' => false,
-            'connect_timeout' => 3.14
+            'connect_timeout' => 2
         ]
     ]);
 }

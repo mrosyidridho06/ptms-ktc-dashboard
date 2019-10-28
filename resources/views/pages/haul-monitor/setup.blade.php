@@ -43,13 +43,13 @@
                                 </dd>
                                 <dt class="col-sm-3">Supervisor</dt>
                                 <dd class="col-sm-9">
-                                    <select name="" id="selected_supervisor" class="form-control" style="max-width:190px">
+                                    <select name="" id="selected_supervisor" class="form-control" style="width:100%">
                                         <option value="">Pilih Supervisor</option>
                                     </select>
                                 </dd>
                                 <dt class="col-sm-3">Foreman</dt>
                                 <dd class="col-sm-9">
-                                    <select name="" id="selected_foreman" class="form-control" style="max-width:190px">
+                                    <select name="" id="selected_foreman" class="form-control" style="width:100%">
                                         <option value="">Pilih Foreman</option>
                                     </select>
                                 </dd>

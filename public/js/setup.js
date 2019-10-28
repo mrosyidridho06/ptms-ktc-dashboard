@@ -162,6 +162,7 @@
 
     var renderDriver = (value, a, data, config, page) => {
         var options = value ? `<option value="${data.driver_id}" selected>${data.driver_name}</option>` : '';
+        data.driver_id = value
         return `<select style="100px" name="driver_id" class="form-control" ${data.status === 0 && !isPage('create') || isPage('detail') ? 'disabled' : ''}>${options}</select>`
     }
 
@@ -197,6 +198,7 @@
     var renderFrontLoading = (value, a, data, config) => {
         var current = getAttributeFromTable(config.row)
         var previous = getAttributeFromTable(config.row-1)
+        var options = ""
         if(!data.front_loading && previous.front_loading){
             data.front_loading_id = previous.front_loading_id
             data.front_loading = previous.front_loading
@@ -240,7 +242,7 @@
             'driver_id': {
                 url: '/api/persons',
                 search: 'name',
-                width: '100%',
+                // width: '100%',
                 placeholder:'Pilih Driver',
                 params: {
                     position: 'driver'
@@ -255,7 +257,7 @@
             'operator_id': {
                 url: '/api/persons',
                 search: 'name',
-                width: '100%',
+                // width: '100%',
                 placeholder:'Pilih Operator',
                 params: {
                     position: 'operator'
@@ -270,7 +272,7 @@
             'loader_id': {
                 url: '/api/unit-loaders',
                 search: 'name',
-                width: '100%',
+                // width: '100%',
                 placeholder:'Pilih Exca',
                 result: function (item) {
                     return Object.assign(item, {
@@ -282,7 +284,7 @@
             'front_loading_id': {
                 url: '/api/front-loadings',
                 search: 'name',
-                width: '100%',
+                // width: '100%',
                 params: {
                     disposal_id: $('#selected_disposal').val()
                 },
@@ -315,7 +317,7 @@
         var options = {
             minimumInputLength: -1,
             placeholder: config.placeholder,
-            width: '100px',
+            width: config.width ? config.width : '100px',
             ajax: {
                 url: config.url,
                 dataType: "json",
@@ -635,6 +637,7 @@
         createSelect2('#selected_supervisor', {
             url: '/api/persons',
             search: 'name',
+            width: '100%',
             placeholder:'Pilih Supervisor',
             params: {
                 position: 'supervisor'
@@ -650,6 +653,7 @@
         createSelect2('#selected_foreman', {
             url: '/api/persons',
             search: 'name',
+            width: '100%',
             placeholder:'Pilih Foreman',
             params: {
                 position: 'foreman'

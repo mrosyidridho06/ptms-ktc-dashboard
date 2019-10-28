@@ -165,6 +165,7 @@
                 url: '/haul-monitor/_index',
                 data: function(data){
                     data.filters = getFilterValue()
+                    data.report = true
                 },
                 dataSrc: function(response){
                     var aggr = response.aggr

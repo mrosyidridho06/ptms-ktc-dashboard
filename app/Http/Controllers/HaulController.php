@@ -321,7 +321,11 @@ class HaulController extends Controller
     {
         $date = $date ? $date : now();
         $selected_disposal= request()->disposal ? Disposal::find(request()->disposal) : Disposal::first();
-        $query = HaulMonitorView::whereDate('date_in_disposal', $date);
+        if(request()->query('report')){
+            $query = new HaulMonitorView;
+        }else{
+            $query = HaulMonitorView::whereDate('date_in_disposal', $date);
+        }
 
         if(request()->has('filters')){
             $query = $query->filters(request()->query('filters'))->orderBy('date_in_disposal', 'DESC');

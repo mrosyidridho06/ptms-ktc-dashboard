@@ -26,7 +26,7 @@
                                 <th>Kilometer</th>
                                 <th>Hourmeter</th>
                                 <th>Tags</th>
-                                <th>#</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody> 
@@ -91,6 +91,7 @@
                 </div>
                 <div class="modal-footer">
                     {{-- <button class="btn btn-default" data-dismiss="modal">Tutup</button> --}}
+                    <a href="{{asset('format_import_unit_houler.csv')}}" class="btn btn-secondary"><i class="fa fa-download"></i> Download Format</a>
                     <button type="submit" class="btn btn-primary">Upload</button>
                 </div>
             </form>
@@ -154,7 +155,7 @@
 </div>
 
 
-<div class="modal fade" id="modal__tags" role="dialog" tabindex="-1">
+<div class="modal fade" id="modal__tags" role="dialog">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -254,13 +255,39 @@
                     $('#moveTags').prop('disabled', check)
 
                     if(!check){
-                        $.get('/api/unit-houlers?tags=false&except=' + data.id, function(data){
-                            var options = "<option value=''>Pilih</option>"
-                            data.map(function(data){
-                                options += `<option value="${data.id}">${data.id}</option>`
-                            })
-                            $('#moveTags').html(options)
+                        $('#moveTags').select2( {
+                            minimumInputLength: -1,
+                            placeholder: 'Pilih Unit',
+                            allowClear: true,
+                            ajax: {
+                                url: '/api/unit-houlers',
+                                dataType: "json",
+                                type: "GET",
+                                data: function (params) {
+                                    return {id: params.term || "", page: params.page || 1, tags: false, except: data.id}
+                                },
+                                processResults: function (data) {
+                                    data.page = data.page || 1;
+                                    return {
+                                        results: data.data.map(function(item){
+                                            return {id: item.id, text: item.id}
+                                        }),
+                                        pagination: {
+                                            more: data.next_page_url ? true : false
+                                        }
+                                    }
+                                },
+                                cache: true,
+                                delay: 250
+                            }
                         })
+                        // $.get('/api/unit-houlers?tags=false&except=' + data.id, function(data){
+                        //     var options = "<option value=''>Pilih</option>"
+                        //     data.map(function(data){
+                        //         options += `<option value="${data.id}">${data.id}</option>`
+                        //     })
+                        //     $('#moveTags').html(options)
+                        // })
 
                     }
                     
