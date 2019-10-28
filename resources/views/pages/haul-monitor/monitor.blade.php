@@ -114,7 +114,7 @@
                 <div class="form-group row">
                     <div class="col-md-6">
                         <label for="">Pilih Houler</label>
-                        <select name="" id="option__houler" class="form-control">
+                        <select name="" id="option__houler" class="form-control" multiple>
                         </select>
                         <input type="checkbox" name="all_unit" id="option__all_unit"> Semua Unit
                     </div>
@@ -383,17 +383,24 @@
 
 
         inputs.houler.change(function(){
-            if(_.isEmpty($(this).val())){
+            var value = $(this).val()
+            if(_.isEmpty(value)){
                 return
             }
+            
             var selected = inputs.houler.select2('data')[0]
             inputs.vessel.val(selected.houler.bcm)
 
-            var driver = new Option(selected.driver.name, selected.driver_id, false, false)
+            if(value.length == 1){
+                var driver = new Option(selected.driver.name, selected.driver_id, false, false)
+                inputs.driver.append(driver).val(selected.driver.id).trigger('change').prop('disabled', false)
+            }else{
+                inputs.driver.prop('disabled', true).val('').trigger('change');
+            }
+
             var loader = new Option(selected.loader_id, selected.loader_id, false, false)
             var operator = new Option(selected.operator.name, selected.operator_id, false, false)
             var frontLoading = new Option(selected.front_loading_detail, selected.front_loading_id, false, false)
-            inputs.driver.append(driver).val(selected.driver.id).trigger('change')
             inputs.loader.append(loader).val(selected.loader_id).trigger('change')
             inputs.operator.append(operator).val(selected.operator_id).trigger('change')
             inputs.frontLoading.append(frontLoading).val(selected.front_loading_id).trigger('change')
@@ -431,7 +438,7 @@
             Object.keys(inputs).map(function(key){
                 var value = $(inputs[key]).val()
                 if(key == 'all_unit'){
-                    value = $(inputs[key]).prop('checked')
+                    value = $(inputs[key]).prop('checked') ? 1 : 0
                 }
                 attr[key] = value
             })

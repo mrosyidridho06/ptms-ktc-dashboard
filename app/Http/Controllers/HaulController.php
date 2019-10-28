@@ -384,16 +384,22 @@ class HaulController extends Controller
             'operator_id' => $request->operator,
             'vessel' => $request->vessel
         ];
-        
-        if(!$request->all_unit){
-            if(empty($request->houler) || empty($request->driver)){
+        if(!(int )$request->all_unit){
+            if(count($request->houler) <= 1 && empty($request->driver)){
                 return $response_error;
             }
 
-            $attributes['driver'] = $request->driver;
-            $monitors = $monitors->where('houler_id', $request->houler);
+            if(count($request->houler) == 1){
+                $attributes['driver_id'] = $request->driver;
+            }
+            
+            $monitors = $monitors->where(function($model)use($request){
+                foreach($request->houler as $houler){
+                    $model->orWhere('houler_id', $request->houler);
+                }
+            });
         }
-
+        
         if($request->hour_awal && $request->hour_akhir){
             try {
                 $range_times = [
@@ -405,10 +411,9 @@ class HaulController extends Controller
                     'message' => 'Format Jam Salah!'
                 ], 422);
             }
-    
             $monitors = $monitors->whereBetween('time', $range_times);
         }
-
+        
         $monitors->update($attributes);
 
         return response()->json(['message' => $monitors->count() . ' data berhasil diedit !'], 200);
