@@ -91,7 +91,7 @@
                 </div>
                 <div class="modal-footer">
                     {{-- <button class="btn btn-default" data-dismiss="modal">Tutup</button> --}}
-                    <a href="{{asset('format_import_unit_houler.csv')}}" class="btn btn-secondary"><i class="fa fa-download"></i> Download Format</a>
+                    <a href="{{asset('format_import_unit_houler.xlsx')}}" class="btn btn-secondary"><i class="fa fa-download"></i> Download Format</a>
                     <button type="submit" class="btn btn-primary">Upload</button>
                 </div>
             </form>
