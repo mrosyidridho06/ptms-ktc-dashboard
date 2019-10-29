@@ -176,6 +176,7 @@ class ReportController extends Controller
         $setups = Setup::where('date', $date)->get();
         $index = 0;
         $shifts  = Shift::all();
+        $list_clocks = [];
 
         if($request->query('shift') && $request->houler_id){
             $shifts = $shifts->where('name', ucwords($request->shift));
@@ -186,31 +187,55 @@ class ReportController extends Controller
             $model = $setup;
             $start = \Carbon\Carbon::parse($shift->start);
             $end = \Carbon\Carbon::parse($shift->end);
-            $list_clocks = [];
 
             if($start->gte($end)){
                 $end = $end->addDays();
             }
             $diff = $start->diffInHours($end);
             $data[$index] = $setup ? $setup->toArray()  : ['shift' => strtolower($shift->name)];
-            if($houler_id = $request->query('houler_id')){
-                $model = $model ? $setup->units()->where('houler_id', $houler_id)->first() : $setup;
-            }
+
+            $list_clocks = [];
 
             for ($i=0; $i<$diff; $i++) { 
                 $hour_awal = ($i == 0 ? $start : $start->addHours());
-
-                
-                $data[$index]['data'][$hour_awal->format('H:i')] = [
-                    'total_ritasi' => $model ? (int) $model->getTotalRitasi($hour_awal) : 0,
-                    'total_produksi' => $model ? (int) $model->getTotalProduksi($hour_awal) : 0
-                ];
+                array_push($list_clocks, $hour_awal->format('H:i'));
             }
-            // $dataset = $data[$index]['datasets'][];
-            // $dataset['label']
+            $data[$index]['clocks'] = $list_clocks;
+
+            if($model->units ?? []){
+                $units = $model->units;
+                if($houler_id = array_filter($request->query('houler_id', []))){
+                    if($setup->id){
+                        $units = $units->filter(function($unit)use($houler_id){
+                            $status = false;
+                            foreach($houler_id as $houler){
+                                if($unit->houler_id == $houler){
+                                    $status = true;
+                                    break;
+                                }
+                            }
+
+                            return $status;
+                        });
+                    }
+                }   
+                
+                foreach($units as $unit){
+                    foreach($list_clocks as $hour_awal) { 
+                        $hour_awal = \Carbon\Carbon::parse($hour_awal);
+                        $data[$index]['data'][$unit->houler_id][$hour_awal->format('H:i')] = [
+                            'total_ritasi' => $unit ? (int) $unit->getTotalRitasi($hour_awal) : 0,
+                            'total_produksi' => $unit ? (int) $unit->getTotalProduksi($hour_awal) : 0
+                        ];
+                    }
+                }
+            }else{
+                $data[$index]['data'] = [];
+            }
+            
+
             $index++;
         }
-
         return $data;
     }
 }

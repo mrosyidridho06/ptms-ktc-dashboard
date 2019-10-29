@@ -166,8 +166,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="">Pilih Unit</label>
-                                        <select name="" id="" class="form-control select__unit" data-shift="{{$shift->name}}">
-                                            <option value=""></option>
+                                        <select name="" id="" class="form-control select__unit" data-shift="{{$shift->name}}" multiple>
                                             @foreach($setup->units ?? [] as $unit)
                                             <option>{{$unit->houler_id}}</option>
                                             @endforeach
@@ -249,30 +248,45 @@
 <script type="text/javascript" src="{{asset('/js/jszip.min.js') }}"></script>
 <script src="{{asset('js/laporan.js')}}"></script>
 <script src="{{asset('/js/Chart.bundle.min.js')}}" integrity="sha256-xKeoJ50pzbUGkpQxDYHD7o7hxe0LaOGeguUidbq6vis=" crossorigin="anonymous"></script>
+<script src="{{asset('/js/palette.js')}}"></script>
 <script>
     jQuery(document).ready(function(){
+        function createDataset(){
+
+        }
+        
         function makeChart(res){
+            console.log("TCL: makeChart -> res", res)
             var name = 'grafik_shift_'+res.shift
-            console.log("TCL: makeChart -> name", name)
             var ctx = document.getElementById(name)
-            var data = {
-                labels: Object.keys(res.data),
-                datasets: [{
-                    data: Object.keys(res.data).map((clock) => res.data[clock].total_produksi),
+            var houlers = Object.keys(res.data)
+            var colors = palette('tol', houlers.length).map(function(hex) {
+                return '#' + hex ;
+            })
+                console.log("TCL: colors -> colors", colors)
+            var datasets = houlers.map(function(houler_id, index){
+                return {
+                    label: houler_id,
+                    data: Object.keys(res.data[houler_id]).map((clock) => res.data[houler_id][clock].total_produksi),
                     borderWidth: 1,
-                    backgroundColor: 'rgba(52,144,220,0.9)',
-                }],
+                    backgroundColor: colors[index]
+                }
+            })
+
+            var data = {
+                labels: res.clocks,
+                datasets: datasets,
             }
 
             var options = {
                 legend: {
-                    display: false
+                    display: true
                 },
                 scales: {
                     yAxes: [{
                         ticks: {
                             beginAtZero: true
-                        }
+                        },
                     }]
                 }
             }
@@ -282,7 +296,7 @@
             }
 
             window['chart_'+name] = new Chart(ctx, {
-                type: 'bar',
+                type: 'line',
                 data: data,
                 options: options
             });
@@ -299,6 +313,7 @@
                 url: '_data',
                 data: params,
                 success: function(response){
+                console.log("TCL: getData -> response", response)
                     response.map(function(data){
                         makeChart(data)
                     })
@@ -312,7 +327,8 @@
             width: '100%',
             minimumInputLength: -1,
             placeholder: 'Pilih Unit',
-            allowClear: true
+            allowClear: true,
+            multiple: true
         })
 
         $('.select__unit').on('change', function(){
