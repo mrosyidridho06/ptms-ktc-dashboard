@@ -173,6 +173,23 @@
                                         </select>
                                     </div>
                                 </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="">Pilih Exca</label>
+                                        <select name="" id="" class="form-control select__loader" data-shift="{{$shift->name}}">
+                                            <option value=""></option>
+                                            @php
+                                            $excas = $setup->units ?? [];
+                                            if(!empty($excas)){
+                                                $excas = $excas->groupBy('loader_id');
+                                            }
+                                            @endphp
+                                            @foreach($excas as $exca => $unit)
+                                            <option>{{$exca}}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
                             <canvas id="grafik_shift_{{strtolower($shift->name)}}" width="400" height="200"></canvas>
                         </div>
@@ -256,14 +273,12 @@
         }
         
         function makeChart(res){
-            console.log("TCL: makeChart -> res", res)
             var name = 'grafik_shift_'+res.shift
             var ctx = document.getElementById(name)
             var houlers = Object.keys(res.data)
             var colors = palette('tol', houlers.length).map(function(hex) {
                 return '#' + hex ;
             })
-                console.log("TCL: colors -> colors", colors)
             var datasets = houlers.map(function(houler_id, index){
                 return {
                     label: houler_id,
@@ -302,18 +317,16 @@
             });
         }
         
-        function getData(houlerID, shift){
+        function getData(shift){
             var params = {};
-            if(houlerID){
-                params.houler_id = houlerID
-                params.shift = shift
+            if(shift){
+                params = getFilterByShift(shift)
             }
             $.ajax({
                 method: 'GET',
                 url: '_data',
                 data: params,
                 success: function(response){
-                console.log("TCL: getData -> response", response)
                     response.map(function(data){
                         makeChart(data)
                     })
@@ -323,6 +336,15 @@
 
         getData()
         
+        function getFilterByShift(shift){
+            var content = $('#grafik_'+shift)
+            return {
+                houler_id: content.find('.select__unit').val(),
+                loader_id: content.find('.select__loader').val(),
+                shift: shift
+            }
+        }
+        
         $('.select__unit').select2({
             width: '100%',
             minimumInputLength: -1,
@@ -330,10 +352,31 @@
             allowClear: true,
             multiple: true
         })
+        
+        $('.select__loader').select2({
+            width: '100%',
+            minimumInputLength: -1,
+            placeholder: 'Pilih Exca',
+            allowClear: true,
+        })
 
+        var temp_select_unit = [];
+        
         $('.select__unit').on('change', function(){
             var shift = $(this).data('shift')
-            getData($(this).val(), shift)
+            var value = $(this).val()
+
+            if(value.length == 0 && temp_select_unit.length == 0){
+                return;
+            }
+
+            getData(shift)
+            temp_select_unit = value
+        })
+        
+        $('.select__loader').on('change', function(){
+            var shift = $(this).data('shift')
+            getData(shift)
         })
         
         $('.has-problem').tooltip({title: 'asdasdas', placement:'right'})

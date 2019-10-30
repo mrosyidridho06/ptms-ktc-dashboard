@@ -187,6 +187,9 @@ class ReportController extends Controller
             $model = $setup;
             $start = \Carbon\Carbon::parse($shift->start);
             $end = \Carbon\Carbon::parse($shift->end);
+            // if($loader_id = request()->query('loader_id')){
+
+            // }
 
             if($start->gte($end)){
                 $end = $end->addDays();
@@ -204,6 +207,11 @@ class ReportController extends Controller
 
             if($model->units ?? []){
                 $units = $model->units;
+
+                if($loader_id = request()->query('loader_id')){
+                    $units = $units->where('loader_id', $loader_id);
+                }
+                
                 if($houler_id = array_filter($request->query('houler_id', []))){
                     if($setup->id){
                         $units = $units->filter(function($unit)use($houler_id){
