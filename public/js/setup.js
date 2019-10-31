@@ -115,7 +115,7 @@
 
     function saveSetup(){
         var units = [];
-
+        var btn = $(this)
         window.dtTableSetup.rows().toArray()[0].map(function(index){
             var data = getAttributeFromTable(index)
             units.push(data)
@@ -128,18 +128,20 @@
             foreman_id: $('#selected_foreman').val(),
             units: units
         }
-
+        btn.prop('disabled', true).find('i').removeClass('fa-save').addClass('fa-spin fa-spinner')
         $.ajax({
             url: '/haul-monitor/' + $('input[name=disposal_id]').val()  + '/setup/' + $('input[name=setup_id]').val(),
             method: 'PATCH',
             data: attributes,
             success: function(response){
+                btn.prop('disabled', true).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner')
                 swal('Berhasil', 'Berhasil disetup', 'success')
                 setTimeout(function(){
                     window.location.reload()
                 }, 500)
             },
             error: function(response){
+                btn.prop('disabled', true).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner')
                 swal('Gagal', response.responseJSON.message, 'error')
                 // console.log("TCL: submitSetup -> response", )
                 

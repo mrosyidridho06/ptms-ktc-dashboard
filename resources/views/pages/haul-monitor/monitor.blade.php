@@ -234,7 +234,7 @@
             <div class="modal-footer">
                 <div class="text-right">
                     <button id="btn__save_setup" class="btn btn-primary" @if($disposals->count() == 0) disabled @endif>
-                        Simpan
+                        <i class="fa fa-save"></i> Simpan
                     </button>
                 </div>
             </div>
