@@ -54,6 +54,10 @@ class UnitLoaderController extends Controller
 
     public function indexAPI(Request $request)
     {
-        return UnitLoader::paginate();
+        $loader = new UnitLoader;
+        if($id = $request->query('id_exc')){
+            $loader = $loader->where('id_exc', 'like', '%'.$id.'%');
+        }
+        return $loader->paginate();
     }
 }

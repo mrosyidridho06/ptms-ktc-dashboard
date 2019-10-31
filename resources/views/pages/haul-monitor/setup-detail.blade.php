@@ -289,7 +289,7 @@
                 key: 'driver',
                 url: '/api/persons',
                 placeholder: 'Pilih Driver',
-                search: 'id',
+                search: 'name',
                 params: {
                     position: 'driver'
                 },
@@ -304,7 +304,7 @@
                 key: 'operator',
                 placeholder: 'Pilih Operator',
                 url: '/api/persons',
-                search: 'id',
+                search: 'name',
                 params: {
                     position: 'operator'
                 },
@@ -334,7 +334,7 @@
                 key: 'loader',
                 placeholder: 'Pilih Loader',
                 url: '/api/unit-loaders',
-                search: 'id',
+                search: 'id_exc',
                 result: function (item) {
                     return Object.assign(item, {
                         id: item.id_exc,
