@@ -383,6 +383,7 @@
 
 
         inputs.houler.change(function(){
+            console.log("TCL: value", value)
             var value = $(this).val()
             if(_.isEmpty(value)){
                 return
