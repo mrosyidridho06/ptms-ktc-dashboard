@@ -181,7 +181,7 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="modal__check-setup" role="dialog" tabindex="-1">
+<div class="modal fade" id="modal__check-setup" role="dialog">
     <div class="modal-dialog modal-lg" role="document" style="max-width:1200px">
         <div class="modal-content">
             <div class="modal-header">
