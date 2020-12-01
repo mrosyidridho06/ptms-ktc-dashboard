@@ -66,7 +66,7 @@ class SetupUnit extends Model
 
     public function getDriverNameAttribute()
     {
-        return $this->driver->name;
+        return $this->driver->name ?? '';
     }
 
     public function getOperatorNameAttribute()
@@ -128,27 +128,49 @@ class SetupUnit extends Model
         $this->status = 0;
         $this->save();
 
-        $houler = UnitHouler::find($tujuan);
-        $attributes = $this->getAttributes();
-        $attributes['hourmeter_awal'] = $houler->hourmeter ?? 0;
-        $attributes['kilometer_awal'] = $houler->kilometer ?? 0;
+        $currentSetup = SetupUnit::where('setup_id', $this->setup_id)->where('houler_id', $tujuan)->first();
+        $setupunit = $currentSetup ? $currentSetup : $this->replicate();
+
+        if(empty($currentSetup)){
+            $houler = UnitHouler::find($tujuan);
+            $setupunit->hourmeter_awal = $houler->hourmeter;
+            $setupunit->kilometer_awal = $houler->kilometer;
+            $setupunit->houler_id = $tujuan;
+        }else{
+            $setupunit->driver_id = $this->driver_id;
+            $setupunit->operator_id = $this->operator_id;
+            $setupunit->front_loading_id = $this->front_loading_id;
+            $setupunit->loader_id = $this->loader_id;
+        }
+        
+        $attributes = $setupunit->getAttributes();
         $attributes['hourmeter_akhir'] = 0;
         $attributes['kilometer_akhir'] = 0;
-        $attributes['houler_id'] = $houler->id;
         $attributes['status'] = 1;
         $attributes['is_transfer'] = 1;
 
-        $setupunit = new SetupUnit;
-        $setupunit->createSync($attributes);
+        $setupunit->fill($attributes)->save();
 
         $setup = $this->setup;
         $setup->synchronize();
     }
 
+    public static function changeLoader($setup, $asalLoader, $tujuanLoader)
+    {
+        $condition = [
+            'setup_id' => $setup->id,
+            'loader_id' => $asalLoader
+        ];
+
+        $update = SetupUnit::where($condition)->update(['loader_id' => $tujuanLoader]);
+        $setup->synchronize();
+    }
+    
     public function getTotalProduksi($time=null)
     {
         $condition = [
-            'date_in_disposal' => $this->setup->date,
+            // 'date_in_disposal' => $this->setup->date,
+            'setup_id' => $this->setup_id,
             'houler_id' => $this->houler_id,
         ];
 
@@ -168,6 +190,7 @@ class SetupUnit extends Model
         $condition = [
             'setup_id' => $this->setup->id,
             'houler_id' => $this->houler_id,
+            'loader_id' => $this->loader_id
         ];
 
         $query =  HaulMonitor::where($condition);
@@ -176,13 +199,19 @@ class SetupUnit extends Model
         if($time){
             $query = $query->where(\DB::raw('HOUR(time)'), $time->format('H'));
         }
-
         return $query->count('id');
 
     }
 
-    public function isHasProblem($setup_id, $hour)
+    public function isHasProblem($setup_id, $hour, $unit = 'houler')
     {
-        return $this->houler->problems($setup_id)->inRangeHour($hour)->count();
+        if($unit == 'houler'){
+            return $this->houler->problems($setup_id)->inRangeHour($hour)->exists();
+        }
+        if($unit == 'loader'){
+            // dd($this->loader->problems($setup_id));
+            return $this->loader->problems($setup_id)->inRangeHour($hour)->exists();
+        }
+        return false;
     }
 }

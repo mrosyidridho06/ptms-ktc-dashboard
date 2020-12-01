@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Http\Requests\UnitHoulerRequest;
 use App\Models\UnitHouler;
 use App\Models\UnitHoulerTag;
 use DataTables;
@@ -18,7 +19,7 @@ class UnitHoulerController extends Controller
         return view('pages.unit-houler');
     }
 
-    public function store(Request $request)
+    public function store(UnitHoulerRequest $request)
     {
         if($request->ajax()){
             $houler = new UnitHouler;
@@ -46,6 +47,12 @@ class UnitHoulerController extends Controller
 
     public function destroy(UnitHouler $houler)
     {
+        if(\App\Models\HaulMonitor::where('houler_id', $houler->id)->exists()){
+            return response()->json([
+                'message' => 'Tidak bisa dihapus, data sudah terekord ke database'
+            ], 500);
+        }
+
         $houler->deleteSync();
         return response()->json([
             'data' => $houler,
@@ -68,6 +75,8 @@ class UnitHoulerController extends Controller
         if($request->has('tags')){
             if($request->tags == 'false'){
                 $houlers = $houlers->doesnthave('tags');
+            }elseif($request->tags == 'true'){
+                $houlers = $houlers->has('tags');
             }
         }
         

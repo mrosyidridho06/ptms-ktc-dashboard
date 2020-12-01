@@ -15,6 +15,7 @@ class AddSetupIdOnProductivityProblems extends Migration
     {
         Schema::table('productivity_problems', function (Blueprint $table) {
             $table->unsignedBigInteger('setup_id')->nullable()->after('problem_id');
+            $table->foreign('setup_id')->references('id')->on('setups');
         });
     }
 

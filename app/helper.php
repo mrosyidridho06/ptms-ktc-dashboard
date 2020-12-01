@@ -33,7 +33,36 @@ function request_client(){
     return new Client([], [
         'request.options' => [
             'exceptions' => false,
-            'connect_timeout' => 2
+            'connect_timeout' => 2,
+            'timeout' => 2
         ]
     ]);
+}
+
+function is_editable($model){
+    $date = Carbon::parse($model->date);
+    if($date->isSaturday() && now()->isMonday()){
+        return true;
+    }
+    return $date->diffInDays(now()) <= 1;
+}
+
+/**
+ * hasil translate function dari query builder yang ada di model ProductivityProblem method scopeInRangeHour
+ * 
+ * @param \Illuminate\Database\Eloquent\Collection $problemsBySetup - List problem berdasarkan setup
+ * @param int $unitId - id unit bisa id loader atau id houler
+ * @param string $clock - jam
+ */
+function check_has_problem(\Illuminate\Database\Eloquent\Collection $problemsBySetup, int $unitId, $clock){
+    return (bool) $problemsBySetup->where('unit_id', $unitId)->filter(function($problem) use($clock) {
+        $hour_awal = \Carbon\Carbon::parse($problem->hour_awal);
+        $hour_akhir = \Carbon\Carbon::parse($problem->hour_akhir);
+        $clock = \Carbon\Carbon::parse($clock.':00');
+
+        return (
+            ($hour_awal->format('H') == $clock->format('H') && $hour_akhir->gt($clock)) ||
+            ($hour_akhir->gt($clock) && $hour_awal->lt($clock))
+        );
+    })->count();
 }

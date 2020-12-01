@@ -22,6 +22,8 @@ class CreateHaulMonitorViews extends Migration
             (
                 SELECT
                     haulmonitor.id,
+                    haulmonitor.setup_id,
+                    haulmonitor._id,
                     supervisor.name as supervisor,
                     foreman.name as foreman,
                     pit,
@@ -41,6 +43,7 @@ class CreateHaulMonitorViews extends Migration
                     date_in_disposal,
                     distance,
                     vessel,
+                    setup_date,
                     haulmonitor.created_at,
                     haulmonitor.updated_at
                 FROM `app_haul_monitors` haulmonitor

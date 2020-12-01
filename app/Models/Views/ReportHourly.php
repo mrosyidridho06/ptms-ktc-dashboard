@@ -17,15 +17,11 @@ class ReportHourly extends Model
     
     public function scopeFilters($query, $request)
     {
-        $filters = collect($request)->only(['pit', 'blok', 'disposal_id', 'distance', 'loader_id', 'bcm'])->filter(function($a){return !empty($a);});
-
+        $filters = collect($request)->only(['pit', 'blok', 'disposal_id', 'distance', 'loader_id', 'bcm', 'operator_id'])->filter(function($a){return !empty($a);});
+        
         if($filters->count()){
             $query = $query->where($filters->toArray());
         }
-        // foreach($filters as $key => $value){
-            // $query
-            // dd($filters);
-        // }
         
         if($shift = $request['shift']){
             $query = $query->shift($shift);
@@ -41,15 +37,15 @@ class ReportHourly extends Model
         return $query;
     }
     
-    public function scopeShift($query, $shift = "pagi")
+    public function scopeShift($query, $shift = "day")
     {
         if(empty($shift)) return $query;
-
+        // dd($shift);
         $getShift = Shift::where("name", ucwords($shift))->first();
         $start = intval(substr($getShift->start, 0, \strpos($getShift->start, ':')));
         $end = intval(substr($getShift->end, 0, \strpos($getShift->end, ':')));
 
-        if($shift == 'malam'){
+        if($shift == 'night'){
             return $query->where('time', '>=', $start)->where('time', '<=', 23)->orWhere(function($q)use($start, $end){
                 return $q->where('time', '>=', 0)->where('time', '<=', $end);
             });
@@ -62,9 +58,9 @@ class ReportHourly extends Model
     {
         $periode = array_unique($periode);
         if(count($periode) == 1){
-            return $query->whereDate('date_in_disposal', Carbon::parse($periode[0]));
+            return $query->whereDate('setup_date', Carbon::parse($periode[0]));
         }
-        return $query->whereBetween('date_in_disposal', [
+        return $query->whereBetween('setup_date', [
             Carbon::parse($periode[0]),
             Carbon::parse($periode[1]),
         ]);

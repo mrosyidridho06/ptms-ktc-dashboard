@@ -12,6 +12,7 @@
             distance: $('#filterDistance').val(),
             loader_id: $('#filterLoader').val(),
             bcm: $('#filterBCM').val(),
+            operator_id: $('#filterOperator').val() 
         }
     }
     

@@ -257,7 +257,12 @@
                 },
                 error: function(response){
                     btn.prop('disabled', false).find('i').addClass('fa-plus').removeClass('fa-spin fa-spinner')
-                    swal('Gagal', response.message, 'error')
+                    if(response.status == 500){
+                        swal('Gagal', 'Anda tidak dapat menghapus data yang menjadi rujukan data lain.', 'error')
+                        modalDelete.modal('hide')
+                    }else{
+                        swal('Gagal', response.message, 'error')
+                    }
                 }
             })
         }

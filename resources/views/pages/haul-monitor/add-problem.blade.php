@@ -70,10 +70,19 @@
                                     <input type="hidden" name="setup_unit_id" value="{{$setupunit->id}}" class="form-control">
                                     <input type="hidden" name="houler_id" value="{{$setupunit->houler_id}}" class="form-control">
                                     <div class="form-group">
-                                        <label for="">Unit Houler</label>
-                                        <select name="unit_houler" class="form-control" id="">
-                                            <option>{{$setupunit->houler_id}}</option>
-                                            <option value="all">Semua Unit</option>
+                                        <label for="">Unit</label>
+                                        <select name="unit_id" class="form-control" id="">
+                                            <optgroup label="Houler">
+                                                <option data-type="houler" selected>{{$setupunit->houler_id}}</option>
+                                            </optgroup>
+                                            <optgroup label="Exca">
+                                                @foreach($loaders as $loader)
+                                                <option data-type="loader">{{$loader}}</option>
+                                                @endforeach
+                                            </optgroup>
+                                            <optgroup label="All">
+                                                <option value="all">Semua Unit</option>
+                                            </optgroup>
                                         </select>
                                     </div>
                                     <div class="form-group row">
@@ -106,12 +115,9 @@
                                     </div>
                                     <br>
                                     <br>
-                                    <h4>Pindah Houler?</h4>
-                                    <select name="move_houler" id="" class="form-control">
-                                        <option value="">Pilih Houler</option>
-                                        @foreach($units as $unit)
-                                        <option value="{{$unit->id}}">{{$unit->id}}</option>
-                                        @endforeach
+                                    <h4>Pindah Unit?</h4>
+                                    <select name="move_unit_id" id="" class="form-control">
+                                        <option value=""></option>
                                     </select>
                                     <br>
                                     <br>
@@ -207,10 +213,19 @@
                 <input type="hidden" name="houler_id" value="{{$setupunit->houler_id}}" class="form-control">
                 <input type="hidden" name="productivity_problem_id">
                 <div class="form-group">
-                    <label for="">Unit Houler</label>
-                    <select name="unit_houler" class="form-control" id="">
-                        <option>{{$setupunit->houler_id}}</option>
-                        <option value="all">Semua Unit</option>
+                    <label for="">Unit</label>
+                    <select name="unit_id" class="form-control" id="">
+                        <optgroup label="Houler">
+                            <option data-type="houler" selected>{{$setupunit->houler_id}}</option>
+                        </optgroup>
+                        <optgroup label="Exca">
+                            @foreach($loaders as $loader)
+                            <option data-type="loader">{{$loader}}</option>
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="All">
+                            <option value="all">Semua Unit</option>
+                        </optgroup>
                     </select>
                 </div>
                 <div class="form-group row">
@@ -243,8 +258,8 @@
                 </div>
                 <br>
                 <br>
-                <h4>Pindah Houler?</h4>
-                <select name="move_houler" id="" class="form-control">
+                <h4>Pindah Unit?</h4>
+                <select name="move_unit_id" id="" class="form-control">
                     <option value="">Pilih Houler</option>
                     @foreach($units as $unit)
                     <option value="{{$unit->id}}">{{$unit->id}}</option>
@@ -308,18 +323,22 @@
             if(typeof parentEl == 'undefined'){
                 parentEl = $
             }
-
+            var unit = parentEl.find('select[name=unit_id]')  ;
+            console.log("TCL: getAttribute -> parent", parent)
+            console.log("TCL: getAttribute -> unit", unit)
+            
             return {
                 setup_unit_id: parentEl.find('input[name=setup_unit_id]').val(),
-                unit_houler: parentEl.find('select[name=unit_houler]').val(),
+                unit_id: unit.val(),
+                unit_category: unit.find(':selected').data('type'),
                 problem_id: parentEl.find('select[name=problem_id]').val(),
                 hour_awal: parentEl.find('input[name=hour_awal]').val(),
                 hour_akhir: parentEl.find('input[name=hour_akhir]').val(),
                 note: parentEl.find('textarea[name=note]').val(),
                 hourmeter: parentEl.find('input[name=hourmeter]').val(),
-                kilometer: parentEl.find('input[name=hourmeter]').val(),
+                kilometer: parentEl.find('input[name=kilometer]').val(),
                 location: parentEl.find('input[name=location]').val(),
-                move_houler: parentEl.find('select[name=move_houler]').val()
+                move_unit_id: parentEl.find('select[name=move_unit_id]').val()
             }
         }
 
@@ -352,7 +371,7 @@
             var data = $(this).data('content')
             console.log("TCL: data", data)
             modalEdit.find('input[name=productivity_problem_id]').val(data.id)
-            modalEdit.find('select[name=unit_houler]').val(data.is_all_unit ? 'all' : data.pivot.houler_id).trigger('change')
+            modalEdit.find('select[name=unit_houler]').val(data.is_all_unit ? 'all' : data.unit_id).trigger('change')
             modalEdit.find('select[name=problem_id]').val(data.problem_id).trigger('change')
             modalEdit.find('input[name=hour_awal]').val(data.hour_awal)
             modalEdit.find('input[name=hour_akhir]').val(data.hour_akhir)
@@ -391,6 +410,39 @@
             })
         })
 
+        $('select[name=unit_id]').change(function(){
+            $(this).closest('form').find('select[name=move_unit_id]').val('').prop('disabled', $(this).val() == 'all').trigger('change')
+        })
+
+        $('select[name=move_unit_id]').select2({
+            minimumInputLength: -1,
+            placeholder: 'Pilih Unit',
+            allowClear: true,
+            ajax: {
+                url: function(){
+                    var el = $(this).closest('form').find('select[name=unit_id]');
+                    var unit_id = el.val()
+                    var unit_category = el.find(':selected').data('type')
+                    return '/api/unit-' + unit_category + 's?tags=true&except=' + unit_id
+                },
+                processResults: function (data) {
+                    data.page = data.page || 1;
+                    return {
+                        results: data.data.map(function(item){
+                            return {id: item.id || item.id_exc, text: item.id || item.id_exc}
+                        }),
+                        pagination: {
+                            more: data.next_page_url ? true : false
+                        }
+                    }
+                },
+                // cache: true,
+                delay: 250
+            },
+            
+        })
+        
+        
         btnDeleteProblem.click(function(){
             btnDeleteProblem.prop('disabled', true).find('i').removeClass('fa-save').addClass('fa-spin fa-spinner');
             var productivityProblemID = modalDelete.find('input[name=id]').val()

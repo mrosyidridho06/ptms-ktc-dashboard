@@ -19,8 +19,7 @@ class ProductivityProblemExport implements FromQuery, WithMapping, WithHeadings,
 
     public function query()
     {
-        $model = ProductivityProblem::filters(request());
-        return $model;
+        return ProductivityProblem::getQueryDatatable();
     }
 
     public function map($model): array
@@ -28,11 +27,13 @@ class ProductivityProblemExport implements FromQuery, WithMapping, WithHeadings,
         $this->count++;
         return [
             $this->count,
-            $model->setupunits->houler_id,
-            $model->setupunits->driver->name,
+            $model->unit_id,
+            $model->driver,
             $model->problem_name,
             $model->hour_awal,
             $model->hour_akhir,
+            $model->hourmeter,
+            $model->kilometer,
             $model->location,
             $model->shift,
             $model->note,
@@ -44,14 +45,16 @@ class ProductivityProblemExport implements FromQuery, WithMapping, WithHeadings,
     {
         return [
             'NO',
-            'HOULER',
+            'UNIT',
             'DRIVER',
             'PROBLEM',
             'IN',
             'OUT',
+            'HOURMETER',
+            'KILOMETER',
             'LOCATION',
             'SHIFT',
-            'NOTE',
+            'KET',
             'DATE',
         ];
     }

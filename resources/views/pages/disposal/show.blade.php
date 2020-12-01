@@ -9,9 +9,9 @@
                 <a href="{{route('disposal.edit', $disposal->id)}}" class="btn btn-primary"><i class="fa fa-pencil"></i> Edit</a>
             </div>
             <h1 class="title">{{$disposal->name}}</h1>
+            @include('components.alert')
             
             <div class="card">
-                @include('components.alert')
                 <div class="card-body">
                     <div class="form-group">
                         <label for="exampleInputPassword1">Nama Disposal</label>

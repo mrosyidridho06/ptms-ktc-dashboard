@@ -43,6 +43,7 @@ class CreateReportHourlyViews extends Migration
                     COUNT(haulmonitor.id) as ritasi,
                     vessel,
                     (COUNT(haulmonitor.id) * vessel) as bcm,
+                    setup_date,
                     haulmonitor.created_at,
                     haulmonitor.updated_at
                 FROM `app_haul_monitors` haulmonitor

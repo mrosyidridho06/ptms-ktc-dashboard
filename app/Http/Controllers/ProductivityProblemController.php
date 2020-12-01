@@ -10,37 +10,31 @@ use Illuminate\Support\Facades\Validator;
 use Yajra\Datatables\Datatables;
 use App\Models\Problem;
 use App\Exports\ProductivityProblemExport;
+use DB;
 
 class ProductivityProblemController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $query = ProductivityProblem::getQueryDatatable();
+                    
         if(request()->ajax()){
             $checkUserRole = auth()->user()->hasRole('ccr');
-            return Datatables::of(ProductivityProblem::filters(request())->latest()->with(['problem']))
-                            ->addIndexColumn()
-                            ->addColumn('problem_name', function($model){
-                                return $model->problem_name;
-                            })
-                            ->addColumn('houler_id', function($model){
-                                return $model->setupunits->houler_id;
-                            })
-                            ->addColumn('driver', function($model){
-                                return $model->setupunits->driver->name;
-                            })
-                            ->addColumn('action', function($model)use($checkUserRole){
-                                $disabled = $model->setupunits()->exists() ? 'disabled' : '';
-                                $problemID = $model->id;
-
-                                $btn =  "<button class=\"btn_detail btn btn-primary btn-sm\" data-toggle=\"modal\" data-target=\"#modal__detail\" data-id=\"$problemID\"><i class=\"fa fa-eye\"></i></button>";
-                                if($checkUserRole){
-                                    $btn .= "<button class=\"btn_edit btn btn-primary btn-sm\" data-toggle=\"modal\" data-target=\"#modal__edit\"><i class=\"fa fa-pencil\"></i></button>
-                                    <button class=\"btn_delete btn btn-danger btn-sm\" data-toggle=\"modal\" data-target=\"#modal__delete\" $disabled><i class=\"fa fa-trash\"></i></button>";
-                                }
-                                return $btn;
-                            })
-                            ->rawColumns(['action','houler_id', 'driver'])
-                            ->make(true);
+            return Datatables::of($query)
+                             ->addIndexColumn()
+                             ->addColumn('action', function($model)use($checkUserRole){
+                                 $problemID = $model->id;
+                                 $btn = "";
+                                 if($checkUserRole){
+                                     if(is_editable($model)){
+                                         $btn .= "<button class=\"btn_edit btn btn-primary btn-sm\" data-toggle=\"modal\" data-target=\"#modal__edit\"><i class=\"fa fa-pencil\"></i> Edit</button>
+                                         <button class=\"btn_delete btn btn-danger btn-sm\" data-toggle=\"modal\" data-target=\"#modal__delete\"><i class=\"fa fa-trash\"></i> Hapus</button>";
+                                     }
+                                 }
+                                 return $btn;
+                             })
+                             ->rawColumns(['action'])
+                             ->make(true);
         }
         
         if(request()->query('export')){
@@ -48,8 +42,6 @@ class ProductivityProblemController extends Controller
         }
         
         return view('pages.report.productivity-problem', [
-            'areas' => [],
-            'houlers' => UnitHouler::all(),
             'problems' => Problem::all()
         ]);
     }
@@ -77,7 +69,6 @@ class ProductivityProblemController extends Controller
         $rules = [
             'hour_awal' => 'required',
             'hour_akhir' => 'required',
-            'houler_id' => 'required',
             'problem_id' => 'required'
         ];
 
@@ -102,7 +93,7 @@ class ProductivityProblemController extends Controller
         }
 
 
-        $problem->fill($request->all())->save();
+        $problem->updateProblem($request);
         return response()->json([
             'data' => $problem,
             'message' => 'Berhasil disimpan'

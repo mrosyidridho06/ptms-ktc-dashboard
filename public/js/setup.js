@@ -73,9 +73,9 @@
         return attr
     }
 
-    function submitSetup(){
+    function submitSetup(check){
         var units = [];
-        var btn = $(this)
+        var btn = $('#btn__submit_setup')
 
         window.dtTableSetup.rows().toArray()[0].map(function(index){
             var data = getAttributeFromTable(index)
@@ -87,7 +87,8 @@
             shift: $('#selected_shift').val(),
             supervisor_id: $('#selected_supervisor').val(),
             foreman_id: $('#selected_foreman').val(),
-            units: units
+            units: units,
+            check: check
         }
 
         btn.prop('disabled', true).find('i').removeClass('fa-check').addClass('fa-spin fa-spinner')
@@ -98,6 +99,21 @@
             data: attributes,
             success: function(response){
                 btn.prop('disabled', false).find('i').addClass('fa-check').removeClass('fa-spin fa-spinner')
+                if(response.check){
+                    swal('Perhatian', response.message, 'info')
+                    swal({
+                        title: "Peringatan!",
+                        text: response.message,
+                        type: "warning",
+                        icon: "warning",
+                        buttons: ["Batalkan", "Ya, Lanjutkan"]
+                      }).then((willContinue) => {
+                        if (willContinue) {
+                            submitSetup(false)
+                        }
+                      });;
+                    return;
+                }
                 swal('Berhasil', 'Berhasil disetup', 'success')
                 setTimeout(function(){
                     window.location.reload()
@@ -245,6 +261,8 @@
                 url: '/api/persons',
                 search: 'name',
                 // width: '100%',
+                allowClear: true,
+                minimumInputLength: -1,
                 placeholder:'Pilih Driver',
                 params: {
                     position: 'driver'
@@ -260,6 +278,7 @@
                 url: '/api/persons',
                 search: 'name',
                 // width: '100%',
+                allowClear: true,
                 placeholder:'Pilih Operator',
                 params: {
                     position: 'operator'
@@ -275,6 +294,7 @@
                 url: '/api/unit-loaders',
                 search: 'name',
                 // width: '100%',
+                allowClear: true,
                 placeholder:'Pilih Exca',
                 result: function (item) {
                     return Object.assign(item, {
@@ -469,7 +489,9 @@
             addUnit({houler_id: $(selectUnitElement).val()})
         })
 
-        btnSubmit.click(submitSetup)
+        btnSubmit.click(function(){
+            submitSetup(true)
+        })
         btnReset.click(resetUnitSelected)
     }
     

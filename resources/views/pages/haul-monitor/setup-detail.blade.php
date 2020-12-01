@@ -35,10 +35,10 @@
 
                     <button class="btn btn-primary" data-toggle="modal" data-target="#modal__check-setup" data-placement="top" title="{{$setup->sync_message}}"><i class="fa fa-gear"></i> Check Setup</button>
                     <div class="float-right">
-                        @if(\Carbon\Carbon::parse($setup->date)->diffInDays(now()) <= 1)
+                        @if(is_editable($setup))
                         <button class="btn btn-primary" data-toggle="modal" data-target="#modal__edit"><i class="fa fa-pencil"></i> Edit Data</button>
                         @endif
-                        <a class="btn btn-primary" href="{{route('report.record-daily.detail', [$setup->date, 'produksi'])}}"><i class=""></i> Lihat Report</a>
+                        <a class="btn btn-primary" href="{{route('report.record-daily.detail', [$setup->date, 'produksi'])}}?disposal={{$setup->disposal_id}}"><i class=""></i> Lihat Report</a>
                     </div>
                     <br>
                     <br>

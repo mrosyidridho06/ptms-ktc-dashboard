@@ -61,7 +61,7 @@ class DisposalController extends Controller
 
         $disposal = Disposal::create($request->only($this->model->getFillable()));
         
-        return redirect()->back()->withSuccess('Disposal berhasil ditambahkan');
+        return redirect()->route('disposal.show', $disposal->id)->withSuccess('Disposal berhasil ditambahkan');
     }
 
     /**
@@ -96,6 +96,7 @@ class DisposalController extends Controller
     public function update(Request $request, Disposal $disposal)
     {
         $disposal->update($request->all());
+        $disposal->sync();
 
         $response = redirect()->back()->withSuccess($disposal->name.' berhasil diperbarui');
 
@@ -114,6 +115,10 @@ class DisposalController extends Controller
      */
     public function destroy(Disposal $disposal)
     {
+        if(\App\Models\HaulMonitor::where('disposal_id', $disposal->id)->exists()){
+            return redirect()->back()->withError('Tidak bisa dihapus, data telah jadi rujukan data lain');
+        }
+
         $disposal->deleteSync();
         return redirect()->back();
     }

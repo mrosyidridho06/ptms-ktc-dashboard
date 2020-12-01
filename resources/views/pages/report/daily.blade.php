@@ -22,9 +22,8 @@
                                         <td>:</td>
                                         <td>
                                             <select id="filterDisposal" name="disposal" id="" class="form-control">
-                                                <option value=""></option>
                                                 @foreach($disposals as $disposal)
-                                                <option value="{{$disposal->id}}" data-content="{{$disposal->toJson()}}" {{$disposal->id == request()->query('disposal') ? 'selected' : ''}}>{{$disposal->name}}</option>
+                                                <option value="{{$disposal->id}}" data-content="{{$disposal->toJson()}}" {{$disposal->id == $selected_disposal->id ? 'selected' : ''}}>{{$disposal->name}}</option>
                                                 @endforeach
                                             </select>
                                         </td>
@@ -37,6 +36,10 @@
                         </div>
                     </div>
                     <br>
+                    <div>
+                    Menampilkan berdasarkan disposal <strong>{{$selected_disposal->name}}</strong>@if($selected_date) dan tanggal <strong>{{$selected_date[0]->format('d-m-Y')}}</strong> - <strong>{{$selected_date[1]->format('d-m-Y')}}</strong> @endif
+                    </div>
+                    <br/>
                     {{-- <button class="btn-secondary" data-toggle="export" data-report="hourly" data-type="xlsx"><i class="fag fa-download"></i> Export to Excel</button>
                     <button class="btn-secondary" data-toggle="export" data-report="hourly" data-type="pdf"><i class="fa fa-download"></i> Export to PDF</button> --}}
                     {{-- <div class="float-right"> --}}
@@ -61,28 +64,14 @@
                                 <td>{{$d->total_units}}</td>
                                 <td>{{$d->total_ritasi}}</td>
                                 <td>{{$d->total_production}}</td>
-                                <td><a href="{{route('report.record-daily.detail', [$d->date, 'produksi'])}}" class="btn btn-sm btn-primary">Detail</a></td>
+                                <td><a href="{{route('report.record-daily.detail', [$d->date, 'produksi', $selected_disposal->id])}}" class="btn btn-sm btn-primary">Detail</a></td>
                             </tr>
                             @endforeach
                         </tbody>
-                        {{-- <tfoot>
-                            <tr>
-                                <td colspan="19">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            Total Ritasi: <input type="text" name="" id="totalRitasi" disabled>
-                                        </div>
-                                        <div class="col-md-4">
-                                            Total Production: <input type="text" name="" id="totalProduksi" disabled>
-                                        </div>
-                                        <div class="col-md-4">
-                                            Avg. Distance: <input type="text" name="" id="totalDistance" disabled>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tfoot> --}}
                     </table>
+                    <div class="d-flex justify-content-center">
+                        {{$data->links()}}
+                    </div>
                 </div>
             </div>
         </div>

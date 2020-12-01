@@ -44,16 +44,21 @@ Route::middleware('auth')->group(function(){
 
     Route::get('/report/hourly', 'ReportController@hourly')->name('report.record-hourly');
     Route::get('/report/hourly/detail', 'ReportController@hourlyDetail');
-    Route::get('/report/daily', 'ReportController@daily')->name('report.record-daily');
-    Route::get('/report/daily/{date}/{type_of_detail}', 'ReportController@dailyDetail')->where('type_of_detail', 'produksi|ritasi')->name('report.record-daily.detail');
-    Route::get('/report/daily/{date}/_data', 'ReportController@dailyData');
-    Route::get('/report/daily/{date}/_problems', 'ReportController@dailyProblem');
+
+    Route::get('/report/daily', 'RecordDailyController@index')->name('report.record-daily');
+    Route::get('/report/daily/{date}/{type_of_detail}', 'RecordDailyController@detail')->where('type_of_detail', 'produksi|ritasi')->name('report.record-daily.detail');
+    Route::get('/report/daily/{date}/_grafik', 'RecordDailyController@grafik');
+    Route::get('/report/daily/{date}/_problems', 'RecordDailyController@problem');
+    Route::get('/report/daily/{date}/_data', 'RecordDailyController@getData');
+    
     Route::get('/report/timesheet', 'ReportController@timesheet')->name('report.time-sheet');
+    
     Route::get('/report/productivity-problem', 'ProductivityProblemController@index')->name('report.productivity-problem');
     Route::post('/report/productivity-problem', 'ProductivityProblemController@store')->name('report.productivity-problem');
     Route::get('/report/productivity-problem/{problem}', 'ProductivityProblemController@detail');
     Route::patch('/report/productivity-problem/{problem}', 'ProductivityProblemController@update');
     Route::delete('/report/productivity-problem/{problem}', 'ProductivityProblemController@delete');
+    
     Route::get('/report/summary', 'ReportController@summary')->name('report.summary');
     Route::get('/report/summary/export', 'ReportController@summaryExport')->name('report.summary.export');
 

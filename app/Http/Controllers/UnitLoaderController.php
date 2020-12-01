@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Http\Requests\UnitLoaderRequest;
 use App\Models\UnitLoader;
 use DataTables;
 
@@ -16,7 +17,7 @@ class UnitLoaderController extends Controller
         return view('pages.unit-loader');
     }
 
-    public function store(Request $request)
+    public function store(UnitLoaderRequest $request)
     {
         if($request->ajax()){
             $loader = new UnitLoader;
@@ -44,6 +45,12 @@ class UnitLoaderController extends Controller
 
     public function destroy(UnitLoader $loader)
     {
+        if(\App\Models\HaulMonitor::where('loader_id', $loader->id_exc)->exists()){
+            return response()->json([
+                'message' => 'Tidak bisa dihapus, data sudah terekord ke database'
+            ], 500);
+        }
+
         $loader->deleteSync();
 
         return response()->json([
@@ -58,6 +65,11 @@ class UnitLoaderController extends Controller
         if($id = $request->query('id_exc')){
             $loader = $loader->where('id_exc', 'like', '%'.$id.'%');
         }
+
+        if($except = $request->query('except')){
+            $loader = $loader->where('id_exc', '!=', $except);
+        }
+        
         return $loader->paginate();
     }
 }

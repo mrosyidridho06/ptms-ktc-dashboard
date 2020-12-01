@@ -95,7 +95,7 @@
                                     <td>Operator Loader</td>
                                     <td>:</td>
                                     <td>
-                                        <select name="" id="filterLoader" class="form-control">
+                                        <select name="" id="filterOperator" class="form-control">
                                             <option value="">Semua</option>
                                             @foreach($operators as $operator)
                                             <option value="{{$operator->id}}">{{$operator->name}}</option>

@@ -332,6 +332,17 @@
                     modalCreate.find('input[name=id]').val('')
                     modalCreate.find('input[name=model]').val('')
                     modalCreate.find('input[name=bcm]').val('')
+                },
+                error: function(error){
+                    if(error.status === 422){
+                        var errors = error.responseJSON.errors
+                        var messages = Object.keys(errors).map(function(attribute){
+                            return errors[attribute]
+                        })
+
+                        swal('Gagal', messages[0].join(''), 'error')
+                        
+                    }
                 }
             })
         }
@@ -375,6 +386,13 @@
                     modalDelete.modal('hide')
                     window.dtTable.ajax.reload()
                     swal('Berhasil', response.message, 'success')
+                },
+                error: function(error){
+                    if(error.status == 500){
+                        swal('Gagal', 'Anda tidak dapat menghapus data yang menjadi rujukan data lain.', 'error')
+                        modalDelete.modal('hide')
+                    }
+                    
                 }
             })
         }

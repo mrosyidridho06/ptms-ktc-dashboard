@@ -80,10 +80,11 @@ class Disposal extends Model
         ];
 
         try {
-            $response = $client->post($this->getUrl('info'), $options);
+            $response = $client->post($this->getUrl('info'), $options, ['timeout' => 2]);
             $this->setStatus(true);
             return true;
         } catch (\Exception $e) {
+            request()->session()->flash('error', 'Gagal terhubung dengan disposal <u>'.$this->name . '</u> host: '. $this->host);
             $this->setStatus(false, $e->getMessage());
             return false;
         }
@@ -93,14 +94,26 @@ class Disposal extends Model
     {
         $client = request_client();
 
+        $statusSync = $this->sync_status;
         $this->delete();
         if(\config('app.sync') == false) return false;
-        
-        try {
-            $client->delete('/api/info');
-            request()->session()->flash('success', $this->name.' berhasil dihapus');
-        } catch (\Throwable $th) {
-            request()->session()->flash('errors', 'Menghapus gagal, Gagal terhubung dengan disposal <u>'.$this->name . '</u> host: '. $this->host);
+
+        if($statusSync){
+            try {
+                $client->delete('/api/info');
+                request()->session()->flash('success', $this->name.' berhasil dihapus');
+            } catch (\Throwable $th) {
+                request()->session()->flash('errors', 'Menghapus gagal, Gagal terhubung dengan disposal <u>'.$this->name . '</u> host: '. $this->host);
+            }
         }
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+        
+        static::created(function($disposal){
+            $disposal->sync();
+        });
     }
 }
