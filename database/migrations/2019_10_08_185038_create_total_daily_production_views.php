@@ -22,13 +22,14 @@ class CreateTotalDailyProductionViews extends Migration
             (
                 SELECT 
                     `date`, 
-                    COUNT(DISTINCT unit.houler_id) as total_units,
+                    COUNT(DISTINCT monitor.houler_id) as total_units,
                     COUNT(DISTINCT monitor.id) as total_ritasi,
-                    SUM(CASE WHEN unit.houler_id = monitor.houler_id THEN monitor.vessel ELSE 0 END) as total_production
+                    COALESCE((SELECT SUM(vessel) FROM `app_haul_monitors` WHERE `setup_date` = setup.date), 0) as total_production,
+                    setup.disposal_id
                 FROM `app_setups` setup 
                 LEFT JOIN `app_haul_monitors` monitor ON setup.id = monitor.setup_id  
                 LEFT JOIN `app_setup_units` unit ON setup.id = unit.setup_id
-                GROUP BY `date`
+                GROUP BY `date`, setup.disposal_id
             )
         ");
 

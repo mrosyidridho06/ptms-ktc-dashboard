@@ -33,7 +33,6 @@ class HaulMonitor extends Model
 
     public function scopeFilters($query, $request)
     {
-        dd($request);
         if($shift = $request['shift']){
             $query = $query->where('shift', $shift);
         }
@@ -50,10 +49,10 @@ class HaulMonitor extends Model
     public function scopePeriode($query, $periode)
     {
         $periode = array_unique($periode);
-        if(count($periode) == 1){
-            return $query->whereDate('date_in_disposal', Carbon::parse($periode[0]));
+        if(count($periode) == 1 || $periode[0] == $periode[1]){
+            return $query->whereDate('setup_date', Carbon::parse($periode[0]));
         }
-        return $query->whereBetween(\DB::raw("DATE_FORMAT(date_in_disposal, '%Y-%m-%d')"), [
+        return $query->whereBetween(\DB::raw("DATE_FORMAT(setup_date, '%Y-%m-%d')"), [
             Carbon::parse($periode[0]),
             Carbon::parse($periode[1]),
         ]);
@@ -108,9 +107,10 @@ class HaulMonitor extends Model
     public static function aggr($request)
     {
         $periode = self::getPeriode($request);
+        
         $query = DB::table('haul_monitors')
                     ->selectRaw('COUNT(id) as ritasi, SUM(vessel) as loaded, date_in_disposal')   
-                    ->whereBetween('date_in_disposal', [
+                    ->whereBetween('setup_date', [
                         $periode[0]->format('Y-m-d'),
                         $periode[1]->format('Y-m-d'),
                     ]);
@@ -127,7 +127,13 @@ class HaulMonitor extends Model
             $query = $query->where('houler_id', $unit);
         }
                
-        $response = $query->groupBy('date_in_disposal')->get();
+        $response = $query->groupBy('setup_date')->get();
+
         return self::parseResponse($response, $periode);
+    }
+
+    public function setup()
+    {
+        return $this->belongsTo(Setup::class);
     }
 }

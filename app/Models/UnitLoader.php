@@ -58,4 +58,13 @@ class UnitLoader extends Model implements SyncModel
         $this->delete();
         return $this;
     }
+
+    public function problems($setup_id = null)
+    {
+        $relations =  $this->hasMany(ProductivityProblem::class, 'unit_id')->where('unit_category', 'loader');
+        if($setup_id){
+            $relations->where('setup_id', $setup_id);
+        }
+        return $relations;
+    }
 }

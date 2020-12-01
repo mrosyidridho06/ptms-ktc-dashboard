@@ -97,7 +97,12 @@ Person.prototype.delete = function(){
         },
         error(response){
             btn.prop('disabled', false).find('i').addClass('fa-trash').removeClass('fa-spin fa-spinner')
-            swal('Gagal', response.responseJSON.message, 'error')
+            if(response.status == 500){
+                swal('Gagal', 'Anda tidak dapat menghapus data yang menjadi rujukan data lain.', 'error')
+                $(_this.modals.delete).modal('hide')
+        }else{
+                swal('Gagal', response.responseJSON.message, 'error')
+            }
         }
     })
 }

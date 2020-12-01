@@ -17,7 +17,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="">Tanggal</label>
-                                    <input type="text" name="date" id="" class="form-control datepicker">
+                                    <input type="text" name="date" id="" value="{{request()->query('date')}}" class="form-control datepicker">
                                 </div>
                                 <button type="submit" class="btn btn-primary">
                                     <i class="fa fa-search"></i> Cari

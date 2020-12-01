@@ -45,6 +45,12 @@ class DriverOperatorController extends Controller
 
     public function destroy(Person $driverOperator)
     {
+        if(\App\Models\HaulMonitor::where('driver_id', $driverOperator->id)->orWhere('operator_id', $driverOperator->id)->exists()){
+            return response()->json([
+                'message' => 'Tidak bisa dihapus, data sudah terekord ke database'
+            ], 500);
+        }
+
         $driverOperator->delete();
         return response()->json([
             'data' => $driverOperator,

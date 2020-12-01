@@ -20,7 +20,22 @@
                 </div>
                 @endif
             </div>
-            <h1 class="title">Record Daily {{$setups->first()->date}}</h1>
+            <h1 class="title">Record Daily {{$date}}</h1>
+            @if(count($setups) == 0)
+            <div class="alert alert-danger">
+                Tidak ada data untuk {{$disposal->name}} pada tanggal {{$date}}, Silahkan pilih disposal yang lain
+            </div>
+            @endif
+            <div class="row">
+                <div class="col-md-4">
+                    <select name="disposal" id="filterDisposal" class="form-control">
+                        @foreach(\App\Models\Disposal::all() as $disposal)
+                        <option value="{{$disposal->id}}" {{$disposal->id == request()->query('disposal', 1) ? 'selected' : ''}}>{{$disposal->name}}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
             @foreach($shifts as $shift)
             @php
             $setup = $setups->where('shift', strtolower($shift->name))->first();
@@ -41,9 +56,9 @@
                 <div class="card-body">
                     <dl class="row">
                         <dt class="col-sm-3">Total Unit</dt>
-                        <dd class="col-sm-9">{{$setup ? $setup->units()->count() : 0}}</dd>
+                        <dd class="col-sm-9">{{$setup->units_count ?? 0}}</dd>
                         <dt class="col-sm-3">Total {{ucwords($type_of_detail)}}</dt>
-                        <dd class="col-sm-9">{{$setup ? $setup->{'total_'.$type_of_detail} : 0}}</dd>
+                        <dd class="col-sm-9">{{$setup->{'total_'.$type_of_detail} ?? 0}}</dd>
                     </dl>
                     <br>
                     <ul class="nav nav-tabs" id="myTab" role="tablist">
@@ -73,7 +88,7 @@
                                             @php
                                             $hour_awal = $i == 0 ? $start : $start->addHours();
                                             $hour_akhir = \Carbon\Carbon::parse($hour_awal)->addHours();
-                                            array_push($list_clocks, $hour_awal->format('H:i'));
+                                            array_push($list_clocks, $hour_awal->format('H'));
                                             @endphp
                                             <th>{{$hour_awal->format('H') . ' - ' . $hour_akhir->format('H')}}</th>
                                             @endfor
@@ -82,78 +97,73 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @forelse($setup ? $setup->units->groupBy('loader_id') : [] as $loader => $units)
                                         @php
-                                        $first_unit = $units->first();
-                                        $start = \Carbon\Carbon::parse($shift->start);
-                                        $end = \Carbon\Carbon::parse($shift->end);
-                                        if($start->gte($end)){
-                                            $end = $end->addDays();
-                                        }
-                                        $collect_data = collect();
+                                        $setupId = $setup->id ?? null;
+
+                                        $dataMonitor = $monitorsByShift->get($setupId);
+                                        // $dataLoaders = $setupId ? $setup->units->groupBy('loader_id') : [];
+                                        $problemsBySetup = $problems->where('setup_id', $setupId);
+                                        $totalData = $dataMonitor ? $dataMonitor->sum("total_$type_of_detail") : 0;
                                         @endphp
-                                        <tr style="background: #d9d3d3dd">
-                                            <td>+</td>
-                                            <td>{{$loader}}</td>
-                                            <td>{{$first_unit->frontLoading->distance}}</td>
-                                            <td>{{$first_unit->frontLoading->pit}}</td>
-                                            <td>{{$first_unit->frontLoading->blok}}</td>
-                                            <td>{{$units->count()}} Unit</td>
-                                            @for($i=0; $i<$diff; $i++)
-                                            @php
-                                            $hour_awal = $i == 0 ? $start : $start->addHours();
-                                            $hour_akhir = \Carbon\Carbon::parse($hour_awal)->addHours();
-                                            $totalPerHour = $units->sum(function($unit) use($hour_awal, $type_of_detail) { return $unit->{'getTotal'.ucwords($type_of_detail)}($hour_awal); });
-                                            $collect_data->push($totalPerHour);
-                                            @endphp
-                                            <td>{{$totalPerHour}}</td>
-                                            @endfor
-                                            @php
-                                            $total_production_loader = round($collect_data->sum());
-                                            $collect_data_loader->push($total_production_loader);
-                                            @endphp
-                                            <td>{{$total_production_loader}}</td>
-                                            <td>{{round($collect_data->avg())}}</td>
-                                        </tr>
-            
-            
                                         
-                                        @foreach($units as $unit)
-                                        @php
-                                        $first_unit = $units->first();
-                                        $start = \Carbon\Carbon::parse($shift->start);
-                                        $end = \Carbon\Carbon::parse($shift->end);
-                                        if($start->gte($end)){
-                                            $end = $end->addDays();
-                                        }
-                                        @endphp
-                                        <tr>
-                                            <td colspan="5"></td>
-                                            <td>{{$unit->houler_id}}</td>
-                                            @for($i=0; $i<$diff; $i++)
-                                            @php
-                                            $hour_awal = $i == 0 ? $start : $start->addHours();
-                                            $hour_akhir = \Carbon\Carbon::parse($hour_awal)->addHours();
-                                            $data_total = $unit->{'getTotal'.ucwords($type_of_detail)}($hour_awal);
-                                            $hasproblem = $unit->isHasProblem($setup->id, $hour_awal);
-                                            array_push($list_data, $data_total);
-                                            @endphp
-                                            <td @if($hasproblem) data-setup="{{$setup->id}}" data-houler="{{$unit->houler->id}}" data-hour="{{$hour_awal}}" data-toggle="modal" data-target="#modal__detail-problem" data-placement="right" title="Klik untuk detail" class="has-problem" @endif>{{$data_total}}</td>
-                                            @endfor
-                                            <td>{{$unit->{'getTotal'.ucwords($type_of_detail)}()}}</td>
-                                            <td></td>
-                                        </tr>
-                                        @endforeach
-                                        @empty
+                                        @if($dataMonitor)
+                                            @foreach($dataMonitor->groupBy('loader_id') as $loader => $data)
+                                            <tr style="background: #d9d3d3dd">
+                                                @php
+                                                $dataFirst = $data->last();
+                                                $dataLoaderByHour = $data->groupBy('jam')->map(function($data)use($type_of_detail){
+                                                    return $data->sum("total_$type_of_detail");
+                                                });
+                                                @endphp
+                                                <td>+</td>
+                                                <td>{{$loader}}</td>
+                                                <td>{{$dataFirst->distance}}</td>
+                                                <td>{{$dataFirst->pit}}</td>
+                                                <td>{{$dataFirst->blok}}</td>
+                                                <td>{{$data->groupBy('houler_id')->count()}}</td>
+                                                @foreach($list_clocks as $clock)
+                                                @php
+                                                // pake custom function check_has_problem, lihat di file helper.php
+                                                
+                                                $hasproblem  = \check_has_problem($problemsBySetup, $loader, $clock);
+                                                @endphp
+
+                                                <td @if($hasproblem) data-setup="{{$setup->id}}" data-type="loader" data-unit="{{$loader}}" data-hour="{{now()->parse($clock.':00')}}" data-toggle="modal" data-target="#modal__detail-problem" data-placement="right" title="Klik untuk detail" class="has-problem" @endif>{{$dataLoaderByHour->get((int) $clock) ?? 0}}</td>
+                                                @endforeach
+                                                <td>{{$dataLoaderByHour->sum()}}</td>
+                                                <td>{{round($dataLoaderByHour->avg())}}</td>
+                                            </tr>
+
+                                                @foreach($data->groupBy('houler_id') as $houler => $data)
+                                                <tr>
+                                                    @php
+                                                    $dataHoulerByHour = $data->groupBy('jam')->map(function($data)use($type_of_detail){
+                                                        return $data->sum("total_$type_of_detail");
+                                                    });
+                                                    @endphp
+                                                    <td colspan="5"></td>
+                                                    <td>{{$houler}}</td>
+                                                    @foreach($list_clocks as $clock)
+                                                    @php
+                                                    $hasproblem  = \check_has_problem($problemsBySetup, $houler, $clock);
+                                                    @endphp
+                                                    <td @if($hasproblem) data-setup="{{$setup->id}}" data-type="houler" data-unit="{{$houler}}" data-hour="{{$clock.':00'}}" data-toggle="modal" data-target="#modal__detail-problem" data-placement="right" title="Klik untuk detail" class="has-problem" @endif>{{$dataHoulerByHour->get((int) $clock) ?? 0}}</td>
+                                                    @endforeach
+                                                    <td>{{$dataHoulerByHour->sum()}}</td>
+                                                    <td></td>
+                                                </tr>
+                                                @endforeach
+                                            @endforeach
+                                        @else
                                         <tr>
                                             <td class="text-center" colspan="{{7 + ($diff+1)}}">Tidak ada data</td>
                                         </tr>
-                                        @endforelse
+                                        @endif
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <td colspan="16" class="text-right">Total :</td>
-                                            <td>{{$collect_data_loader->sum()}}</td>
+                                            <td colspan="17" class="text-right">Total :</td>
+                                            <td>{{$totalData}}</td>
                                             <td></td>
                                         </tr>
                                     </tfoot>
@@ -166,10 +176,25 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="">Pilih Unit</label>
-                                        <select name="" id="" class="form-control select__unit" data-shift="{{$shift->name}}">
-                                            <option value=""></option>
+                                        <select name="" id="" class="form-control select__unit" data-shift="{{$shift->name}}" multiple>
                                             @foreach($setup->units ?? [] as $unit)
                                             <option>{{$unit->houler_id}}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="">Pilih Exca</label>
+                                        <select name="" id="" class="form-control select__loader" data-shift="{{$shift->name}}">
+                                            @php
+                                            $excas = $setup->units ?? [];
+                                            if(!empty($excas)){
+                                                $excas = $excas->groupBy('loader_id');
+                                            }
+                                            @endphp
+                                            @foreach($excas as $exca => $unit)
+                                            <option>{{$exca}}</option>
                                             @endforeach
                                         </select>
                                     </div>
@@ -249,30 +274,45 @@
 <script type="text/javascript" src="{{asset('/js/jszip.min.js') }}"></script>
 <script src="{{asset('js/laporan.js')}}"></script>
 <script src="{{asset('/js/Chart.bundle.min.js')}}" integrity="sha256-xKeoJ50pzbUGkpQxDYHD7o7hxe0LaOGeguUidbq6vis=" crossorigin="anonymous"></script>
+<script src="{{asset('/js/palette.js')}}"></script>
 <script>
     jQuery(document).ready(function(){
+        function createDataset(){
+
+        }
+        
         function makeChart(res){
             var name = 'grafik_shift_'+res.shift
-            console.log("TCL: makeChart -> name", name)
             var ctx = document.getElementById(name)
-            var data = {
-                labels: Object.keys(res.data),
-                datasets: [{
-                    data: Object.keys(res.data).map((clock) => res.data[clock].total_produksi),
+            var houlers = Object.keys(res.data)
+            console.log("TCL: colors -> houlers.length", houlers.length)
+            console.log("TCL: colors -> palette('tol', houlers.length)", palette('tol', houlers.length))
+            var colors = palette(['tol', 'qualitative'], houlers.length).map(function(hex) {
+                return '#' + hex ;
+            })
+            var datasets = houlers.map(function(houler_id, index){
+                return {
+                    label: houler_id,
+                    data: Object.keys(res.data[houler_id]).map((clock) => res.data[houler_id][clock].total_produksi),
                     borderWidth: 1,
-                    backgroundColor: 'rgba(52,144,220,0.9)',
-                }],
+                    backgroundColor: colors[index]
+                }
+            })
+
+            var data = {
+                labels: res.clocks,
+                datasets: datasets,
             }
 
             var options = {
                 legend: {
-                    display: false
+                    display: true
                 },
                 scales: {
                     yAxes: [{
                         ticks: {
                             beginAtZero: true
-                        }
+                        },
                     }]
                 }
             }
@@ -282,21 +322,20 @@
             }
 
             window['chart_'+name] = new Chart(ctx, {
-                type: 'bar',
+                type: 'line',
                 data: data,
                 options: options
             });
         }
         
-        function getData(houlerID, shift){
+        function getData(shift){
             var params = {};
-            if(houlerID){
-                params.houler_id = houlerID
-                params.shift = shift
+            if(shift){
+                params = getFilterByShift(shift)
             }
             $.ajax({
                 method: 'GET',
-                url: '_data',
+                url: '_grafik',
                 data: params,
                 success: function(response){
                     response.map(function(data){
@@ -308,16 +347,47 @@
 
         getData()
         
+        function getFilterByShift(shift){
+            var content = $('#grafik_'+shift)
+            return {
+                houler_id: content.find('.select__unit').val(),
+                loader_id: content.find('.select__loader').val(),
+                shift: shift
+            }
+        }
+        
         $('.select__unit').select2({
             width: '100%',
             minimumInputLength: -1,
             placeholder: 'Pilih Unit',
-            allowClear: true
+            allowClear: true,
+            multiple: true
+        })
+        
+        $('.select__loader').select2({
+            width: '100%',
+            minimumInputLength: -1,
+            placeholder: 'Pilih Exca',
+            allowClear: true,
         })
 
+        var temp_select_unit = [];
+        
         $('.select__unit').on('change', function(){
             var shift = $(this).data('shift')
-            getData($(this).val(), shift)
+            var value = $(this).val()
+
+            if(value.length == 0 && temp_select_unit.length == 0){
+                return;
+            }
+
+            getData(shift)
+            temp_select_unit = value
+        })
+        
+        $('.select__loader').on('change', function(){
+            var shift = $(this).data('shift')
+            getData(shift)
         })
         
         $('.has-problem').tooltip({title: 'asdasdas', placement:'right'})
@@ -350,26 +420,28 @@
             var _el = $(this)
             emptyState.show();
             detailProblem.hide();
-            setTimeout(() => {
-                $.ajax({
-                    method: 'GET',
-                    url: '_problems',
-                    data: {setup: _el.data('setup'), houler: _el.data('houler'), hour: _el.data('hour')},
-                    success: function(response){
-                        emptyState.hide()
-                        createContent(response)
-                    },
-                    error: function(response){
-                        emptyState.hide()
-                        console.log("TCL: response", response.responseJSON)
-                        
-                    }
-                })
-            }, 500);
+            $.ajax({
+                method: 'GET',
+                url: '_problems',
+                data: {setup: _el.data('setup'), unit_category: _el.data('type'), unit_id: _el.data('unit'), hour: _el.data('hour')},
+                success: function(response){
+                    emptyState.hide()
+                    createContent(response)
+                },
+                error: function(response){
+                    emptyState.hide()
+                    console.log("TCL: response", response.responseJSON)
+                    
+                }
+            })
         })
 
+        $('#filterDisposal').change(function(){
+            var disposalID = $(this).val()
+            window.location.href = "{{url()->current()}}?disposal="+ disposalID
+        })
     })
-</script>
+</script> 
 @endpush
 
 @endsection

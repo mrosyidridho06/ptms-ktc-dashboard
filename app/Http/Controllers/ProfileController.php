@@ -31,7 +31,7 @@ class ProfileController extends Controller
             'username' => $request->username
         ]);
 
-        if($request->has('password')){
+        if(!empty($request->password)){
             $user->password = $request->password;
         }
 

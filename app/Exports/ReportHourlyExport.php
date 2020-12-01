@@ -13,8 +13,10 @@ use \Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\RegistersEventListeners;
 use Maatwebsite\Excel\Events\AfterSheet;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
-class ReportHourlyExport implements FromQuery, WithMapping, WithHeadings, ShouldAutoSize, WithEvents
+class ReportHourlyExport implements FromQuery, WithMapping, WithHeadings, ShouldAutoSize, WithEvents, WithColumnFormatting
 {
     use Exportable, RegistersEventListeners;
 
@@ -47,7 +49,7 @@ class ReportHourlyExport implements FromQuery, WithMapping, WithHeadings, Should
             $report->houler_id,
             $report->driver,
             strtoupper($report->shift),
-            $report->time,
+            $report->time == 0 ? 24 : $report->time,
             $report->ritasi,
             $report->distance,
             $report->vessel,
@@ -92,5 +94,12 @@ class ReportHourlyExport implements FromQuery, WithMapping, WithHeadings, Should
                 $event->sheet->freezePane('A2');
             }
         );
+    }
+
+    public function columnFormats(): array
+    {
+        return [
+            'JAM' => 'NumberFormat::FORMAT_DATE_TIME3'
+        ];
     }
 }

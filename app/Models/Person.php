@@ -68,22 +68,21 @@ class Person extends Model implements SyncModel
 
     public function getPeriode()
     {
-        if($date = request()->query('date')){
-            $date = explode(' - ',$date);
-            return [
-                \Carbon\Carbon::parse($date[0]),
-                \Carbon\Carbon::parse($date[1]),
-            ];
-        }
-
-        return null;
+        $date = request()->query('date', now()->format('m/d/Y'));
+        return collect(explode(' - ',$date))->unique()->map(function($date){
+            return \Carbon\Carbon::createFromFormat('m/d/Y', $date);
+        });
     }
     
     public function totalRitasi()
     {
         $models = $this->haulMonitors($this->position);
         if($periode = $this->getPeriode()){
-            $models = $models->whereBetween('date_in_disposal', $periode);
+            if($periode->count() == 1){
+                $models = $models->whereDate('setup_date', $periode[0]);
+            }else{
+                $models = $models->whereBetween('setup_date', $periode);
+            }
         }
 
         return $models->count();
@@ -93,7 +92,11 @@ class Person extends Model implements SyncModel
     {
         $models = $this->haulMonitors($this->position);
         if($periode = $this->getPeriode()){
-            $models = $models->whereBetween('date_in_disposal', $periode);
+            if($periode->count() == 1){
+                $models = $models->whereDate('setup_date', $periode[0]);
+            }else{
+                $models = $models->whereBetween('setup_date', $periode);
+            }
         }
 
         return $models->sum('vessel');

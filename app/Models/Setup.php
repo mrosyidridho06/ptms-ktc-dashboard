@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use App\SyncModel;
 use App\SyncTrait;
+use Carbon\Carbon;
+use DB;
 
 class Setup extends Model implements SyncModel
 {
@@ -64,41 +66,59 @@ class Setup extends Model implements SyncModel
     {
         $date = now()->format('Y-m-d');
         $shift = strtolower(get_shift()->name);
-        return $query->whereRaw('(`date` != ?) OR (`date` = ? AND shift != ?)', [$date, $date, $shift]);
+        return $query->whereRaw('(`date` != ?) OR (`date` = ? AND shift != ?)', [$date, $date, $shift])->orderBy('date', 'desc');
     }
     
     public static function getLatestByShift($disposal)
     {
         $now = now()->format('H:i');
-        $shift = get_shift()->name;
+        $shift = get_shift();
         $date = now();
-        // $date = $shift == 'Night' ? now()->yesterday() : now();
+
+        if($shift->name == "Night"){
+            // dd($shift->start);
+            // dd(now()->parse($shift->end));
+            // dd($date->gte(now()->copy()->parse('00:00')));
+            if($date->gte(now()->copy()->parse('00:00')) && $date->lte(now()->parse($shift->end))){
+                $date = $date->yesterday();
+            }
+        }
+        
         $disposal_id = $disposal instanceof Disposal ? $disposal->id : $disposal;
         
         $cond = [
             'disposal_id' => $disposal_id,
-            'shift' => $shift,
+            'shift' => $shift->name,
             'date' => \Carbon\Carbon::parse($date->format('d-m-Y')),
         ];
+        
         // dd($cond);
+        // dd(self::where($cond)->first());
         
         return self::where($cond)->first();
     }
     
     public function createSync(array $attributes, bool $sync = true)
     {
-        $this->fill($attributes);
-        $this->date = now();
-        $this->save();
-
-        foreach($attributes['units'] as $unit){
-            $unit['setup_id'] = $this->id;
-            $setup_unit = new SetupUnit;
-            $setup_unit->createSync($unit);
+        DB::beginTransaction();
+        try {
+            $this->fill($attributes);
+            $this->date = now();
+            $this->save();
+    
+            foreach($attributes['units'] as $unit){
+                $unit['setup_id'] = $this->id;
+                $setup_unit = new SetupUnit;
+                $setup_unit->createSync($unit);
+            }
+            DB::commit();
+            return $this->synchronize();
+    
+            return $this;
+        } catch (\Throwable $th) {
+            DB::rollback();
+            throw $th;
         }
-        return $this->synchronize();
-
-        return $this;
     }
 
     public function updateSync(array $attributes, bool $sync = true){
@@ -127,7 +147,7 @@ class Setup extends Model implements SyncModel
         foreach($this->units as $unit){
             $driver = [
                 '_id' => $unit->driver_id,
-                'name' => $unit->driver->name
+                'name' => $unit->driver_id ? $unit->driver->name : null,
             ];
 
             $houler = [
@@ -194,12 +214,12 @@ class Setup extends Model implements SyncModel
 
     public function getTotalProduksiAttribute()
     {
-        return HaulMonitor::where('setup_id', $this->id)->sum('vessel');
+        return \DB::table('haul_monitors')->where('setup_id', $this->id)->sum('vessel');
     }
 
     public function getTotalRitasiAttribute()
     {
-        return HaulMonitor::where('setup_id', $this->id)->count('id');
+        return \DB::table('haul_monitors')->where('setup_id', $this->id)->count('id');
     }
 
     public function getTotalProduksi($time=null)
@@ -225,5 +245,10 @@ class Setup extends Model implements SyncModel
 
         return $query->count('id');
 
+    }
+
+    public function getLoaders()
+    {
+        return \DB::table('setup_units')->select('loader_id')->where('setup_id', $this->id)->groupBy('loader_id')->pluck('loader_id');
     }
 }

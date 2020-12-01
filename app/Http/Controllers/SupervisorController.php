@@ -45,6 +45,12 @@ class SupervisorController extends Controller
 
     public function destroy(Person $supervisor)
     {
+        if(\App\Models\HaulMonitor::where('supervisor_id', $supervisor->id)->exists()){
+            return response()->json([
+                'message' => 'Tidak bisa dihapus, data sudah terekord ke database'
+            ], 500);
+        }
+
         $supervisor->delete();
         return response()->json([
             'data' => $supervisor,

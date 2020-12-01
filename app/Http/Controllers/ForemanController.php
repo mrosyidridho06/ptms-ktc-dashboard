@@ -45,6 +45,11 @@ class ForemanController extends Controller
 
     public function destroy(Person $foreman)
     {
+        if(\App\Models\HaulMonitor::where('foreman_id', $foreman->id)->exists()){
+            return response()->json([
+                'message' => 'Tidak bisa dihapus, data sudah terekord ke database'
+            ], 500);
+        }
         $foreman->delete();
         return response()->json([
             'data' => $foreman,

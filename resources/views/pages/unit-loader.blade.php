@@ -26,7 +26,7 @@
                                 <th>ID EXC</th>
                                 <th>Brand</th>
                                 <th>Model</th>
-                                <th>#</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody> 
@@ -91,7 +91,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    {{-- <button class="btn btn-default" data-dismiss="modal">Tutup</button> --}}
+                    <a href="{{asset('format_import_unit_loader.xlsx')}}" class="btn btn-secondary"><i class="fa fa-download"></i> Download Format</a>
                     <button type="submit" class="btn btn-primary">Upload</button>
                 </div>
             </form>
@@ -238,6 +238,17 @@
                     modalCreate.find('input[name=brand]').val('')
                     modalCreate.find('input[name=model]').val('')
                     swal("Berhasil", response.message, "success");
+                },
+                error: function(error){
+                    if(error.status === 422){
+                        var errors = error.responseJSON.errors
+                        var messages = Object.keys(errors).map(function(attribute){
+                            return errors[attribute]
+                        })
+
+                        swal('Gagal', messages[0].join(''), 'error')
+                        
+                    }
                 }
             })
         }
@@ -280,6 +291,12 @@
                     modalDelete.modal('hide')
                     swal("Berhasil", response.message, "success");
                     window.dtTable.ajax.reload()                    
+                },
+                error: function(error){
+                    if(error.status == 500){
+                        swal('Gagal', 'Anda tidak dapat menghapus data yang menjadi rujukan data lain.', 'error')
+                        modalDelete.modal('hide')
+                    }
                 }
             })
         }

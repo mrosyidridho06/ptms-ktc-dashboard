@@ -12,6 +12,7 @@
             distance: $('#filterDistance').val(),
             loader_id: $('#filterLoader').val(),
             bcm: $('#filterBCM').val(),
+            operator_id: $('#filterOperator').val() 
         }
     }
     
@@ -165,6 +166,7 @@
                 url: '/haul-monitor/_index',
                 data: function(data){
                     data.filters = getFilterValue()
+                    data.report = true
                 },
                 dataSrc: function(response){
                     var aggr = response.aggr

@@ -52,6 +52,12 @@ class FrontLoadingController extends Controller
 
     public function destroy(FrontLoading $frontLoading)
     {
+        if(\App\Models\SetupUnit::where('front_loading_id', $frontLoading->id)->exists()){
+            return response()->json([
+                'message' => 'Tidak bisa dihapus, data sudah terekord ke database'
+            ], 500);
+        }
+        
         $frontLoading->deleteSync();
 
         return response()->json([
@@ -62,6 +68,6 @@ class FrontLoadingController extends Controller
 
     public function indexAPI(Request $request)
     {
-        return FrontLoading::where('disposal_id', $request->disposal_id)->get();
+        return FrontLoading::paginate();
     }
 }

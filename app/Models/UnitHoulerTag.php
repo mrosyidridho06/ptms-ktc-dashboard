@@ -11,7 +11,7 @@ class UnitHoulerTag extends Model
     ];
 
     public function setTagAttribute($tag){
-        $this->attributes['tag'] = strtolower($tag);
+        $this->attributes['tag'] = $tag ? strtolower($tag) : $tag;
     }
     
     public function createSync(array $attributes, bool $sync = true)

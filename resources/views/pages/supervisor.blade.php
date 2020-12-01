@@ -98,8 +98,8 @@
     
         function renderNameSupervisor(value, a, data){
             var btnAction = `<div class="float-right">
-                                    <button class="btn__show_edit btn btn-primary btn-sm" data-content='${JSON.stringify(data)}'  data-toggle="modal" data-target="#modal__edit"><i class="fa fa-edit"></i></button>
-                                    <button class="btn__show_delete btn btn-danger btn-sm"  data-content='${JSON.stringify(data)}' data-toggle="modal" data-target="#modal__delete"><i class="fa fa-trash"></i></button>
+                                    <button class="btn__show_edit btn btn-primary btn-sm" data-content='${JSON.stringify(data)}'  data-toggle="modal" data-target="#modal__edit"><i class="fa fa-edit"></i> Edit</button>
+                                    <button class="btn__show_delete btn btn-danger btn-sm"  data-content='${JSON.stringify(data)}' data-toggle="modal" data-target="#modal__delete"><i class="fa fa-trash"></i> Hapus</button>
                                 </div>`;
             return value + btnAction
         }

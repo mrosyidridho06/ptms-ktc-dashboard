@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use DB;
 
 class UnitHouler extends Model
 {
@@ -25,7 +26,7 @@ class UnitHouler extends Model
     
     public function problems($setup_id = null)
     {
-        $relations =  $this->belongsToMany(ProductivityProblem::class,'productivity_problem_houlers', 'houler_id', 'problem_id');
+        $relations =  $this->hasMany(ProductivityProblem::class, 'unit_id')->where('unit_category', 'houler');
         if($setup_id){
             $relations->where('setup_id', $setup_id);
         }
@@ -42,6 +43,11 @@ class UnitHouler extends Model
         return $this->tags()->exists();
     }
 
+    public function setupUnits()
+    {
+        return $this->hasMany(SetupUnit::class, 'houler_id');
+    }
+
     public function createSync(array $attributes, bool $sync = true)
     {
         $this->fill($attributes);
@@ -50,6 +56,7 @@ class UnitHouler extends Model
         if(!$model){
             $model = (new UnitModel('houler'))->createSync([
                 'name' => $attributes['model'],
+                'type' => 'houler'
             ]);
         }
 
@@ -62,9 +69,9 @@ class UnitHouler extends Model
     {
         $this->fill($attributes);
         if($this->model->name !== $attributes['model']){
-            $model = UnitModel::where('name', $attributes['model'])->first();
+            $model = UnitModel::where('name', $attributes['model'])->where('category', 'houler')->first();
             if(!$model){
-                $model = (new UnitModel('loader'))->createSync([
+                $model = (new UnitModel('houler'))->createSync([
                     'name' => $attributes['model'],
                 ]);
             }
@@ -77,7 +84,10 @@ class UnitHouler extends Model
 
     public function deleteSync(bool $sync = true)
     {
-        $this->delete();
+        $model = $this;
+        DB::transaction(function()use($model){
+            $model->delete();
+        });
         return $this;
     }
 
@@ -94,11 +104,13 @@ class UnitHouler extends Model
         }else {
             for ($i=0; $i < $this->maxTags ; $i++) { 
                 $houlerTag = UnitHoulerTag::where('houler_id', $this->id)->where('sequence', $i+1)->first();
-                $houlerTag->tag = ($tags[$i] ?? null) == '' ? null : $tags[$i];
-                if($target){
-                    $houlerTag->houler_id = $target;
+                if($houlerTag){
+                    $houlerTag->tag = ($tags[$i] ?? null) == '' ? null : $tags[$i];
+                    if($target){
+                        $houlerTag->houler_id = $target;
+                    }
+                    $houlerTag->save();
                 }
-                $houlerTag->save();
             }
         }
     }
@@ -106,5 +118,15 @@ class UnitHouler extends Model
     public function monitors()
     {
         return $this->hasMany(HaulMonitor::class, 'houler_id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+        static::deleting(function($model){
+            if($model->tags()->exists()){
+                $model->tags()->delete();
+            }
+        });
     }
 }

@@ -45,7 +45,7 @@ class ReportController extends Controller
 
     public function getDatatableHourly()
     {
-        $query = ReportHourly::filters(request()->filters);
+        $query = ReportHourly::filters(request()->filters)->orderBy('date_in_disposal')->orderBy('time');
         $datatable =  Datatables::of($query)->addIndexColumn();
         $queryDT = $datatable->getQuery();
         $additional = [
@@ -106,6 +106,7 @@ class ReportController extends Controller
     public function getDatatableTimesheet()
     {
 
+        // dd(request()->query('filters'));
         return Datatables::of(HaulMonitor::filters(request()->query('filters'))->orderBy('date_in_disposal', 'DESC'))
                          ->addIndexColumn()
                          ->addColumn('operator_name', function ($haul) {
@@ -131,6 +132,8 @@ class ReportController extends Controller
             $model = $model->where('name','like', '%'.$name.'%');
         }
 
+        // if()
+
         $persons = $model->get();
 
         return view('pages.report.summary', compact('persons'));
@@ -139,78 +142,5 @@ class ReportController extends Controller
     public function summaryExport()
     {
         return (new SummaryExport)->download('summary_'.now()->format('d-M-Y_H-i-s'). '.xlsx');        
-    }
-
-    public function daily()
-    {
-        $data = new TotalDailyProduction;
-        if($date = request()->query('date')){
-            $date = explode(' - ', $date);
-            $data = $data->whereBetween('date', [
-                \Carbon\Carbon::parse($date[0]),
-                \Carbon\Carbon::parse($date[1]),
-            ]);
-        }
-        
-        return view('pages.report.daily', [
-            'data' => $data->paginate(),
-            'disposals' => Disposal::all()
-        ]);
-    }
-
-    public function dailyDetail($date, $type_of_detail)
-    {
-        $setups = Setup::where('date', $date)->get();
-        $shifts = Shift::all();
-        return view('pages.report.daily-detail', compact('setups', 'shifts', 'date', 'type_of_detail'));
-    }
-
-    public function dailyProblem(Request $request, $data)
-    {
-        return UnitHouler::find($request->houler)->problems($request->setup, \Carbon\Carbon::parse($request->hour))->get();
-    }
-
-    public function dailyData(Request $request, $date)
-    {
-        $data = [];
-        $setups = Setup::where('date', $date)->get();
-        $index = 0;
-        $shifts  = Shift::all();
-
-        if($request->query('shift') && $request->houler_id){
-            $shifts = $shifts->where('name', ucwords($request->shift));
-        }
-        
-        foreach($shifts as $shift){
-            $setup = $setups->where('shift', strtolower($shift->name))->first();
-            $model = $setup;
-            $start = \Carbon\Carbon::parse($shift->start);
-            $end = \Carbon\Carbon::parse($shift->end);
-            $list_clocks = [];
-
-            if($start->gte($end)){
-                $end = $end->addDays();
-            }
-            $diff = $start->diffInHours($end);
-            $data[$index] = $setup ? $setup->toArray()  : ['shift' => strtolower($shift->name)];
-            if($houler_id = $request->query('houler_id')){
-                $model = $model ? $setup->units()->where('houler_id', $houler_id)->first() : $setup;
-            }
-
-            for ($i=0; $i<$diff; $i++) { 
-                $hour_awal = ($i == 0 ? $start : $start->addHours());
-
-                
-                $data[$index]['data'][$hour_awal->format('H:i')] = [
-                    'total_ritasi' => $model ? (int) $model->getTotalRitasi($hour_awal) : 0,
-                    'total_produksi' => $model ? (int) $model->getTotalProduksi($hour_awal) : 0
-                ];
-            }
-            // $dataset = $data[$index]['datasets'][];
-            // $dataset['label']
-            $index++;
-        }
-
-        return $data;
     }
 }

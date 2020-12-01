@@ -33,85 +33,39 @@
                         </div>
                         <br>
                         <button class="btn btn-primary" id="filterButton"><i class="fa fa-search"></i> Filter</button>
-                        {{-- <div class="float-right">
-                            <button class="btn btn-primary" data-target="#modal__create" data-toggle="modal"><i class="fa fa-plus"></i> Tambah Data</button>
-                            <br>
-                        </div> --}}
+                        <button class="btn btn-primary" id="exportButton"><i class="fa fa-download"></i> Export</button>
                         
 
                     </div>  
                     <br>
-                    <table class="table display compact table-striped table-bordered" id="table__productivityProblem">
-                        <thead class="thead-dark">
-                            <tr>
-                                <th>NO</th>
-                                <th>PROBLEM</th>
-                                <th>IN</th>
-                                <th>OUT</th>
-                                <th>SHIFT</th>
-                                <th>NOTE</th>
-                                <th>TANGGAL</th>
-                                <th>#</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        </tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="table display compact table-striped table-bordered" id="table__productivityProblem">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>NO</th>
+                                    <th>UNIT</th>
+                                    <th>DRIVER</th>
+                                    <th>PROBLEM</th>
+                                    <th>IN</th>
+                                    <th>OUT</th>
+                                    <th>HOURMETER</th>
+                                    <th>KILOMETER</th>
+                                    <th>LOKASI</th>
+                                    <th>SHIFT</th>
+                                    <th>KET</th>
+                                    <th>TANGGAL</th>
+                                    <th>#</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-<!-- Modal -->
-<div class="modal fade" id="modal__create" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="detailRitasiLabel">Tambah Data</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label for="">Problem</label>
-                    <select name="problem_id" class="form-control">
-                        @foreach($problems as $problem)
-                        <option value="{{$problem->id}}">{{$problem->name}}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="">Houler</label>
-                    <select name="houler_id" class="form-control">
-                        @foreach($houlers as $houler)
-                        <option value="{{$houler->id}}">{{$houler->id}}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="form-group row">
-                    <div class="col-md-6">
-                        <label for="">Jam Awal</label>
-                        <input type="text" name="hour_awal" class="form-control">
-                    </div>
-                    <div class="col-md-6">
-                        <label for="">Jam Akhir</label>
-                        <input type="text"  name="hour_akhir" class="form-control">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="">Catatan</label>
-                    <textarea class="form-control" name="note" id="" ></textarea>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-default" data-dismiss="modal">Tutup</button>
-                <button class="btn btn-primary" id="btn__create">Tambah</button>
-            </div>
-        </div>
-    </div>
-</div>
-
 
 @hasrole('ccr')
 <div class="modal fade" id="modal__edit" tabindex="-1">
@@ -134,22 +88,32 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="">Houler</label>
-                    <select name="houler_id" class="form-control">
-                        @foreach($houlers as $houler)
-                        <option value="{{$houler->id}}">{{$houler->id}}</option>
-                        @endforeach
-                    </select>
+                    <label for="">Unit</label>
+                    <input type="text" name="unit_id" id="" class="form-control" disabled>
                 </div>
                 <div class="form-group row">
                     <div class="col-md-6">
-                        <label for="">Jam Awal</label>
+                        <label for="">IN</label>
                         <input type="text" name="hour_awal" class="form-control">
                     </div>
                     <div class="col-md-6">
-                        <label for="">Jam Akhir</label>
+                        <label for="">OUT</label>
                         <input type="text"  name="hour_akhir" class="form-control">
                     </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-6">
+                        <label for="">Hourmeter</label>
+                        <input type="text" name="hourmeter" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="">Kilometer</label>
+                        <input type="text"  name="kilometer" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="">Lokasi</label>
+                    <input type="text" name="location" id="" class="form-control">
                 </div>
                 <div class="form-group">
                     <label for="">Catatan</label>
@@ -266,6 +230,7 @@
         var modalCreate = $('#modal__create')
         var modalDelete = $('#modal__delete')
         var filterButton = $('#filterButton')
+        var exportButton = $('#exportButton')
 
         function getFilterValue(){
             return {
@@ -313,7 +278,8 @@
         window.dtTableProductivity = $("#table__productivityProblem").DataTable({
             processing: true,
             serverSide: true,
-            scrollX: true,
+            scrollX : '100%',
+            scrollCollapse: true,
             ajax: {
                 url: window.location.pathname,
                 data: function(data){
@@ -323,9 +289,14 @@
             order: [[1, 'desc']],
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
-                { data: 'problem_name', name: 'problem_name'},
+                { data: 'unit_id', name: 'unit_id'},
+                { data: 'driver', name: 'driver', searchable: false},
+                { data: 'problem_name', name: 'problem_name', searchable: false},
                 { data: 'hour_awal', name: 'hour_awal'},
                 { data: 'hour_akhir', name: 'hour_akhir'},
+                { data: 'hourmeter', name: 'hourmeter'},
+                { data: 'kilometer', name: 'kilometer'},
+                { data: 'location', name: 'location'},
                 { data: 'shift', name: 'shift'},
                 { data: 'note', name: 'note'},
                 { data: 'date', name: 'date'},
@@ -335,11 +306,15 @@
             $('.btn_edit').click(function(){
                 var tr = $(this).closest('tr');
                 var data = window.dtTableProductivity.row(tr).data()
+                console.log("TCL: data", data)
                 modalEdit.find('input[name=id]').val(data.id)
                 modalEdit.find('select[name=problem_id]').val(data.problem_id).trigger('change')
-                modalEdit.find('select[name=houler_id]').val(data.houler_id).trigger('change')
+                modalEdit.find('input[name=unit_id]').val(data.unit_id)
                 modalEdit.find('input[name=hour_awal]').val(data.hour_awal)
                 modalEdit.find('input[name=hour_akhir]').val(data.hour_akhir)
+                modalEdit.find('input[name=hourmeter]').val(data.hourmeter)
+                modalEdit.find('input[name=kilometer]').val(data.kilometer)
+                modalEdit.find('input[name=location]').val(data.location)
                 modalEdit.find('textarea[name=note]').val(data.note)
             })
 
@@ -363,10 +338,13 @@
         
         function getAttribute(modal){
             return {
+                problem_id: modal.find('select[name=problem_id]').val(),
+                unit_id: modal.find('input[name=unit_id]').val(),
                 hour_awal: modal.find('input[name=hour_awal]').val(),
                 hour_akhir: modal.find('input[name=hour_akhir]').val(),
-                houler_id: modal.find('select[name=houler_id]').val(),
-                problem_id: modal.find('select[name=problem_id]').val(),
+                hourmeter: modal.find('input[name=hourmeter]').val(),
+                kilometer: modal.find('input[name=kilometer]').val(),
+                location: modal.find('input[name=location]').val(),
                 note: modal.find('textarea[name=note]').val(),
             }
         }
@@ -381,7 +359,7 @@
                     window.location.reload()
                 },
                 error: function(response){
-                    console.log("TCL: response", response.responseJSON)
+                    console.error("TCL: response", response.responseJSON)
                     if(typeof response.responseJSON.message == 'string'){
                         swal('Gagal', response.responseJSON.message, 'error')
                     }else{
@@ -403,7 +381,6 @@
                     dtTableProductivity.ajax.reload()
                 },
                 error: function(response){
-                    console.log("TCL: response", response.responseJSON)
                     if(typeof response.responseJSON.message == 'string'){
                         swal('Gagal', response.responseJSON.message, 'error')
                     }else{
@@ -412,23 +389,27 @@
                 }
             })
 
-            $('#btn__delete').click(function(){
-                var id = modalDelete.find('input[name=id]').val()
-                console.log("TCL: id", id)
-                $.ajax({
-                    url: window.location.pathname + '/' + id,
-                    method: 'DELETE',
-                    success: function(response){
-                        swal('Berhasil', response.message, 'success')
-                        modalDelete.modal('hide')
-                        dtTableProductivity.ajax.reload()
-                    },
-                    error: function(response){
-                        console.log("TCL: response", response)
-                        swal('Gagal', response.responseJSON.message, 'error')                        
-                    }
-                })
+        })
+        $('#btn__delete').click(function(){
+            var id = modalDelete.find('input[name=id]').val()
+            $.ajax({
+                url: window.location.pathname + '/' + id,
+                method: 'DELETE',
+                success: function(response){
+                    swal('Berhasil', response.message, 'success')
+                    modalDelete.modal('hide')
+                    dtTableProductivity.ajax.reload()
+                },
+                error: function(response){
+                    console.error("TCL: response", response)
+                    swal('Gagal', response.responseJSON.message, 'error')                        
+                }
             })
+        })
+        exportButton.click(function(){
+            var filter = getFilterValue()
+            var url = window.location.pathname + '?export=true&date=' + filter.date + '&shift=' + filter.shift
+            window.location.replace(url)
         })
     })
 </script>

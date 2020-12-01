@@ -15,6 +15,7 @@ use App\Models\Setup;
 use App\Models\SetupUnit;
 use App\Models\Problem;
 use App\Models\ProductivityProblem;
+use App\Models\FrontLoading;
 
 class HaulController extends Controller
 {
@@ -25,24 +26,22 @@ class HaulController extends Controller
      */
     public function index(Request $request)
     {
-        $setups = Setup::getLatestByDate()->paginate();
+        $setups = Setup::getLatestByDate()->paginate(10);
 
         return view('pages.haul-monitor.index', [
             'disposals' => Disposal::all(),
-            'selected_disposal' => $request->disposal ? Disposal::find($request->disposal) : Disposal::first(),
             'setups' => $setups
         ]);
     }
 
     public function monitor(Request $request, $disposal)
     {
+        $setup = Setup::getLatestByShift($disposal);
         if($request->ajax()){
-            return $this->getDatatable();
+            return $this->getDatatable($request, $setup);
         }
 
-        $setup = Setup::getLatest($disposal)->first();
-        // $setup = Setup::getLatestByShift($disposal);
-        
+        // $setup = Setup::getLatest($disposal)->first();
         if(!$setup){
             if(auth()->user()->hasRole('manager')){
                 return redirect()->route('haul-monitor.setup-not-found', $disposal);
@@ -52,6 +51,7 @@ class HaulController extends Controller
         }
 
         return view('pages.haul-monitor.monitor', [
+            'disposal' => $disposal,
             'disposals' => Disposal::all(),
             'selected_disposal' => $request->disposal ? Disposal::find($request->disposal) : Disposal::first(),
             'setup' => $setup,
@@ -61,16 +61,17 @@ class HaulController extends Controller
     
     public function indexSetup(Disposal $disposal)
     {
+        if(Setup::getLatestByShift($disposal)){
+            return redirect()->route('haul-monitor.monitor', $disposal->id);
+        }
+
         $houlers = UnitHouler::has('tags')->get();
         $supervisors = Person::position('supervisor')->get();
         $foremans = Person::position('foreman')->get();
         $latest = Setup::getLatest($disposal)->first();
         $checkFrontLoading = \App\Models\FrontLoading::where('disposal_id', $disposal->id)->count();
         
-        if(Setup::getLatestByShift($disposal)){
-            return redirect()->route('haul-monitor.monitor', $disposal->id);
-        }
-
+        
         return view('pages.haul-monitor.setup', compact('disposal', 'houlers', 'supervisors', 'foremans', 'latest', 'checkFrontLoading'));
     }
 
@@ -99,12 +100,35 @@ class HaulController extends Controller
             return response()->json($validate, 422);
         }
         
+
+        if($request->check == "true"){
+            $totalUnitTag = UnitHouler::has('tags')->count();
+            $result = $totalUnitTag - count($request->units);
+            
+            if($result !== 0){
+                return response()->json([
+                    'check' => true,
+                    'message' => "Ada {$result} unit yang belum ditambahkan, Anda yakin akan melanjutkan ?"
+                ]);
+            }
+        }
+        
+        $setup = Setup::whereDate('date', now()->format('Y-m-d'))
+                      ->where('disposal_id', $request->disposal_id)
+                      ->where('shift', strtolower($request->shift));
+
+        if($setup->exists()){
+            return response()->json([
+                'message' => 'Tidak bisa setup lagi, sudah disetup!, Silahkan buka kembali halaman monitor'
+            ], 422);
+        }
+        
         $setup = new Setup;
         $setup->createSync($request->all());
 
         return response()->json([
             'data' => $request->all(),
-            // 'data' => $setup,
+            'check' => false,
             'message' => 'Berhasil disetup'
         ]);
     }
@@ -125,21 +149,30 @@ class HaulController extends Controller
         ], 200);
     }
     
-    public function detailSetup($disposal, $setup_id)
+    public function detailSetup(Request $request, $disposal, $setup_id)
     {
         $setup = Setup::with('units')->where('id', $setup_id)->first();
 
-        if(request()->ajax()){
+        if($request->ajax()){
+            if($request->has('datatable')){
+                return $this->getDatatable($request, $setup);
+            }
             return $setup;
         }
 
-        return view('pages.haul-monitor.setup-detail', compact('setup'));
+
+        return view('pages.haul-monitor.setup-detail', [
+            'disposal' => $disposal,
+            'selected_disposal' => $request->disposal ? Disposal::find($request->disposal) : Disposal::first(),
+            'setup' => $setup,
+            'houlers' => UnitHouler::has('tags')->get()
+        ]);
     }
 
     public function latestSetup($disposal)
     {
         return Setup::with(['units' => function($unit){
-            $unit->with('houler');
+            $unit->with('houler')->where('status', 1);
         }])->getLatest($disposal)->first();
     }
 
@@ -147,7 +180,7 @@ class HaulController extends Controller
     {
         $fails_require = [];
         $fails_unit_require = [];
-        $fails_drivers = [];
+        // $fails_drivers = [];
         $fails_operators = [];
         $message = [];
         $status = 1;
@@ -178,7 +211,7 @@ class HaulController extends Controller
             $fails_drivers = collect($request->units)->where('is_transfer', 0)->duplicates('driver_id')->toArray();
             // return ['status' => 0, 'message' => $fails_drivers];
             $unit_require = [
-                'driver_id' => 'Driver',
+                // 'driver_id' => 'Driver',
                 'loader_id' => 'Unit Loader',
                 'operator_id' => 'Operator',
                 'front_loading_id' => 'Front Loading'
@@ -238,35 +271,14 @@ class HaulController extends Controller
         $problems = \App\Models\Problem::all();
         $setup = $setup_id;
         $setupunit = $setup->units()->where('houler_id', $request->get('houler'))->first();
-        return view('pages.haul-monitor.add-problem', compact('disposal', 'setup' ,'units', 'problems', 'setupunit'));
+        $loaders = $setup->getLoaders();
+        return view('pages.haul-monitor.add-problem', compact('disposal', 'setup' ,'units', 'problems', 'setupunit', 'loaders'));
     }
     
     public function storeProblem(Disposal $disposal, Setup $setup_id, Request $request)
     {
-        $setup = $setup_id;
         $problem = new ProductivityProblem;
-        $problem->hour_awal = $request->hour_awal;
-        $problem->hour_akhir = $request->hour_akhir;
-        $problem->problem_id = $request->problem_id;
-        $problem->note = $request->note;
-        $problem->setup_unit_id = $request->setup_unit_id;
-        $problem->setup_id = $setup_id->id;
-        $problem->hourmeter = $request->hourmeter;
-        $problem->kilometer = $request->kilometer;
-        $problem->location = $request->location;
-        $problem->is_all_unit = $request->unit_houler == 'all';
-        $problem->save();
-        if($request->unit_houler == 'all'){
-            $problem->houlers()->sync($setup->units->map(function($setupunit){return $setupunit->houler;}));
-        }else{
-            $houler = UnitHouler::find($request->unit_houler);
-            $problem->houlers()->sync($houler);
-        }
-
-        if(isset($request->move_houler)){
-            $setupunit = SetupUnit::find($request->setup_unit_id);
-            $setupunit->transferDriverToOtherHouler($request->move_houler);
-        }
+        $problem->addProblem($request, $setup_id);
 
         return response()->json([
             'message' => 'Berhasil ditambahkan'
@@ -275,17 +287,8 @@ class HaulController extends Controller
 
     public function updateProblem(Disposal $disposal, Setup $setup_id, ProductivityProblem $problem, Request $request)
     {
-        $problem->hour_awal = $request->hour_awal;
-        $problem->hour_akhir = $request->hour_akhir;
-        $problem->problem_id = $request->problem_id;
-        $problem->note = $request->note;
-        $problem->setup_unit_id = $request->setup_unit_id;
-        $problem->setup_id = $setup_id->id;
-        $problem->hourmeter = $request->hourmeter;
-        $problem->kilometer = $request->kilometer;
-        $problem->location = $request->location;
-        $problem->is_all_unit = $request->unit_houler == 'all';
-        $problem->save();
+        $problem->updateProblem($request, $setup_id);
+
         return response()->json([
             'message' => 'Berhasil diperbarui'
         ]);
@@ -307,14 +310,24 @@ class HaulController extends Controller
         ]);
     }
     
-    public function getDatatable()
+    public function getDatatable($request,$setup = null, $shift = null)
     {
+        $date = $setup->date ?? now();
         $selected_disposal= request()->disposal ? Disposal::find(request()->disposal) : Disposal::first();
-        
+        if(request()->query('report')){
+            $query = new HaulMonitorView;
+        }else{
+            $query = HaulMonitorView::where('setup_id', $setup->id);
+        }
+
         if(request()->has('filters')){
-            $query = HaulMonitorView::filters(request()->query('filters'))->orderBy('date_in_disposal', 'DESC');
+            $query = $query->filters(request()->query('filters'))->orderBy('date_in_disposal', 'DESC');
         }else {
-            $query = HaulMonitorView::where('disposal_id', $selected_disposal->id)->whereDate('date_in_disposal', now())->orderBy('time', 'DESC');
+            $query = $query->where('disposal_id', $selected_disposal->id)->orderBy('date_in_disposal', 'DESC')->orderBy('time', 'DESC');
+        }
+
+        if($shift){
+            $query->where('shift', $shift);
         }
 
         $datatable = Datatables::of($query)->addIndexColumn();
@@ -343,5 +356,85 @@ class HaulController extends Controller
                 'loaded' => $data->sum('loaded')
             ],
         ]);
+    }
+
+    public function updateAPI(Request $request)
+    {
+        $rules = array_fill_keys(['distance', 'frontLoading', 'loader', 'operator', 'vessel','distance'], 'required');
+        $validator = \Validator::make($request->all(), $rules);
+        $response_error = response()->json(['message' => 'Silahkan isi inputan yang tersedia'], 422);
+        if($validator->fails()){
+            return $response_error;
+        }
+
+        $monitors = HaulMonitor::where('setup_id', $request->setup_id);
+        $front_loading = FrontLoading::find($request->frontLoading);
+        $attributes = [
+            'pit' => $front_loading->pit,
+            'blok' => $front_loading->blok,
+            'distance' => $request->distance,
+            'loader_id' => $request->loader,
+            'operator_id' => $request->operator,
+            'vessel' => $request->vessel
+        ];
+
+        if(!(int )$request->all_unit){
+            if(count($request->houler) <= 1 && empty($request->driver)){
+                return $response_error;
+            }
+
+            if(count($request->houler) == 1){
+                $attributes['driver_id'] = $request->driver;
+            }
+            
+            $monitors = $monitors->where(function($model)use($request){
+                foreach($request->houler as $houler){
+                    $model->orWhere('houler_id', $request->houler);
+                }
+            });
+        }
+        
+        
+        if($request->hour_awal || $request->hour_akhir){
+            $shift = get_shift();
+            try {
+                $range_times = [Carbon::parse($shift->start), Carbon::parse($shift->end)];
+
+                if($request->hour_awal){
+                    $range_times[0] = Carbon::parse($request->hour_awal);
+                }
+
+                if($request->hour_akhir){
+                    $range_times[1] = Carbon::parse($request->hour_akhir);
+                }
+
+            } catch (\Throwable $th) {
+                return response()->json([
+                    'message' => 'Format Jam Salah!'
+                ], 422);
+            }
+
+            // if($shift->name == 'Day'){
+                $monitors = $monitors->whereBetween('time', $range_times);
+            // }else{
+            //     $monitors = $monitors->where(function($query){
+            //         $soreKeMalam = [
+            //             Carbon::parse($request->hour_awal),
+            //             Carbon::parse('12:00')
+            //         ];
+
+            //         $malamKePagi = [
+            //             Carbon::parse('01:00'),
+            //             Carbon::parse($request->hour_akhir)
+            //         ];
+
+            //         $query->whereBetween('time', $soreKeMalam)->orWhereBetween('time', $malamKePagi);
+            //     });
+            // }
+        }
+
+        $monitors->update($attributes);
+
+        return response()->json(['message' => $monitors->count() . ' data berhasil diedit !'], 200);
     }
 }

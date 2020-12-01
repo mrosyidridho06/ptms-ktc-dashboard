@@ -30,43 +30,50 @@
             List Setup
         </div>
         <div class="card-body">
-            <table class="table table-sm">
-                <thead class="thead-dark">
-                    <tr>
-                        <th>No</th>
-                        <th>Disposal</th>
-                        <th>Shift</th>
-                        <th>Supervisor</th>
-                        <th>Foreman</th>
-                        <th>Total Unit</th>
-                        <th>Date</th>
-                        <th>#</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($setups as $index => $setup)
-                    <tr>
-                        <td>{{$setups->firstItem() + $index}}</td>
-                        <td>{{$setup->disposal->name}}</td>
-                        <td>{{$setup->shift}}</td>
-                        <td>{{$setup->supervisor->name}}</td>
-                        <td>{{$setup->foreman->name}}</td>
-                        <td>{{$setup->units()->count()}}</td>
-                        <td>{{$setup->date}}</td>
-                        <td>
-                            <a href="{{route('haul-monitor.setup.detail', ['disposal' => $setup->disposal_id, 'setup_id' => $setup->id])}}" class="btn btn-sm btn-primary">
-                                Lihat Detail
-                            </a>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="6" class="text-center">Tidak ada data</td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>No</th>
+                            <th>Disposal</th>
+                            <th>Shift</th>
+                            <th>Supervisor</th>
+                            <th>Foreman</th>
+                            <th>Total Unit</th>
+                            <th>Date</th>
+                            <th>#</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($setups as $index => $setup)
+                        <tr>
+                            <td>{{$setups->firstItem() + $index}}</td>
+                            <td>{{$setup->disposal->name}}</td>
+                            <td>{{$setup->shift}}</td>
+                            <td>{{$setup->supervisor->name}}</td>
+                            <td>{{$setup->foreman->name}}</td>
+                            <td>{{$setup->units()->count()}}</td>
+                            <td>{{$setup->date}}</td>
+                            <td>
+                                <a href="{{route('haul-monitor.setup.detail', ['disposal' => $setup->disposal_id, 'setup_id' => $setup->id])}}" class="btn btn-sm btn-primary">
+                                    Lihat Detail
+                                </a>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="6" class="text-center">Tidak ada data</td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+                <div class="d-flex">
+                    <div class="mx-auto">
+                        {{$setups->links('pagination::bootstrap-4')}}
+                    </div>
+                </div>
+            </div>
+            </div>
     </div>
 </div>
 
