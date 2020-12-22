@@ -111,8 +111,8 @@ class ProductivityProblem extends Model
                 $problem->unit_operator_id = $setupunit->operator_id;
             }
 
-            $problem->setup_unit_id = $request->setup_unit_id;
-            $problem->unit_category = $request->unit_category;
+            $problem->setup_unit_id = $request->setup_unit_id ?? $problem->setup_unit_id;
+            $problem->unit_category = $request->unit_category ?? $problem->unit_category;
             $problem->unit_id = $request->unit_id;
         }
         $problem->save();
