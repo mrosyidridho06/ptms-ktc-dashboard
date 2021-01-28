@@ -60,7 +60,7 @@ return [
             'engine' => null,
             'modes' => [
                 'ERROR_FOR_DIVISION_BY_ZERO',
-                'NO_AUTO_CREATE_USER',
+                // 'NO_AUTO_CREATE_USER',
             ],
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),

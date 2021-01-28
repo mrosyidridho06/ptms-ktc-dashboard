@@ -21,6 +21,9 @@ Route::get('password/reset/{token}', 'Auth\ForgotPasswordController@showResetFor
 
 Route::middleware('auth')->group(function(){
     Route::get('/', 'HomeController@dashboard')->name('home');
+    // Route::get('/info', function(){
+    //     phpinfo();
+    // });
     
     Route::get('/profil', 'ProfileController@index')->name('profile');
     Route::post('/profil', 'ProfileController@save');
