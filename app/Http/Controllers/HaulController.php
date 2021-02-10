@@ -208,8 +208,8 @@ class HaulController extends Controller
 
         
         if($request->has('units')){
-            // $fails_drivers = collect($request->units)->where('is_transfer', 0)->duplicates('driver_id')->toArray();
-            return ['status' => 0, 'message' => $fails_drivers];
+            $fails_drivers = collect($request->units)->where('is_transfer', 0)->duplicates('driver_id')->toArray();
+            // return ['status' => 0, 'message' => $fails_drivers];
             $unit_require = [
                 // 'driver_id' => 'Driver',
                 'loader_id' => 'Unit Loader',
