@@ -133,8 +133,8 @@ class SetupUnit extends Model
 
         if(empty($currentSetup)){
             $houler = UnitHouler::find($tujuan);
-            $setupunit->hourmeter_awal = $houler->hourmeter;
-            $setupunit->kilometer_awal = $houler->kilometer;
+            $setupunit->hourmeter_awal = $houler->hourmeter ?? 0;
+            $setupunit->kilometer_awal = $houler->kilometer ?? 0;
             $setupunit->houler_id = $tujuan;
         }else{
             $setupunit->driver_id = $this->driver_id;

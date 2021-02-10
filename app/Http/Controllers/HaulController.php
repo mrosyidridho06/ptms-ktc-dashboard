@@ -180,7 +180,7 @@ class HaulController extends Controller
     {
         $fails_require = [];
         $fails_unit_require = [];
-        // $fails_drivers = [];
+        $fails_drivers = [];
         $fails_operators = [];
         $message = [];
         $status = 1;
@@ -208,8 +208,8 @@ class HaulController extends Controller
 
         
         if($request->has('units')){
-            $fails_drivers = collect($request->units)->where('is_transfer', 0)->duplicates('driver_id')->toArray();
-            // return ['status' => 0, 'message' => $fails_drivers];
+            // $fails_drivers = collect($request->units)->where('is_transfer', 0)->duplicates('driver_id')->toArray();
+            return ['status' => 0, 'message' => $fails_drivers];
             $unit_require = [
                 // 'driver_id' => 'Driver',
                 'loader_id' => 'Unit Loader',
@@ -370,8 +370,8 @@ class HaulController extends Controller
         $monitors = HaulMonitor::where('setup_id', $request->setup_id);
         $front_loading = FrontLoading::find($request->frontLoading);
         $attributes = [
-            'pit' => $front_loading->pit,
-            'blok' => $front_loading->blok,
+            'pit' => (string) $front_loading->pit,
+            'blok' => (string) $front_loading->blok,
             'distance' => $request->distance,
             'loader_id' => $request->loader,
             'operator_id' => $request->operator,
@@ -433,8 +433,8 @@ class HaulController extends Controller
             // }
         }
 
-        $monitors->update($attributes);
+        $updated = $monitors->update($attributes);
 
-        return response()->json(['message' => $monitors->count() . ' data berhasil diedit !'], 200);
+        return response()->json(['message' => $updated . ' data berhasil diedit !'], 200);
     }
 }
