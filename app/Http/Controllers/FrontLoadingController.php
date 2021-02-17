@@ -22,9 +22,8 @@ class FrontLoadingController extends Controller
 
     public function store(Request $request)
     {
-        // $condBlok = ['pit' => $request->pit, 'blok' => $request->blok, 'disposal_id' => $request->disposal_id];
-        $cond = ['pit' => $request->pit, 'distance' => $request->distance, 'disposal_id' => $request->disposal_id];
-        $check = FrontLoading::where($cond)->count();
+        $condBlok = ['pit' => $request->pit, 'blok' => $request->blok, 'distance' => $request->distance, 'disposal_id' => $request->disposal_id];
+        $check = FrontLoading::where($condBlok)->count();
 
         if($check){
             return response()->json([
