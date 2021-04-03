@@ -59,7 +59,27 @@ class CreateReportHourlyViews extends Migration
                 GROUP BY 
                     houler_id,
                     HOUR(`time`),
-                    date_in_disposal
+                    date_in_disposal,
+                    haulmonitor.id,
+                    supervisor,
+                    foreman,
+                    pit,
+                    blok,
+                    disposal_id,
+                    disposal,
+                    loader_model,
+                    loader_id,
+                    operator_id,
+                    operator,
+                    houler_model,
+                    driver_id,
+                    driver,
+                    shift,
+                    distance,
+                    vessel,
+                    setup_date,
+                    haulmonitor.created_at,
+                    haulmonitor.updated_at
             )
         ");
 
