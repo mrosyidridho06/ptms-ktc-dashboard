@@ -21,7 +21,6 @@ class CreateReportHourlyViews extends Migration
             CREATE OR REPLACE VIEW views_report_hourly AS
             (
                 SELECT
-                    haulmonitor.id,
                     supervisor.name as supervisor,
                     foreman.name as foreman,
                     pit,
@@ -39,13 +38,11 @@ class CreateReportHourlyViews extends Migration
                     shift,
                     HOUR(`time`) as time,
                     date_in_disposal,
+                    setup_date,
                     distance,
                     COUNT(haulmonitor.id) as ritasi,
                     vessel,
-                    (COUNT(haulmonitor.id) * vessel) as bcm,
-                    setup_date,
-                    haulmonitor.created_at,
-                    haulmonitor.updated_at
+                    (COUNT(haulmonitor.id) * vessel) as bcm
                 FROM `app_haul_monitors` haulmonitor
                 JOIN `app_persons` supervisor ON supervisor.id = supervisor_id
                 JOIN `app_persons` foreman ON foreman.id = foreman_id
@@ -58,11 +55,11 @@ class CreateReportHourlyViews extends Migration
                 JOIN `app_unit_models` houler_model ON houler_model.id = houler.model_id
                 GROUP BY 
                     houler_id,
-                    HOUR(`time`),
+                    setup_date,
                     date_in_disposal,
-                    haulmonitor.id,
+                    time,
                     supervisor,
-                    foreman,
+                    foreman,)
                     pit,
                     blok,
                     disposal_id,
@@ -76,13 +73,16 @@ class CreateReportHourlyViews extends Migration
                     driver,
                     shift,
                     distance,
-                    vessel,
-                    setup_date,
-                    haulmonitor.created_at,
-                    haulmonitor.updated_at
+                    vessel
             )
         ");
-
+                    // haulmonitor.created_at,
+                    // haulmonitor.updated_at
+                    // haulmonitor.id,
+                    // ,
+                    // haulmonitor.id,
+                    // haulmonitor.created_at,
+                    // haulmonitor.updated_at
         config()->set('database.connections.mysql.strict', true);
         \DB::reconnect();
     }
