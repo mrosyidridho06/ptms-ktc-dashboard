@@ -55,11 +55,11 @@ class CreateReportHourlyViews extends Migration
                 JOIN `app_unit_models` houler_model ON houler_model.id = houler.model_id
                 GROUP BY 
                     houler_id,
-                    setup_date,
+                    HOUR(`time`),
                     date_in_disposal,
-                    time,
+                    setup_date,
                     supervisor,
-                    foreman,)
+                    foreman,
                     pit,
                     blok,
                     disposal_id,
