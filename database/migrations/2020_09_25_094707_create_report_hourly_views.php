@@ -21,6 +21,7 @@ class CreateReportHourlyViews extends Migration
             CREATE OR REPLACE VIEW views_report_hourly AS
             (
                 SELECT
+                    haulmonitor.id,
                     supervisor.name as supervisor,
                     foreman.name as foreman,
                     pit,
@@ -78,7 +79,6 @@ class CreateReportHourlyViews extends Migration
         ");
                     // haulmonitor.created_at,
                     // haulmonitor.updated_at
-                    // haulmonitor.id,
                     // ,
                     // haulmonitor.id,
                     // haulmonitor.created_at,
