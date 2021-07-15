@@ -437,6 +437,8 @@
                 changeValueSelect2($(this).closest('tr').find('select[name=front_loading_id]'), {id: frontLoading.val(), text: frontLoading.first().find(':selected').text()})
                 $(this).closest('tr').find('input[name=loader_hourmeter_awal]').val(loaderHmAwal.val()).trigger('change')
                 $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').val(loaderHmAkhir.val()).trigger('change')
+                $(this).closest('tr').find('input[name=loader_hourmeter_awal]').prop('disabled', true)
+                $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').prop('disabled', true)
             } else {
                 $(this).closest('tr').find('input[name=loader_hourmeter_awal]').prop('disabled', false)
                 $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').prop('disabled', false)
