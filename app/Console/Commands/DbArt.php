@@ -70,6 +70,7 @@ class DbArt extends Command
         config()->set('database.connections.mysql.strict', true);
         \DB::reconnect();
     }
+
     protected function monitor()
     {
         $query = "
@@ -116,6 +117,7 @@ class DbArt extends Command
         $this->executeQuery($query);
         $this->info('views_haul_monitors recreated');
     }
+
     protected function hourly()
     {
         $query = "
@@ -180,6 +182,7 @@ class DbArt extends Command
         $this->executeQuery($query);
         $this->info('views_report_hourly recreated');
     }
+
     protected function tdp()
     {
         $query = "
@@ -200,6 +203,7 @@ class DbArt extends Command
         $this->executeQuery($query);
         $this->info('views_total_daily_production recreated');
     }
+
     protected function hm()
     {
         $query = "
@@ -208,27 +212,50 @@ class DbArt extends Command
                 SELECT 
                     setup.`date` as setup_date, 
                     setup.shift,
-                    CASE 
-                        WHEN person.position = 'driver' THEN houler_id
-                        ELSE loader_id
-                    END as unit_id,
+                    houler_id as unit_id,
                     person.employee_id,
                     person.name as employee_name,
-                    CASE 
-                        WHEN person.position = 'driver' THEN hourmeter_awal
-                        ELSE loader_hourmeter_awal
-                    END as hm_start,
-                    CASE 
-                        WHEN person.position = 'driver' THEN hourmeter_akhir
-                        ELSE loader_hourmeter_akhir
-                    END as hm_finish
+                    hourmeter_awal as hm_start,
+                    hourmeter_akhir as hm_finish
                 FROM `app_setup_units` setup_unit 
                 LEFT JOIN `app_setups` setup ON setup.id = setup_unit.setup_id
-                LEFT JOIN `app_persons` person ON setup_unit.operator_id = person.id OR setup_unit.driver_id = person.id
+                LEFT JOIN `app_persons` person ON setup_unit.driver_id = person.id    
+                UNION SELECT
+                setup.`date` as setup_date, 
+                    setup.shift,
+                    loader_id as unit_id,
+                    person.employee_id,
+                    person.name as employee_name,
+                    loader_hourmeter_awal as hm_start,
+                    loader_hourmeter_akhir as hm_finish
+                FROM `app_setup_units` setup_unit
+                LEFT JOIN `app_setups` setup ON setup.id = setup_unit.setup_id
+                LEFT JOIN `app_persons` person ON setup_unit.operator_id = person.id
                 GROUP BY `setup_date`, shift, unit_id, employee_id, employee_name, hm_start, hm_finish
 
             )
         ";
+        // SELECT 
+        //     setup.`date` as setup_date, 
+        //     setup.shift,
+        //     CASE 
+        //         WHEN person.position = 'driver' THEN houler_id
+        //         ELSE loader_id
+        //     END as unit_id,
+        //     person.employee_id,
+        //     person.name as employee_name,
+        //     CASE 
+        //         WHEN person.position = 'driver' THEN hourmeter_awal
+        //         ELSE loader_hourmeter_awal
+        //     END as hm_start,
+        //     CASE 
+        //         WHEN person.position = 'driver' THEN hourmeter_akhir
+        //         ELSE loader_hourmeter_akhir
+        //     END as hm_finish
+        // FROM `app_setup_units` setup_unit 
+        // LEFT JOIN `app_setups` setup ON setup.id = setup_unit.setup_id
+        // LEFT JOIN `app_persons` person ON setup_unit.operator_id = person.id OR setup_unit.driver_id = person.id
+        // GROUP BY `setup_date`, shift, unit_id, employee_id, employee_name, hm_start, hm_finish
         // houler_id as unit_id, case is more general in dbs than if
         // possible bugs: if driver changed to operator in persons table, if one loader operated by more than one person
         // these bugs are possibly user's manual data insert/edit to db cause dashboard doesnt support said features

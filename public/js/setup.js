@@ -288,9 +288,9 @@
                 allowClear: true,
                 minimumInputLength: -1,
                 placeholder:'Pilih Driver',
-                params: {
-                    position: 'driver'
-                },
+                // params: {
+                //     position: 'driver'
+                // },
                 result: function (item) {
                     return Object.assign(item, {
                         id: item.id,
@@ -304,9 +304,9 @@
                 // width: '100%',
                 allowClear: true,
                 placeholder:'Pilih Operator',
-                params: {
-                    position: 'operator'
-                },
+                // params: {
+                //     position: 'operator'
+                // },
                 result: function (item) {
                     return Object.assign(item, {
                         id: item.id,
