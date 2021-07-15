@@ -192,10 +192,10 @@
             var previous = getAttributeFromTable(config.row-1)
 
             if(!current.loader_id){
-                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="0" disabled/>`
+                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="0" />` //disabled
             }    
             if(current.loader_id == previous.loader_id){
-                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${name == 'loader_hourmeter_awal' ? previous.loader_hourmeter_awal : previous.loader_hourmeter_akhir}" disabled/>`
+                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${name == 'loader_hourmeter_awal' ? previous.loader_hourmeter_awal : previous.loader_hourmeter_akhir}" />` //disabled
             }    
             // continue if current and prev are diff
         }
