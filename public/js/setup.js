@@ -437,12 +437,13 @@
                 changeValueSelect2($(this).closest('tr').find('select[name=front_loading_id]'), {id: frontLoading.val(), text: frontLoading.first().find(':selected').text()})
                 $(this).closest('tr').find('input[name=loader_hourmeter_awal]').val(loaderHmAwal.val()).trigger('change')
                 $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').val(loaderHmAkhir.val()).trigger('change')
-                $(this).closest('tr').find('input[name=loader_hourmeter_awal]').prop('disabled', true)
-                $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').prop('disabled', true)
-            } else {
-                $(this).closest('tr').find('input[name=loader_hourmeter_awal]').prop('disabled', false)
-                $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').prop('disabled', false)
-            }
+                // $(this).closest('tr').find('input[name=loader_hourmeter_awal]').prop('disabled', true)
+                // $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').prop('disabled', true)
+            } 
+            // else {
+            //     $(this).closest('tr').find('input[name=loader_hourmeter_awal]').prop('disabled', false)
+            //     $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').prop('disabled', false)
+            // }
         }
         
         function handleChangeLoaderHm(){
@@ -622,6 +623,46 @@
     }
 
     function monitorPage(){
+        function handleChangeLoader(){
+            var loaderID = $(this).val()
+            var currentIndex = $(this).closest('tr').index()
+            var data = dtTableSetup.row(currentIndex).data()
+            var fieldOtherLoader = $('#table__list-setups').find('select[name=loader_id]').filter(function(index){
+                return this.value == loaderID && currentIndex !== index
+            }) 
+
+            data.loader_id = loaderID
+            
+            if(fieldOtherLoader.length){
+                operator = fieldOtherLoader.closest('tr').find('select[name=operator_id]')
+                frontLoading = fieldOtherLoader.closest('tr').find('select[name=front_loading_id]')
+                loaderHmAwal = fieldOtherLoader.closest('tr').find('input[name=loader_hourmeter_awal]')
+                loaderHmAkhir = fieldOtherLoader.closest('tr').find('input[name=loader_hourmeter_akhir]')
+
+                changeValueSelect2($(this).closest('tr').find('select[name=operator_id]'), {id: operator.val(), text: operator.first().find(':selected').text()})
+                changeValueSelect2($(this).closest('tr').find('select[name=front_loading_id]'), {id: frontLoading.val(), text: frontLoading.first().find(':selected').text()})
+                $(this).closest('tr').find('input[name=loader_hourmeter_awal]').val(loaderHmAwal.val()).trigger('change')
+                $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').val(loaderHmAkhir.val()).trigger('change')
+                // $(this).closest('tr').find('input[name=loader_hourmeter_awal]').prop('disabled', true)
+                // $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').prop('disabled', true)
+            } 
+            // else {
+            //     $(this).closest('tr').find('input[name=loader_hourmeter_awal]').prop('disabled', false)
+            //     $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').prop('disabled', false)
+            // }
+        }
+        
+        function handleChangeLoaderHm(){
+            var attrName = $(this).attr('name')
+            var loaderID = $(this).closest('tr').find('select[name=loader_id]').val()
+            var loaderHm = $(this).val()
+            var currentIndex = $(this).closest('tr').index()
+            $('#table__list-setups').find('select[name=loader_id]').map(function(index){
+                if (this.value == loaderID && currentIndex !== index) {
+                    $(this).closest('tr').find('input[name='+attrName+']').val(loaderHm)
+                }
+            }) 
+        }
         window.dtTableSetup = $('#table__list-setups').DataTable({
             paging: false,
             scrollX: true,
@@ -655,6 +696,15 @@
                 dtTableSetup.rows().invalidate().draw()
     
             })
+
+            var selectLoader = $('select[name=loader_id]')
+            var inputLoaderHmAwal = $('input[name=loader_hourmeter_awal]')
+            var inputLoaderHmAkhir = $('input[name=loader_hourmeter_akhir]')
+            
+            selectLoader.off().on('change', handleChangeLoader)
+            inputLoaderHmAwal.off().on('change', handleChangeLoaderHm)
+            inputLoaderHmAkhir.off().on('change', handleChangeLoaderHm)
+            
             select2Initialize()
         })
 
