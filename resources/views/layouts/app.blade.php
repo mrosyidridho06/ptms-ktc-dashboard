@@ -110,6 +110,7 @@
                                     <a class="dropdown-item" href="{{route('report.record-hourly')}}">Record Hourly</a>
                                     <a class="dropdown-item" href="{{route('report.record-daily')}}">Record Daily</a>
                                     <a class="dropdown-item" href="{{route('report.time-sheet')}}">Record Time Sheet</a>
+                                    <a class="dropdown-item" href="{{route('report.hour-meter')}}">Record Hour Meter</a>
                                     <a class="dropdown-item" href="{{route('report.productivity-problem')}}">Record Productivity Problem</a>
                                     <a class="dropdown-item" href="{{route('report.summary')}}">Summary</a>
                                 </div>

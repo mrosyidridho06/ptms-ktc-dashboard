@@ -208,10 +208,13 @@
                                 <th colspan="2">Hourmeter</th>
                                 <th colspan="2">Kilometer</th>
                                 <th rowspan="2">Loader (Exca)</th>
+                                <th colspan="2">Hourmeter Exca</th>
                                 <th rowspan="2">Operator</th>
                                 <th rowspan="2">Front Loading</th>
                             </tr>
                             <tr>
+                                <th>Awal</th>
+                                <th>Akhir</th>
                                 <th>Awal</th>
                                 <th>Akhir</th>
                                 <th>Awal</th>

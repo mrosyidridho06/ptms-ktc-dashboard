@@ -13,16 +13,16 @@ class AddTriggerOnCreateProductivityProblems extends Migration
      */
     public function up()
     {
-        DB::unprepared("
-            DROP TRIGGER IF EXISTS `fill_setup_date_before_insert_productivity_problems`;
-            DELIMITER $$
-            CREATE TRIGGER `fill_setup_date_before_insert_productivity_problems` BEFORE INSERT ON `app_productivity_problems` FOR EACH ROW BEGIN
-                DECLARE setup_date date;
-                SELECT `date` INTO @setup_date FROM app_setups WHERE id = NEW.setup_id;
-                SET NEW.setup_date = @setup_date;
-            END$$
-            DELIMITER ;
-        ");   
+        // DB::unprepared("
+        //     DROP TRIGGER IF EXISTS `fill_setup_date_before_insert_productivity_problems`;
+        //     DELIMITER $$
+        //     CREATE TRIGGER `fill_setup_date_before_insert_productivity_problems` BEFORE INSERT ON `app_productivity_problems` FOR EACH ROW BEGIN
+        //         DECLARE setup_date date;
+        //         SELECT `date` INTO @setup_date FROM app_setups WHERE id = NEW.setup_id;
+        //         SET NEW.setup_date = @setup_date;
+        //     END$$
+        //     DELIMITER ;
+        // ");   
     }
 
     /**
@@ -32,6 +32,6 @@ class AddTriggerOnCreateProductivityProblems extends Migration
      */
     public function down()
     {
-        DB::unprepared('DROP TRIGGER IF EXISTS `fill_setup_date_before_insert_productivity_problems`');
+        // DB::unprepared('DROP TRIGGER IF EXISTS `fill_setup_date_before_insert_productivity_problems`');
     }
 }

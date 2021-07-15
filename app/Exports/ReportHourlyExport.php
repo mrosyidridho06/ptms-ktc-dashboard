@@ -54,7 +54,7 @@ class ReportHourlyExport implements FromQuery, WithMapping, WithHeadings, Should
             $report->distance,
             $report->vessel,
             $report->bcm,
-            'MUNTUNGAN'
+            config('app.site')
         ];
     }
 

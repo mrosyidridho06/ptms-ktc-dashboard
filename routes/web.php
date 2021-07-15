@@ -55,6 +55,7 @@ Route::middleware('auth')->group(function(){
     Route::get('/report/daily/{date}/_data', 'RecordDailyController@getData');
     
     Route::get('/report/timesheet', 'ReportController@timesheet')->name('report.time-sheet');
+    Route::get('/report/hourmeter', 'ReportController@hourmeter')->name('report.hour-meter');
     
     Route::get('/report/productivity-problem', 'ProductivityProblemController@index')->name('report.productivity-problem');
     Route::post('/report/productivity-problem', 'ProductivityProblemController@store')->name('report.productivity-problem');

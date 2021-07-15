@@ -6,18 +6,22 @@
     <div class="row justify-content-center">
         <div class="col-md-12">
             <div class="float-right">
-                
-            </div>
-            <div class="float-right">
+                <button data-toggle="modal" data-target="#modal__import" class="btn btn-secondary">
+                    <i class="fa fa-upload"></i> Import Pekerja
+                </button>
                 <a href="{{url()->previous()}}" class="btn btn-default">
                     <i class="fa fa-arrow-left"></i> Kembali
                 </a>
             </div>
             <h1 class="title">Foreman</h1>
+            @include('components.alert')
             <div class="card">
                 <div class="card-body">
                     <div class="form-group">
                         <input type="text" class="form-control" placeholder="Nama Foreman" id="create_name_foreman">
+                    </div>
+                    <div class="form-group">
+                        <input type="text" class="form-control" placeholder="ID Foreman" id="create_employee_id_foreman">
                     </div>
                     <button id="btn__create_foreman" class="btn btn-primary btn-block" disabled>
                         <i class="fa fa-plus"></i> Tambah
@@ -27,6 +31,7 @@
                         <thead class="thead-dark">
                             <tr>
                                 <th>No</th>
+                                <th>ID</th>
                                 <th>Nama</th>
                             </tr>
                         </thead>
@@ -35,6 +40,34 @@
                     </table>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal__import" role="dialog" tabindex="-1">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Import Pekerja</h5>
+
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form action="" enctype="multipart/form-data" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="">File</label>
+                        <input type="file" name="file" id="" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    {{-- <button class="btn btn-default" data-dismiss="modal">Tutup</button> --}}
+                    <a href="{{asset('format_import_employee.xlsx')}}" class="btn btn-secondary"><i class="fa fa-download"></i> Download Format</a>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -53,6 +86,10 @@
                 <div class="form-group">
                     <label for="">Nama</label>
                     <input type="text" name="name" id="edit_name_foreman" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="">ID</label>
+                    <input type="text" name="employee_id" id="edit_employee_id_foreman" class="form-control">
                 </div>
             </div>
             <div class="modal-footer">
@@ -106,6 +143,7 @@
 
         foreman.datatableColumns = [
             { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
+            { data: 'employee_id' , name: 'employee_id'},
             { data: 'name' , name: 'name', render: renderNameForeman},
         ]
 

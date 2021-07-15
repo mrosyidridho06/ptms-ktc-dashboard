@@ -16,7 +16,7 @@ function Person(type) {
         delete: '#btn__delete_' + type
     }
 
-    this.attributes = ['name']
+    this.attributes = ['name', 'employee_id']
 }
 
 Person.prototype.registerElements = function(elements){
@@ -36,7 +36,8 @@ Person.prototype.getAttribute = function(event){
 }
 
 Person.prototype.create = function(){
-    var input = $('#create_name_'+this.type)
+    var inputName = $('#create_name_'+this.type)
+    var inputEmployeeID = $('#create_employee_id_'+this.type)
     var btn = $(this.buttons.create)
 
     btn.prop('disabled', true).find('i').removeClass('fa-plus').addClass('fa-spin fa-spinner')
@@ -47,7 +48,8 @@ Person.prototype.create = function(){
         success: function(response,b,c){
             btn.prop('disabled', false).find('i').addClass('fa-plus').removeClass('fa-spin fa-spinner')
             window.dtTable.ajax.reload()
-            $(input).val('').trigger('change');
+            $(inputName).val('').trigger('change');
+            $(inputEmployeeID).val('').trigger('change');
             swal("Berhasil", response.data.name + ' berhasil ditambahkan', "success");
         },
         error(response){
@@ -68,6 +70,7 @@ Person.prototype.update = function(){
         success:function(response){
             btn.prop('disabled', true).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner')
             $('#edit_name_'+this.type).val('')
+            $('#edit_employee_id_'+this.type).val('')
             $(_this.modals.edit).modal('hide')
             window.dtTable.ajax.reload()
             swal("Berhasil", response.data.name + ' berhasil diperbarui', "success");
@@ -120,12 +123,20 @@ Person.prototype.initialize = function(){
     
     var _this = this
     $('#create_name_'+this.type).on('keyup change', function(){
-        var condition = $(this).val() == '' || $(this).val().length <  4
+        var condition = $(this).val() == '' || $(this).val().length <  4 || $('#create_employee_id_'+_this.type).val() == ''
+        $(_this.buttons.create).prop('disabled', condition)         
+    });
+    $('#create_employee_id_'+this.type).on('keyup change', function(){
+        var condition = $(this).val() == '' || $(this).val().length <  4 || $('#create_name_'+_this.type).val() == ''
         $(_this.buttons.create).prop('disabled', condition)         
     });
 
     $('#edit_name_'+this.type).on('keyup change', function(){
-        var condition = $(this).val() == '' || $(this).val().length <  4
+        var condition = $(this).val() == '' || $(this).val().length <  4 || $('#edit_employee_id_'+_this.type).val() == ''
+        $(_this.buttons.update).prop('disabled', condition)
+    })
+    $('#edit_employee_id_'+this.type).on('keyup change', function(){
+        var condition = $(this).val() == '' || $(this).val().length <  4 || $('#edit_name_'+_this.type).val() == ''
         $(_this.buttons.update).prop('disabled', condition)
     })
 
@@ -138,13 +149,14 @@ Person.prototype.initialize = function(){
             var data = $(this).data('content')
             console.log("TCL: assignEventToButton -> $('#edit_name_'+_this.type)", '#edit_name_'+_this.type)
             $('#edit_name_'+_this.type).val(data.name)
+            $('#edit_employee_id_'+_this.type).val(data.employee_id)
             $(_this.buttons.update).data('id', data.id)
         })
 
         $('.btn__show_delete').click(function(){
             var data = $(this).data('content')
             $(_this.modals.delete).find('input[name=id]').val(data.id)
-            $('#detail_name').html(data.name)
+            $('#detail_name').html(data.name+' '+data.employee_id)
         })
     }
     

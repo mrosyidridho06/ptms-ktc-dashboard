@@ -16,6 +16,8 @@ class SetupUnit extends Model
         'kilometer_awal',
         'kilometer_akhir',
         'loader_id',
+        'loader_hourmeter_awal',
+        'loader_hourmeter_akhir',
         'operator_id',
         'front_loading_id',
         'status',

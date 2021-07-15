@@ -15,7 +15,8 @@ class Person extends Model implements SyncModel
 
     protected $fillable = [
         'name',
-        'position'
+        'position',
+        'employee_id'
     ];
 
     public function __construct($position = '')
