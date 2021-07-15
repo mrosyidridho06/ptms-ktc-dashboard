@@ -622,6 +622,8 @@
     function monitorPage(){
         window.dtTableSetup = $('#table__list-setups').DataTable({
             paging: false,
+            scrollX: true,
+            "scrollCollapse": true,
             columns: [
                 { data: 'no', render: (a,b,c,config) => config.row + 1 },
                 { data: 'driver_id', render: renderDriver },
