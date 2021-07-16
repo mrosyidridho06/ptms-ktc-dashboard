@@ -159,15 +159,15 @@ class Setup extends Model implements SyncModel
             $units = [];
 
             foreach($this->units as $unit){
-                $driver = [
-                    '_id' => $unit->driver_id,
-                    'name' => $unit->driver_id ? $unit->driver->name : null,
-                ];
+                // $driver = [
+                //     '_id' => $unit->driver_id,
+                //     'name' => $unit->driver_id ? $unit->driver->name : null,
+                // ];
                 
-                $operator = [
-                    '_id' => $unit->operator_id,
-                    'name' => $unit->operator->name
-                ];
+                // $operator = [
+                //     '_id' => $unit->operator_id,
+                //     'name' => $unit->operator->name
+                // ];
 
                 $houler = [
                     'id' => $unit->houler_id,
