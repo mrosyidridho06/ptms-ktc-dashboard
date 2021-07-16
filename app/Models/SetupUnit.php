@@ -38,12 +38,12 @@ class SetupUnit extends Model
 
     public function driver()
     {
-        return $this->belongsTo(Person::class)->where('position', 'driver');
+        return $this->belongsTo(Person::class);//->where('position', 'driver');
     }
 
     public function operator()
     {
-        return $this->belongsTo(Person::class)->where('position', 'operator');
+        return $this->belongsTo(Person::class);//->where('position', 'operator');
     }
 
     public function houler()
