@@ -20,7 +20,12 @@ class SupervisorController extends Controller
     public function store(Request $request)
     {
         if(!$request->ajax()){
-            // abort(404);
+            // abort(404);, 'local', \Maatwebsite\Excel\Excel::XLSX
+            // \Excel::import(new \App\Imports\PersonAdjustmentImport, $request->file('file')->getRealPath());
+            // $path = $request->file('file')->store('temp');
+            // \Excel::import(new \App\Imports\PersonAdjustmentImport, storage_path('app').'/'.$path);
+            // return (new \App\Imports\PersonAdjustmentImport)->toCollection($request->file('file'));
+            // \Excel::import(new \App\Imports\PersonAdjustmentImport, $request->file('file'));
             \Excel::import(new \App\Imports\PersonImport, $request->file('file'));
             return redirect()->back()->withSuccess('Data berhasil diimport');
         }

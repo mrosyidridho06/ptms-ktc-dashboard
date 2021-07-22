@@ -293,9 +293,9 @@
                 url: '/api/persons',
                 placeholder: 'Pilih Driver',
                 search: 'name',
-                params: {
-                    position: 'driver'
-                },
+                // params: {
+                //     position: 'driver'
+                // },
                 result: function (item) {
                     return Object.assign(item, {
                         id: item.id,
@@ -308,9 +308,9 @@
                 placeholder: 'Pilih Operator',
                 url: '/api/persons',
                 search: 'name',
-                params: {
-                    position: 'operator'
-                },
+                // params: {
+                //     position: 'operator'
+                // },
                 result: function (item) {
                     return Object.assign(item, {
                         id: item.id,

@@ -34,12 +34,12 @@ class Setup extends Model implements SyncModel
 
     public function foreman()
     {
-        return $this->belongsTo(Person::class)->where('position', 'foreman');
+        return $this->belongsTo(Person::class);//->where('position', 'foreman');
     }
 
     public function supervisor()
     {
-        return $this->belongsTo(Person::class)->where('position', 'supervisor');
+        return $this->belongsTo(Person::class);//->where('position', 'supervisor');
     }
 
     public function units()

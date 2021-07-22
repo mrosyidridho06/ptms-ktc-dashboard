@@ -184,6 +184,7 @@
             var created = new Date(data.created_at).getTime()
             var now = new Date().getTime()
             var timeDiff = (now - created) / 3600000 //ms to hour
+            // console.log(timeDiff)
             isDisabledInput = 24 < timeDiff ? 'disabled' : ''
         }
 
@@ -195,7 +196,7 @@
                 return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="0" />` //disabled
             }    
             if(current.loader_id == previous.loader_id){
-                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${name == 'loader_hourmeter_awal' ? previous.loader_hourmeter_awal : previous.loader_hourmeter_akhir}" />` //disabled
+                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${name == 'loader_hourmeter_awal' ? previous.loader_hourmeter_awal : previous.loader_hourmeter_akhir}" ${isDisabledInput} />` //disabled
             }    
             // continue if current and prev are diff
         }
@@ -550,6 +551,17 @@
 
     
     function detailPage(){
+        function handleChangeLoaderHm(){
+            var attrName = $(this).attr('name')
+            var loaderID = $(this).closest('tr').find('input[name=loader_id]').val()
+            var loaderHm = $(this).val()
+            var currentIndex = $(this).closest('tr').index()
+            $('#table__list-setups').find('input[name=loader_id]').map(function(index){
+                if (this.value == loaderID && currentIndex !== index) {
+                    $(this).closest('tr').find('input[name='+attrName+']').val(loaderHm)
+                }
+            }) 
+        }
         window.dtTableSetup = $('#table__list-setups').DataTable({
             paging: false,
             scrollX: true,
@@ -562,7 +574,7 @@
                 { data: 'hourmeter_akhir', render: (value,a,data) => renderInputNumber('hourmeter_akhir', value, data, {}, 'detail')},
                 { data: 'kilometer_awal', render: (value,a,data) => renderInputNumber('kilometer_awal', value, data, {}, 'detail')},
                 { data: 'kilometer_akhir', render: (value,a,data) => renderInputNumber('kilometer_akhir', value, data, {}, 'detail')},
-                { data: 'loader_id'},   
+                { data: 'loader_id', render: (value) => `<input style="max-width:80px" class="" name="loader_id" id="" value="${value}" disabled />`},   
                 { data: 'loader_hourmeter_awal', render: (value,a,data,config) => renderInputNumber('loader_hourmeter_awal', value, data, config, 'detail')},
                 { data: 'loader_hourmeter_akhir', render: (value,a,data,config) => renderInputNumber('loader_hourmeter_akhir', value, data, config, 'detail')},
                 { data: 'operator_id', render: renderOperator},   
@@ -583,6 +595,13 @@
                 dtTableSetup.rows().invalidate().draw()
     
             })
+            
+            var inputLoaderHmAwal = $('input[name=loader_hourmeter_awal]')
+            var inputLoaderHmAkhir = $('input[name=loader_hourmeter_akhir]')
+            
+            inputLoaderHmAwal.off().on('change', handleChangeLoaderHm)
+            inputLoaderHmAkhir.off().on('change', handleChangeLoaderHm)
+            
             select2Initialize()
         })
 
@@ -771,9 +790,9 @@
             search: 'name',
             width: '100%',
             placeholder:'Pilih Supervisor',
-            params: {
-                position: 'supervisor'
-            },
+            // params: {
+            //     position: 'supervisor'
+            // },
             result: function (item) {
                 return Object.assign(item, {
                     id: item.id,
@@ -787,9 +806,9 @@
             search: 'name',
             width: '100%',
             placeholder:'Pilih Foreman',
-            params: {
-                position: 'foreman'
-            },
+            // params: {
+            //     position: 'foreman'
+            // },
             result: function (item) {
                 return Object.assign(item, {
                     id: item.id,
