@@ -82,7 +82,7 @@ class Person extends Model implements SyncModel
             if($periode->count() == 1){
                 $models = $models->whereDate('setup_date', $periode[0]);
             }else{
-                $models = $models->whereBetween('setup_date', $periode);
+                $models = $models->whereBetween('setup_date', [$periode[0]->toDateString(), $periode[1]->toDateString()]);
             }
         }
 
@@ -96,7 +96,7 @@ class Person extends Model implements SyncModel
             if($periode->count() == 1){
                 $models = $models->whereDate('setup_date', $periode[0]);
             }else{
-                $models = $models->whereBetween('setup_date', $periode);
+                $models = $models->whereBetween('setup_date', [$periode[0]->toDateString(), $periode[1]->toDateString()]);
             }
         }
 
