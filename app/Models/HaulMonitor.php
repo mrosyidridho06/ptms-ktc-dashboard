@@ -84,7 +84,7 @@ class HaulMonitor extends Model
             return [$periode[1], $periode[0]];
         }
         
-        return [$periode[0], $periode[1]->addDays(1)];
+        return [$periode[0], $periode[1]];
     }
     
     public static function parseResponse($response, $periode)
@@ -95,13 +95,13 @@ class HaulMonitor extends Model
         $data = collect([]);
         foreach (Carbon::parse($periode[0])->range($periode[1]->subDays(1)) as $date) {
             $date_formatted = $date->format("Y-m-d");
-            $check = $response->contains(function($r) use($date_formatted) { return $r->date_in_disposal == $date_formatted; });
+            $check = $response->contains(function($r) use($date_formatted) { return $r->setup_date == $date_formatted; });
             if(!$check){
-                $data->push(['ritasi' => 0,'loaded' => 0, 'date_in_disposal' => $date_formatted]);
+                $data->push(['ritasi' => 0,'loaded' => 0, 'setup_date' => $date_formatted]);
             }
         }
 
-        return $data->merge($response)->sortBy('date_in_disposal')->values();
+        return $data->merge($response)->sortBy('setup_date')->values();
     }
     
     public static function aggr($request)
@@ -109,7 +109,7 @@ class HaulMonitor extends Model
         $periode = self::getPeriode($request);
         
         $query = DB::table('haul_monitors')
-                    ->selectRaw('COUNT(id) as ritasi, SUM(vessel) as loaded, date_in_disposal')   
+                    ->selectRaw('COUNT(id) as ritasi, SUM(vessel) as loaded, setup_date')   
                     ->whereBetween('setup_date', [
                         $periode[0]->format('Y-m-d'),
                         $periode[1]->format('Y-m-d'),

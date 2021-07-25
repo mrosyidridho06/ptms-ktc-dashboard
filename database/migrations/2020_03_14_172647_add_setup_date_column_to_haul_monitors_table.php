@@ -26,7 +26,7 @@ class AddSetupDateColumnToHaulMonitorsTable extends Migration
     public function down()
     {
         Schema::table('haul_monitors', function (Blueprint $table) {
-            //
+            $table->dropColumn('setup_date');
         });
     }
 }

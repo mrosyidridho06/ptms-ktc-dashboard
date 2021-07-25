@@ -34,7 +34,7 @@ class ReportHourly extends Model
             ]);
         }
 
-        return $query;
+        return $query->orderBy('date_in_disposal')->orderBy('time');
     }
     
     public function scopeShift($query, $shift = "day")

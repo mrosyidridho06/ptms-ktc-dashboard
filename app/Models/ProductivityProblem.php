@@ -111,8 +111,8 @@ class ProductivityProblem extends Model
                 $problem->unit_operator_id = $setupunit->operator_id;
             }
 
-            $problem->setup_unit_id = $request->setup_unit_id;
-            $problem->unit_category = $request->unit_category;
+            $problem->setup_unit_id = $request->setup_unit_id ?? $problem->setup_unit_id;
+            $problem->unit_category = $request->unit_category ?? $problem->unit_category;
             $problem->unit_id = $request->unit_id;
         }
         $problem->save();
@@ -165,6 +165,10 @@ class ProductivityProblem extends Model
                     ->selectRaw($selectedColumns);
 
         $filters = collect($request->filters)->filter(function($d){return !empty($d);})->toArray();
+        
+        if (empty($filters)) {
+            $filters = $request->all();
+        }
         
         if(isset($filters['shift'])){
             $query = $query->where('shift', $filters['shift']);

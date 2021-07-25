@@ -13,14 +13,16 @@ class AddTriggerOnCreateHaulMonitor extends Migration
      */
     public function up()
     {
-        DB::unprepared("
-            DROP TRIGGER IF EXISTS `fill_setup_date_before_insert_haul_monitors`;
-            CREATE TRIGGER `fill_setup_date_before_insert_haul_monitors` BEFORE INSERT ON `app_haul_monitors` FOR EACH ROW BEGIN
-                DECLARE setup_date date;
-                SELECT `date` INTO @setup_date FROM app_setups WHERE id = NEW.setup_id;
-                SET NEW.setup_date = @setup_date;
-            END
-        ");
+        // DB::unprepared("
+        //     DROP TRIGGER IF EXISTS `fill_setup_date_before_insert_haul_monitors`;
+        //     DELIMITER $$
+        //     CREATE TRIGGER `fill_setup_date_before_insert_haul_monitors` BEFORE INSERT ON `app_haul_monitors` FOR EACH ROW BEGIN
+        //         DECLARE setup_date date;
+        //         SELECT `date` INTO @setup_date FROM app_setups WHERE id = NEW.setup_id;
+        //         SET NEW.setup_date = @setup_date;
+        //     END$$
+        //     DELIMITER ;            	
+        // ");
     }
 
     /**
@@ -30,6 +32,6 @@ class AddTriggerOnCreateHaulMonitor extends Migration
      */
     public function down()
     {
-        DB::unprepared('DROP TRIGGER `fill_setup_date_before_insert_haul_monitors`');
+        // DB::unprepared('DROP TRIGGER IF EXISTS `fill_setup_date_before_insert_haul_monitors`');
     }
 }

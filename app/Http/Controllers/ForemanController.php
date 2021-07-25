@@ -20,7 +20,15 @@ class ForemanController extends Controller
     public function store(Request $request)
     {
         if(!$request->ajax()){
-            abort(404);
+            // abort(404);
+            \Excel::import(new \App\Imports\PersonImport, $request->file('file'));
+            return redirect()->back()->withSuccess('Data berhasil diimport');
+        }
+
+        if(Person::where('employee_id', $request->employee_id)->exists()){
+            return response()->json([
+                'message' => 'Tidak bisa ditambahkan, ID Pekerja sudah terekord ke database'
+            ], 500);
         }
 
         $foreman = new Person('foreman');
@@ -34,6 +42,11 @@ class ForemanController extends Controller
 
     public function update(Request $request, Person $foreman)
     {
+        if(Person::where('id', '!=', $foreman->id)->where('employee_id', $request->employee_id)->exists()){
+            return response()->json([
+                'message' => ' Tidak bisa ditambahkan, ID Pekerja sudah terekord ke database'
+            ], 500);
+        }
         $foreman->fill($request->all());
         $foreman->save();
 

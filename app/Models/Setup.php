@@ -7,6 +7,7 @@ use App\SyncModel;
 use App\SyncTrait;
 use Carbon\Carbon;
 use DB;
+use Log;
 
 class Setup extends Model implements SyncModel
 {
@@ -33,17 +34,17 @@ class Setup extends Model implements SyncModel
 
     public function foreman()
     {
-        return $this->belongsTo(Person::class)->where('position', 'foreman');
+        return $this->belongsTo(Person::class);//->where('position', 'foreman');
     }
 
     public function supervisor()
     {
-        return $this->belongsTo(Person::class)->where('position', 'supervisor');
+        return $this->belongsTo(Person::class);//->where('position', 'supervisor');
     }
 
     public function units()
     {
-        return $this->hasMany(SetupUnit::class);
+        return $this->hasMany(SetupUnit::class)->orderBy('loader_id');
     }
 
     public function haulMonitors()
@@ -142,66 +143,116 @@ class Setup extends Model implements SyncModel
 
     public function synchronize()
     {
-        $units = [];
-
-        foreach($this->units as $unit){
-            $driver = [
-                '_id' => $unit->driver_id,
-                'name' => $unit->driver_id ? $unit->driver->name : null,
-            ];
-
-            $houler = [
-                'id' => $unit->houler_id,
-                'model' => $unit->houler->model->name,
-                'bcm' => $unit->houler->bcm,
-                'hourmeter' => $unit->houler->hourmeter,
-                'kilometer' => $unit->houler->kilometer,
-                'tags' => $unit->houler->tags->toArray()
-            ];
-
-            $loader = [
-                'id_exc' => $unit->loader_id,
-                'brand' => $unit->loader->brand,
-                'model' => $unit->loader->model->name
-            ];
-
-            $operator = [
-                '_id' => $unit->operator_id,
-                'name' => $unit->operator->name
-            ];
-
-            array_push($units, [
-                'driver' => $unit->driver,
-                'pit' => $unit->frontLoading->pit,
-                'blok' => $unit->frontLoading->blok,
-                'distance' => $unit->frontLoading->distance,
-                'houler' => $houler,
-                'hourmeter_awal' => $unit->hourmeter_awal,
-                'hourmeter_akhir' => $unit->hourmeter_akhir,
-                'kilometer_awal' => $unit->kilometer_awal,
-                'kilometer_akhir' => $unit->kilometer_akhir,
-                'loader' => $loader,
-                'operator' => $unit->operator,
-                'status' => $unit->status
-            ]);
-        }
-
+        
         $attributes = [
             '_id' => $this->id,
             'shift' => ucwords($this->shift),
             'supervisor' => $this->supervisor,
             'foreman' => $this->foreman,
             'date' => is_string($this->date) ? $this->date : $this->date->format('Y-m-d'),
-            'units' => $units
+            // 'units' => $units
         ];
 
         $client = request_client();
 
-        try {
-             $client->post($this->disposal->getUrl('setups'), ['json' => $attributes]);
-            $this->setStatus(true);
-        } catch (\Exception $e) {
-            $this->setStatus(false, $e->getMessage());
+        if (config('app.bulk')) {
+            $units = [];
+
+            foreach($this->units as $unit){
+                // $driver = [
+                //     '_id' => $unit->driver_id,
+                //     'name' => $unit->driver_id ? $unit->driver->name : null,
+                // ];
+                
+                // $operator = [
+                //     '_id' => $unit->operator_id,
+                //     'name' => $unit->operator->name
+                // ];
+
+                $houler = [
+                    'id' => $unit->houler_id,
+                    'model' => $unit->houler->model->name,
+                    'bcm' => $unit->houler->bcm,
+                    'hourmeter' => $unit->houler->hourmeter,
+                    'kilometer' => $unit->houler->kilometer,
+                    'tags' => $unit->houler->tags->toArray()
+                ];
+
+                $loader = [
+                    'id_exc' => $unit->loader_id,
+                    'brand' => $unit->loader->brand,
+                    'model' => $unit->loader->model->name
+                ];
+
+                array_push($units, [
+                    'driver' => $unit->driver,
+                    'pit' => $unit->frontLoading->pit,
+                    'blok' => $unit->frontLoading->blok,
+                    'distance' => $unit->frontLoading->distance,
+                    'houler' => $houler,
+                    'hourmeter_awal' => $unit->hourmeter_awal,
+                    'hourmeter_akhir' => $unit->hourmeter_akhir,
+                    'kilometer_awal' => $unit->kilometer_awal,
+                    'kilometer_akhir' => $unit->kilometer_akhir,
+                    'loader' => $loader,
+                    'operator' => $unit->operator,
+                    'status' => $unit->status
+                ]);
+            }
+
+            $attributes['units'] = $units;
+
+            try {
+                $client->post($this->disposal->getUrl('setups'), ['json' => $attributes]);
+                $this->setStatus(true);
+            } catch (\Exception $e) {
+                $this->setStatus(false, $e->getMessage());
+            }
+
+        } else {
+            
+            try {
+                $client->post($this->disposal->getUrl('setups'), ['json' => $attributes]);
+                // Log::info('Setup synced');
+                foreach($this->units as $unit){
+                    $houler = [
+                        'id' => $unit->houler_id,
+                        'model' => $unit->houler->model->name,
+                        'bcm' => $unit->houler->bcm,
+                        'hourmeter' => $unit->houler->hourmeter,
+                        'kilometer' => $unit->houler->kilometer,
+                        'tags' => $unit->houler->tags->toArray()
+                    ];
+        
+                    $loader = [
+                        'id_exc' => $unit->loader_id,
+                        'brand' => $unit->loader->brand,
+                        'model' => $unit->loader->model->name
+                    ];
+        
+                    $data = [
+                        '_id' => $this->id,
+                        'driver' => $unit->driver,
+                        'pit' => $unit->frontLoading->pit,
+                        'blok' => $unit->frontLoading->blok,
+                        'distance' => $unit->frontLoading->distance,
+                        'houler' => $houler,
+                        'hourmeter_awal' => $unit->hourmeter_awal,
+                        'hourmeter_akhir' => $unit->hourmeter_akhir,
+                        'kilometer_awal' => $unit->kilometer_awal,
+                        'kilometer_akhir' => $unit->kilometer_akhir,
+                        'loader' => $loader,
+                        'operator' => $unit->operator,
+                        'status' => $unit->status
+                    ];
+                    $client->post($this->disposal->getUrl('setups'), ['json' => $data]);
+                    // Log::info('1 Unit synced');
+                }
+                $this->setStatus(true);
+            } catch (\Exception $e) {
+                $this->setStatus(false, $e->getMessage());
+            }
+
         }
 
         return $attributes;

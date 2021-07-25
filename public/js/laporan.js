@@ -29,21 +29,21 @@
         
     }
     
-    var onSelectFilterArea = function(){
-        var data = $(this).find(':selected').data('content');
-        console.log("TCL: onSelectFilterArea -> data", data)
+    // var onSelectFilterArea = function(){
+    //     var data = $(this).find(':selected').data('content');
+    //     console.log("TCL: onSelectFilterArea -> data", data)
         
-        if(data == undefined){
-            $('#filterDisposal').val('').trigger('change')
-            $('#filterFrontLoading').val('')
-            $('#filterDistance').val('')
-            return
-        }
+    //     if(data == undefined){
+    //         $('#filterDisposal').val('').trigger('change')
+    //         $('#filterFrontLoading').val('')
+    //         $('#filterDistance').val('')
+    //         return
+    //     }
         
-        $('#filterDisposal').val(data.disposal_id).trigger('change')
-        $('#filterFrontLoading').val(data.front_loading)
-        $('#filterDistance').val(data.distance)
-    }
+    //     $('#filterDisposal').val(data.disposal_id).trigger('change')
+    //     $('#filterFrontLoading').val(data.front_loading)
+    //     $('#filterDistance').val(data.distance)
+    // }
 
     function _handleCreateReportHourly(){
         var buttonDetailRitasi = (data) => {

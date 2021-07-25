@@ -7,7 +7,6 @@ use Yajra\Datatables\Datatables;
 use App\Models\Views\ReportHourly;
 use App\Models\Disposal;
 use App\Models\HaulMonitor;
-use App\Models\Area;
 use App\Exports\ReportHourlyExport;
 use App\Exports\ReportTimesheetExport;
 use App\Models\UnitHouler;
@@ -18,6 +17,8 @@ use App\Models\FrontLoading;
 use App\Exports\SummaryExport;
 use App\Models\Setup;
 use App\Models\Views\TotalDailyProduction;
+use App\Models\Views\Hourmeter;
+use App\Exports\ReportHourmeterExport;
 use App\Models\Shift;
  
 class ReportController extends Controller
@@ -142,5 +143,38 @@ class ReportController extends Controller
     public function summaryExport()
     {
         return (new SummaryExport)->download('summary_'.now()->format('d-M-Y_H-i-s'). '.xlsx');        
+    }
+
+    public function hourmeter(Request $request)
+    {
+        $query = Hourmeter::filters($request);
+                    
+        if(request()->ajax()){
+            // $checkUserRole = auth()->user()->hasRole('ccr');
+            return Datatables::of($query)
+                             ->addIndexColumn()
+                            //  ->addColumn('action', function($model)use($checkUserRole){
+                            //      $problemID = $model->id;
+                            //      $btn = "";
+                            //      if($checkUserRole){
+                            //          if(is_editable($model)){
+                            //              $btn .= "<button class=\"btn_edit btn btn-primary btn-sm\" data-toggle=\"modal\" data-target=\"#modal__edit\"><i class=\"fa fa-pencil\"></i> Edit</button>
+                            //              <button class=\"btn_delete btn btn-danger btn-sm\" data-toggle=\"modal\" data-target=\"#modal__delete\"><i class=\"fa fa-trash\"></i> Hapus</button>";
+                            //          }
+                            //      }
+                            //      return $btn;
+                            //  })
+                            //  ->rawColumns(['action'])
+                             ->make(true);
+        }
+        
+        if(request()->query('export')){
+            return (new ReportHourmeterExport)->download('hourmeter_'.now()->format('d-M-Y_H-i-s'). '.xlsx');
+        }
+        
+        return view('pages.report.hourmeter');
+        // , [
+        //     'problems' => Problem::all()
+        // ]
     }
 }

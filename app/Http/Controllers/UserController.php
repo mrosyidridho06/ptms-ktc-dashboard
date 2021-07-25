@@ -67,7 +67,7 @@ class UserController extends Controller
     {
         $validate = \Validator::make($request->all(), [
             'name' => 'required',
-            'username' => 'required|unique:users,username'.$user->id,
+            'username' => 'required|unique:users,username,'.$user->id,
             'email' => 'required|unique:users,email,'.$user->id
         ]);
         

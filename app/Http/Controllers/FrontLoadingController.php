@@ -22,12 +22,12 @@ class FrontLoadingController extends Controller
 
     public function store(Request $request)
     {
-        $cond = ['pit' => $request->pit, 'blok' => $request->blok, 'disposal_id' => $request->disposal_id];
-        $check = FrontLoading::where($cond)->count();
+        $condBlok = ['pit' => $request->pit, 'blok' => $request->blok, 'distance' => $request->distance, 'disposal_id' => $request->disposal_id];
+        $check = FrontLoading::where($condBlok)->count();
 
         if($check){
             return response()->json([
-                'message' => 'Front Loading Pit' . $request->pit . ' blok ' . $request->blok . ' sudah ada'
+                'message' => 'Front Loading Pit' . $request->pit . ' Jarak ' . $request->distance . ' sudah ada'
             ], 422);
         }
 

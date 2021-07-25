@@ -16,6 +16,8 @@ class SetupUnit extends Model
         'kilometer_awal',
         'kilometer_akhir',
         'loader_id',
+        'loader_hourmeter_awal',
+        'loader_hourmeter_akhir',
         'operator_id',
         'front_loading_id',
         'status',
@@ -36,12 +38,12 @@ class SetupUnit extends Model
 
     public function driver()
     {
-        return $this->belongsTo(Person::class)->where('position', 'driver');
+        return $this->belongsTo(Person::class);//->where('position', 'driver');
     }
 
     public function operator()
     {
-        return $this->belongsTo(Person::class)->where('position', 'operator');
+        return $this->belongsTo(Person::class);//->where('position', 'operator');
     }
 
     public function houler()
@@ -133,8 +135,8 @@ class SetupUnit extends Model
 
         if(empty($currentSetup)){
             $houler = UnitHouler::find($tujuan);
-            $setupunit->hourmeter_awal = $houler->hourmeter;
-            $setupunit->kilometer_awal = $houler->kilometer;
+            $setupunit->hourmeter_awal = $houler->hourmeter ?? 0;
+            $setupunit->kilometer_awal = $houler->kilometer ?? 0;
             $setupunit->houler_id = $tujuan;
         }else{
             $setupunit->driver_id = $this->driver_id;

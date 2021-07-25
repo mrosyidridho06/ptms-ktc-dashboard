@@ -80,9 +80,9 @@
                                                 <option data-type="loader">{{$loader}}</option>
                                                 @endforeach
                                             </optgroup>
-                                            <optgroup label="All">
+                                           {{-- <optgroup label="All">
                                                 <option value="all">Semua Unit</option>
-                                            </optgroup>
+                                            </optgroup> --}}
                                         </select>
                                     </div>
                                     <div class="form-group row">
@@ -223,9 +223,9 @@
                             <option data-type="loader">{{$loader}}</option>
                             @endforeach
                         </optgroup>
-                        <optgroup label="All">
+                       {{-- <optgroup label="All">
                             <option value="all">Semua Unit</option>
-                        </optgroup>
+                        </optgroup> --}}
                     </select>
                 </div>
                 <div class="form-group row">
