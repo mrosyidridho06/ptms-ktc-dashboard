@@ -56,6 +56,7 @@
                 processing: true,
                 serverSide: true,
                 scrollX: true,
+                "scrollCollapse": true,
                 ajax: {
                     url: '/report/hourly',
                     data: function(data){
@@ -136,6 +137,8 @@
             window.detail = $('#table__detail').DataTable({
                 processing: true,
                 serverside: true,
+                scrollX: true,
+                "scrollCollapse": true,
                 ajax: url,
                 columns: [
                     { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
@@ -162,6 +165,7 @@
             processing: true,
             serverSide: true,
             scrollX: true,
+            "scrollCollapse": true,
             ajax: {
                 url: '/haul-monitor/_index',
                 data: function(data){

@@ -45,7 +45,7 @@
                     {{-- <div class="float-right"> --}}
                         {{-- <button class="btn btn-default"><i class="fa fa-undo"></i> Refresh</button> --}}
                     {{-- </div>   --}}
-                    <table class="table table-sm display compact table-striped table-bordered" id="table__report-daily">
+                    <table class="table table-sm display compact table-striped table-bordered table-responsive" id="table__report-daily">
                         <thead class="thead-dark">
                             <tr>
                                 <th>NO</th>

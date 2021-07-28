@@ -153,6 +153,8 @@
         window.dtTable = $('#table__user').DataTable({
             processing: true,
             serverSide: true,
+            scrollX: true,
+            "scrollCollapse": true,
             ajax: {
                 url: window.location.pathname + '/_index',
             },
