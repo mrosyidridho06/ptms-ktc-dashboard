@@ -125,7 +125,9 @@ class DbArt extends Command
             (
                 SELECT
                     supervisor.name as supervisor,
+                    supervisor.employee_id as supervisor_emp_id,
                     foreman.name as foreman,
+                    foreman.employee_id as foreman_emp_id,
                     pit,
                     blok,
                     disposal_id,
@@ -134,10 +136,12 @@ class DbArt extends Command
                     loader_id,
                     operator_id,
                     operator.name as operator,
+                    operator.employee_id as operator_emp_id,
                     houler_model.name as houler_model, 
                     houler_id,
                     driver_id,
                     driver.name as driver,
+                    driver.employee_id as driver_emp_id,
                     shift,
                     HOUR(`time`) as time,
                     date_in_disposal,
