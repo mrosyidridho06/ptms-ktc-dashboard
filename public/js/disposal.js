@@ -71,6 +71,8 @@
             $('#table__disposals').DataTable({
                 processing: true,
                 serverSide: true,
+                scrollX: true,
+                "scrollCollapse": true,
                 ajax: '/disposal',
                 order: [[4, 'desc']],
                 columns: [

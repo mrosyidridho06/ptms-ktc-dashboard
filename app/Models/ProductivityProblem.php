@@ -166,6 +166,10 @@ class ProductivityProblem extends Model
 
         $filters = collect($request->filters)->filter(function($d){return !empty($d);})->toArray();
         
+        if (empty($filters)) {
+            $filters = $request->all();
+        }
+        
         if(isset($filters['shift'])){
             $query = $query->where('shift', $filters['shift']);
         }

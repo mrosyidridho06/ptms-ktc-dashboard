@@ -29,21 +29,21 @@
         
     }
     
-    var onSelectFilterArea = function(){
-        var data = $(this).find(':selected').data('content');
-        console.log("TCL: onSelectFilterArea -> data", data)
+    // var onSelectFilterArea = function(){
+    //     var data = $(this).find(':selected').data('content');
+    //     console.log("TCL: onSelectFilterArea -> data", data)
         
-        if(data == undefined){
-            $('#filterDisposal').val('').trigger('change')
-            $('#filterFrontLoading').val('')
-            $('#filterDistance').val('')
-            return
-        }
+    //     if(data == undefined){
+    //         $('#filterDisposal').val('').trigger('change')
+    //         $('#filterFrontLoading').val('')
+    //         $('#filterDistance').val('')
+    //         return
+    //     }
         
-        $('#filterDisposal').val(data.disposal_id).trigger('change')
-        $('#filterFrontLoading').val(data.front_loading)
-        $('#filterDistance').val(data.distance)
-    }
+    //     $('#filterDisposal').val(data.disposal_id).trigger('change')
+    //     $('#filterFrontLoading').val(data.front_loading)
+    //     $('#filterDistance').val(data.distance)
+    // }
 
     function _handleCreateReportHourly(){
         var buttonDetailRitasi = (data) => {
@@ -56,6 +56,7 @@
                 processing: true,
                 serverSide: true,
                 scrollX: true,
+                "scrollCollapse": true,
                 ajax: {
                     url: '/report/hourly',
                     data: function(data){
@@ -89,16 +90,20 @@
                     { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
                     // { data: 'row_number', name: 'row_number',orderable: false, searchable: false},
                     { data: 'supervisor', name:'supervisor' },
+                    { data: 'supervisor_emp_id', name:'supervisor_emp_id' },
                     { data: 'foreman', name:'foreman' },
+                    { data: 'foreman_emp_id', name:'foreman_emp_id' },
                     { data: 'pit', name:'pit' },
                     { data: 'blok', name:'blok' },
                     { data: 'disposal', name:'disposal' },
                     { data: 'loader_model', name:'loader_model' },
                     { data: 'loader_id', name:'loader_id' },
                     { data: 'operator', name:'operator' },
+                    { data: 'operator_emp_id', name:'operator_emp_id' },
                     { data: 'houler_model', name:'houler_model' },
                     { data: 'houler_id', name:'houler_id' },
                     { data: 'driver', name:'driver' },
+                    { data: 'driver_emp_id', name:'driver_emp_id' },
                     { data: 'shift', name:'shift' },
                     { data: 'time', name:'time' },
                     { data: 'date_in_disposal', name:'date_in_disposal' },
@@ -136,6 +141,8 @@
             window.detail = $('#table__detail').DataTable({
                 processing: true,
                 serverside: true,
+                scrollX: true,
+                "scrollCollapse": true,
                 ajax: url,
                 columns: [
                     { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
@@ -162,6 +169,7 @@
             processing: true,
             serverSide: true,
             scrollX: true,
+            "scrollCollapse": true,
             ajax: {
                 url: '/haul-monitor/_index',
                 data: function(data){

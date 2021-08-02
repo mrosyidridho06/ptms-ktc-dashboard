@@ -277,6 +277,8 @@
         window.dtTable = $('#table__front_loading').DataTable({
             processing: true,
             serverSide: true,
+            scrollX: true,
+            "scrollCollapse": true,
             ajax: {
                 url: window.location.pathname,
                 data: function(data){

@@ -20,7 +20,15 @@ class DriverOperatorController extends Controller
     public function store(Request $request)
     {
         if(!$request->ajax()){
-            abort(404);
+            // abort(404);
+            \Excel::import(new \App\Imports\PersonImport, $request->file('file'));
+            return redirect()->back()->withSuccess('Data berhasil diimport');
+        }
+
+        if(Person::where('employee_id', $request->employee_id)->exists()){
+            return response()->json([
+                'message' => 'Tidak bisa ditambahkan, ID Pekerja sudah terekord ke database'
+            ], 500);
         }
 
         $supervisor = new Person('driver');
@@ -34,6 +42,11 @@ class DriverOperatorController extends Controller
 
     public function update(Request $request, Person $driverOperator)
     {
+        if(Person::where('id', '!=', $driverOperator->id)->where('employee_id', $request->employee_id)->exists()){
+            return response()->json([
+                'message' => ' Tidak bisa ditambahkan, ID Pekerja sudah terekord ke database'
+            ], 500);
+        }
         $driverOperator->fill($request->all());
         $driverOperator->save();
 

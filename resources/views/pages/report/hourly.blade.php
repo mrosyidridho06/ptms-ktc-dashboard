@@ -125,16 +125,20 @@
                             <tr>
                                 <th>NO</th>
                                 <th>SUPERVISOR</th>
+                                <th>SUPERVISOR ID</th>
                                 <th>FOREMAN</th>
+                                <th>FOREMAN ID</th>
                                 <th>PIT</th>
                                 <th>BLOCK</th>
                                 <th>DUMPING</th>
                                 <th>TIPE EXCA</th>
                                 <th>ID EXCA</th>
                                 <th>NAMA OPR.</th>
+                                <th>OPERATOR ID</th>
                                 <th>TIPE</th>
                                 <th>ID HOULER</th>
                                 <th>NAMA DRIVER</th>
+                                <th>DRIVER ID</th>
                                 <th>SHIFT</th>
                                 <th>JAM</th>
                                 <th>DATE IN DISPOSAL</th>

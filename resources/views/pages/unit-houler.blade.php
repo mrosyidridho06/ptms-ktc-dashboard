@@ -219,6 +219,8 @@
         window.dtTable = $('#table__unit-houlers').DataTable({
             processing: true,
             serverSide: true,
+            scrollX: true,
+            "scrollCollapse": true,
             ajax: window.location.pathname,
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},

@@ -19,10 +19,10 @@ class Disposal extends Model
         'is_deleteable'
     ];
 
-    public function areas()
-    {
-        return $this->hasMany(Area::class);
-    }
+    // public function areas()
+    // {
+    //     return $this->hasMany(Area::class);
+    // }
 
     public function getHostAttribute()
     {

@@ -4,6 +4,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | PTMS Dashboard Custom Env
+    |--------------------------------------------------------------------------
+    |
+    | This value determines the "environment" your application is currently
+    | running in. This may determine how you prefer to configure various
+    | services the application utilizes. Set this in your ".env" file.
+    |
+    */
+
+    'sync' => env('APP_SYNC', true),
+    'site' => env('SITE_NAME', 'PTMS'),
+    'bulk' => env('BULK_SYNC', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Name
     |--------------------------------------------------------------------------
     |
@@ -40,7 +55,6 @@ return [
     */
 
     'debug' => env('APP_DEBUG', false),
-    'sync' => env('APP_SYNC', true),
 
     /*
     |--------------------------------------------------------------------------

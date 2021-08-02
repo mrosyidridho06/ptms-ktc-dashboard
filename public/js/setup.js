@@ -59,6 +59,8 @@
             kilometer_awal: element.find('input[name=kilometer_awal]').val(),
             kilometer_akhir: element.find('input[name=kilometer_akhir]').val(),
             loader_id: element.find('select[name=loader_id]').val(),
+            loader_hourmeter_awal: element.find('input[name=loader_hourmeter_awal]').val(),
+            loader_hourmeter_akhir: element.find('input[name=loader_hourmeter_akhir]').val(),
             operator_id: element.find('select[name=operator_id]').val(),
             operator_name: element.find('select[name=operator_id]').find(':selected').text(),
             front_loading_id: element.find('select[name=front_loading_id]').val(),
@@ -166,16 +168,39 @@
 
     }
 
-    var renderInputNumber = (name, value, data={}, page) => {
-        if((name == 'hourmeter_akhir' || name == 'kilometer_akhir') && page == 'detail'){
-            return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="0"/>`
+    var renderInputNumber = (name, value, data={}, config={}, page='') => {
+        // if((name == 'hourmeter_akhir' || name == 'kilometer_akhir') && page == 'detail'){
+        //     return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="0"/>`
+        // }
+
+        // if((name == 'hourmeter_awal' || name == 'kilometer_awal') && page == 'create' && data.houler){
+        //     return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${data.houler[name.replace('_awal', '')]}"/>`
+        // }
+        if (page != 'create' || page != '') {
+            // console.log(data)
+            var isDisabledInput = data.status === 0 ? 'disabled' : ''
+        }
+        if (page == 'detail') {
+            var created = new Date(data.created_at).getTime()
+            var now = new Date().getTime()
+            var timeDiff = (now - created) / 3600000 //ms to hour
+            // console.log(timeDiff)
+            isDisabledInput = 24 < timeDiff ? 'disabled' : ''
         }
 
-        if((name == 'hourmeter_awal' || name == 'kilometer_awal') && page == 'create' && data.houler){
-            return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${data.houler[name.replace('_awal', '')]}"/>`
+        if((name == 'loader_hourmeter_awal' || name == 'loader_hourmeter_akhir')){// && page == 'create'
+            var current = getAttributeFromTable(config.row)
+            var previous = getAttributeFromTable(config.row-1)
+
+            if(!current.loader_id){
+                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="0" />` //disabled
+            }    
+            if(current.loader_id == previous.loader_id){
+                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${name == 'loader_hourmeter_awal' ? previous.loader_hourmeter_awal : previous.loader_hourmeter_akhir}" ${isDisabledInput} />` //disabled
+            }    
+            // continue if current and prev are diff
         }
-        
-        return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${value ? value : 0}"  ${data.status === 0 ? 'disabled' : ''}/>`
+        return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${value ? value : 0}"  ${isDisabledInput}/>`
     }
 
     var renderDriver = (value, a, data, config, page) => {
@@ -264,9 +289,9 @@
                 allowClear: true,
                 minimumInputLength: -1,
                 placeholder:'Pilih Driver',
-                params: {
-                    position: 'driver'
-                },
+                // params: {
+                //     position: 'driver'
+                // },
                 result: function (item) {
                     return Object.assign(item, {
                         id: item.id,
@@ -280,9 +305,9 @@
                 // width: '100%',
                 allowClear: true,
                 placeholder:'Pilih Operator',
-                params: {
-                    position: 'operator'
-                },
+                // params: {
+                //     position: 'operator'
+                // },
                 result: function (item) {
                     return Object.assign(item, {
                         id: item.id,
@@ -406,12 +431,34 @@
             if(fieldOtherLoader.length){
                 operator = fieldOtherLoader.closest('tr').find('select[name=operator_id]')
                 frontLoading = fieldOtherLoader.closest('tr').find('select[name=front_loading_id]')
+                loaderHmAwal = fieldOtherLoader.closest('tr').find('input[name=loader_hourmeter_awal]')
+                loaderHmAkhir = fieldOtherLoader.closest('tr').find('input[name=loader_hourmeter_akhir]')
 
                 changeValueSelect2($(this).closest('tr').find('select[name=operator_id]'), {id: operator.val(), text: operator.first().find(':selected').text()})
                 changeValueSelect2($(this).closest('tr').find('select[name=front_loading_id]'), {id: frontLoading.val(), text: frontLoading.first().find(':selected').text()})
-            }
+                $(this).closest('tr').find('input[name=loader_hourmeter_awal]').val(loaderHmAwal.val()).trigger('change')
+                $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').val(loaderHmAkhir.val()).trigger('change')
+                // $(this).closest('tr').find('input[name=loader_hourmeter_awal]').prop('disabled', true)
+                // $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').prop('disabled', true)
+            } 
+            // else {
+            //     $(this).closest('tr').find('input[name=loader_hourmeter_awal]').prop('disabled', false)
+            //     $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').prop('disabled', false)
+            // }
         }
         
+        function handleChangeLoaderHm(){
+            var attrName = $(this).attr('name')
+            var loaderID = $(this).closest('tr').find('select[name=loader_id]').val()
+            var loaderHm = $(this).val()
+            var currentIndex = $(this).closest('tr').index()
+            $('#table__list-setups').find('select[name=loader_id]').map(function(index){
+                if (this.value == loaderID && currentIndex !== index) {
+                    $(this).closest('tr').find('input[name='+attrName+']').val(loaderHm)
+                }
+            }) 
+        }
+
         function handleChangeDriver(){
             var driverID = $(this).val()
             var currentIndex = $(this).closest('tr').index()
@@ -441,11 +488,13 @@
                 { data: 'no', render: (a,b,c,config) => config.row + 1 },
                 { data: 'driver_id', render: renderDriver },
                 { data: 'houler_id' },
-                { data: 'hourmeter_awal', render: (value,a,data) => renderInputNumber('hourmeter_awal', value, {}, 'create') },
+                { data: 'hourmeter_awal', render: (value) => renderInputNumber('hourmeter_awal', value)},
                 { data: 'hourmeter_akhir', render: (value) => renderInputNumber('hourmeter_akhir', value)},
-                { data: 'kilometer_awal', render: (value,a,data) => renderInputNumber('kilometer_awal', value, {}, 'create')},
+                { data: 'kilometer_awal', render: (value) => renderInputNumber('kilometer_awal', value)},
                 { data: 'kilometer_akhir', render: (value) => renderInputNumber('kilometer_akhir', value)},
                 { data: 'loader_id', render: renderLoader},   
+                { data: 'loader_hourmeter_awal', render: (value,a,data,config) => renderInputNumber('loader_hourmeter_awal', value, {}, config, 'create')},
+                { data: 'loader_hourmeter_akhir', render: (value,a,data,config) => renderInputNumber('loader_hourmeter_akhir', value, {}, config, 'create')},
                 { data: 'operator_id', render: renderOperator},   
                 { data: 'front_loading', render: renderFrontLoading},
                 { data: 'action', render: renderAction},   
@@ -456,12 +505,16 @@
             var btnDeleteUnit = $('button[data-toggle=delete]')
             var selectOperator = $('select[name=operator_id]')
             var selectLoader = $('select[name=loader_id]')
+            var inputLoaderHmAwal = $('input[name=loader_hourmeter_awal]')
+            var inputLoaderHmAkhir = $('input[name=loader_hourmeter_akhir]')
             var selectDriver = $('select[name=driver_id]')
             var selectFrontLoading = $('select[name=front_loading_id]')
 
             btnDeleteUnit.off().click(deleteUnitFromList)
             selectOperator.off().on('change', handleChangeOperator)
             selectLoader.off().on('change', handleChangeLoader)
+            inputLoaderHmAwal.off().on('change', handleChangeLoaderHm)
+            inputLoaderHmAkhir.off().on('change', handleChangeLoaderHm)
             selectDriver.off().on('change', handleChangeDriver)
             selectFrontLoading.off().on('change', handleChangeFrontLoading)
             
@@ -498,17 +551,32 @@
 
     
     function detailPage(){
+        function handleChangeLoaderHm(){
+            var attrName = $(this).attr('name')
+            var loaderID = $(this).closest('tr').find('input[name=loader_id]').val()
+            var loaderHm = $(this).val()
+            var currentIndex = $(this).closest('tr').index()
+            $('#table__list-setups').find('input[name=loader_id]').map(function(index){
+                if (this.value == loaderID && currentIndex !== index) {
+                    $(this).closest('tr').find('input[name='+attrName+']').val(loaderHm)
+                }
+            }) 
+        }
         window.dtTableSetup = $('#table__list-setups').DataTable({
             paging: false,
+            scrollX: true,
+            "scrollCollapse": true,
             columns: [
                 { data: 'no', render: (a,b,c,config) => config.row + 1 },
                 { data: 'driver_id', render: renderDriver },
                 { data: 'houler_id' },
-                { data: 'hourmeter_awal', render: (value,a,data) => renderInputNumber('hourmeter_awal', value, data) },
-                { data: 'hourmeter_akhir', render: (value,a,data) => renderInputNumber('hourmeter_akhir', value, data)},
-                { data: 'kilometer_awal', render: (value,a,data) => renderInputNumber('kilometer_awal', value, data)},
-                { data: 'kilometer_akhir', render: (value,a,data) => renderInputNumber('kilometer_akhir', value, data)},
-                { data: 'loader_id'},   
+                { data: 'hourmeter_awal', render: (value,a,data) => renderInputNumber('hourmeter_awal', value, data, {}, 'detail')},
+                { data: 'hourmeter_akhir', render: (value,a,data) => renderInputNumber('hourmeter_akhir', value, data, {}, 'detail')},
+                { data: 'kilometer_awal', render: (value,a,data) => renderInputNumber('kilometer_awal', value, data, {}, 'detail')},
+                { data: 'kilometer_akhir', render: (value,a,data) => renderInputNumber('kilometer_akhir', value, data, {}, 'detail')},
+                { data: 'loader_id', render: (value) => `<input style="max-width:80px" class="" name="loader_id" id="" value="${value}" disabled />`},   
+                { data: 'loader_hourmeter_awal', render: (value,a,data,config) => renderInputNumber('loader_hourmeter_awal', value, data, config, 'detail')},
+                { data: 'loader_hourmeter_akhir', render: (value,a,data,config) => renderInputNumber('loader_hourmeter_akhir', value, data, config, 'detail')},
                 { data: 'operator_id', render: renderOperator},   
                 { data: 'front_loading_id', render: renderFrontLoading},
                 // { data: 'action', render: renderActionMonitorPage},   
@@ -527,10 +595,16 @@
                 dtTableSetup.rows().invalidate().draw()
     
             })
+            
+            var inputLoaderHmAwal = $('input[name=loader_hourmeter_awal]')
+            var inputLoaderHmAkhir = $('input[name=loader_hourmeter_akhir]')
+            
+            inputLoaderHmAwal.off().on('change', handleChangeLoaderHm)
+            inputLoaderHmAkhir.off().on('change', handleChangeLoaderHm)
+            
             select2Initialize()
         })
 
-        var setupID = $('input[name=setup_id]').val()
         $.get(window.location.pathname, function(data){
             if(data.units !== undefined){
                 data.units.forEach(function(unit){
@@ -568,17 +642,61 @@
     }
 
     function monitorPage(){
+        function handleChangeLoader(){
+            var loaderID = $(this).val()
+            var currentIndex = $(this).closest('tr').index()
+            var data = dtTableSetup.row(currentIndex).data()
+            var fieldOtherLoader = $('#table__list-setups').find('select[name=loader_id]').filter(function(index){
+                return this.value == loaderID && currentIndex !== index
+            }) 
+
+            data.loader_id = loaderID
+            
+            if(fieldOtherLoader.length){
+                operator = fieldOtherLoader.closest('tr').find('select[name=operator_id]')
+                frontLoading = fieldOtherLoader.closest('tr').find('select[name=front_loading_id]')
+                loaderHmAwal = fieldOtherLoader.closest('tr').find('input[name=loader_hourmeter_awal]')
+                loaderHmAkhir = fieldOtherLoader.closest('tr').find('input[name=loader_hourmeter_akhir]')
+
+                changeValueSelect2($(this).closest('tr').find('select[name=operator_id]'), {id: operator.val(), text: operator.first().find(':selected').text()})
+                changeValueSelect2($(this).closest('tr').find('select[name=front_loading_id]'), {id: frontLoading.val(), text: frontLoading.first().find(':selected').text()})
+                $(this).closest('tr').find('input[name=loader_hourmeter_awal]').val(loaderHmAwal.val()).trigger('change')
+                $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').val(loaderHmAkhir.val()).trigger('change')
+                // $(this).closest('tr').find('input[name=loader_hourmeter_awal]').prop('disabled', true)
+                // $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').prop('disabled', true)
+            } 
+            // else {
+            //     $(this).closest('tr').find('input[name=loader_hourmeter_awal]').prop('disabled', false)
+            //     $(this).closest('tr').find('input[name=loader_hourmeter_akhir]').prop('disabled', false)
+            // }
+        }
+        
+        function handleChangeLoaderHm(){
+            var attrName = $(this).attr('name')
+            var loaderID = $(this).closest('tr').find('select[name=loader_id]').val()
+            var loaderHm = $(this).val()
+            var currentIndex = $(this).closest('tr').index()
+            $('#table__list-setups').find('select[name=loader_id]').map(function(index){
+                if (this.value == loaderID && currentIndex !== index) {
+                    $(this).closest('tr').find('input[name='+attrName+']').val(loaderHm)
+                }
+            }) 
+        }
         window.dtTableSetup = $('#table__list-setups').DataTable({
             paging: false,
+            scrollX: true,
+            "scrollCollapse": true,
             columns: [
                 { data: 'no', render: (a,b,c,config) => config.row + 1 },
                 { data: 'driver_id', render: renderDriver },
                 { data: 'houler_id' },
-                { data: 'hourmeter_awal', render: (value,a,data) => renderInputNumber('hourmeter_awal', value, data) },
-                { data: 'hourmeter_akhir', render: (value,a,data) => renderInputNumber('hourmeter_akhir', value, data)},
-                { data: 'kilometer_awal', render: (value,a,data) => renderInputNumber('kilometer_awal', value, data)},
-                { data: 'kilometer_akhir', render: (value,a,data) => renderInputNumber('kilometer_akhir', value, data)},
+                { data: 'hourmeter_awal', render: (value,a,data) => renderInputNumber('hourmeter_awal', value, data, {}, 'monitor')},
+                { data: 'hourmeter_akhir', render: (value,a,data) => renderInputNumber('hourmeter_akhir', value, data, {}, 'monitor')},
+                { data: 'kilometer_awal', render: (value,a,data) => renderInputNumber('kilometer_awal', value, data, {}, 'monitor')},
+                { data: 'kilometer_akhir', render: (value,a,data) => renderInputNumber('kilometer_akhir', value, data, {}, 'monitor')},
                 { data: 'loader_id', render: renderLoader},   
+                { data: 'loader_hourmeter_awal', render: (value,a,data,config) => renderInputNumber('loader_hourmeter_awal', value, data, config, 'monitor')},
+                { data: 'loader_hourmeter_akhir', render: (value,a,data,config) => renderInputNumber('loader_hourmeter_akhir', value, data, config, 'monitor')},
                 { data: 'operator_id', render: renderOperator},   
                 { data: 'front_loading_id', render: renderFrontLoading},
                 { data: 'action', render: renderActionMonitorPage},   
@@ -597,6 +715,15 @@
                 dtTableSetup.rows().invalidate().draw()
     
             })
+
+            var selectLoader = $('select[name=loader_id]')
+            var inputLoaderHmAwal = $('input[name=loader_hourmeter_awal]')
+            var inputLoaderHmAkhir = $('input[name=loader_hourmeter_akhir]')
+            
+            selectLoader.off().on('change', handleChangeLoader)
+            inputLoaderHmAwal.off().on('change', handleChangeLoaderHm)
+            inputLoaderHmAkhir.off().on('change', handleChangeLoaderHm)
+            
             select2Initialize()
         })
 
@@ -663,9 +790,9 @@
             search: 'name',
             width: '100%',
             placeholder:'Pilih Supervisor',
-            params: {
-                position: 'supervisor'
-            },
+            // params: {
+            //     position: 'supervisor'
+            // },
             result: function (item) {
                 return Object.assign(item, {
                     id: item.id,
@@ -679,9 +806,9 @@
             search: 'name',
             width: '100%',
             placeholder:'Pilih Foreman',
-            params: {
-                position: 'foreman'
-            },
+            // params: {
+            //     position: 'foreman'
+            // },
             result: function (item) {
                 return Object.assign(item, {
                     id: item.id,
