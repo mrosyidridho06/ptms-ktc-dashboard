@@ -191,8 +191,7 @@
         if ((name == 'hourmeter_awal' || name == 'hourmeter_akhir')) {
             var disabledInputNumberHourmeter = () => {
                 if ((page != 'create' || page != '') && (page == 'detail' || page == 'monitor')) {
-                    console.log(page)
-                    return data.hourmeter_awal != 0 ? 'disabled' : ' '
+                    return data.hourmeter_awal != 0 ? 'disabled' : isDisabledInput
                 }
                 return data.hourmeter_akhir != 0 ? 'disabled' : ''
             }
@@ -211,7 +210,7 @@
         if((name == 'loader_hourmeter_awal' || name == 'loader_hourmeter_akhir')){
             var disabledInputNumberHourmeter = () => {
                 if ((page != 'create' || page != '') && (page == 'detail' || page == 'monitor')) {
-                    return data.loader_hourmeter_awal != 0 ? 'disabled' : ' '
+                    return data.loader_hourmeter_awal != 0 ? 'disabled' : isDisabledInput
                 }
                 return data.loader_hourmeter_akhir != 0 ? 'disabled' : ''
             }
