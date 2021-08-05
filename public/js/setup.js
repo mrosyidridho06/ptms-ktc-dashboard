@@ -188,22 +188,45 @@
             isDisabledInput = 24 < timeDiff ? 'disabled' : ''
         }
 
-        if (name == 'hourmeter_awal' || name == 'hourmeter_akhir') {
-            var disabledInputNumber = data.hourmeter_akhir !== 0 ? 'disabled' : ''
-
-            if (name == 'hourmeter_awal') {
-                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${data.hourmeter_akhir ? data.hourmeter_akhir : 0}" ${disabledInputNumber}/>`
+        if ((name == 'hourmeter_awal' || name == 'hourmeter_akhir')) {
+            var disabledInputNumberHourmeter = () => {
+                if ((page != 'create' || page != '') && (page == 'detail' || page == 'monitor')) {
+                    console.log(page)
+                    return data.hourmeter_awal != 0 ? 'disabled' : ' '
+                }
+                return data.hourmeter_akhir != 0 ? 'disabled' : ''
             }
-            return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="0"/>`
+ 
+            if (name == 'hourmeter_awal' && page == 'create') {
+                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${data.hourmeter_akhir ? data.hourmeter_akhir : 0}" ${disabledInputNumberHourmeter()}/>`
+            }
+            if (name == 'hourmeter_akhir' && page == 'create') {
+                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="0"/>`
+            }
+            if(page != 'create' || page != '') {
+                return name == 'hourmeter_awal' ? `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${data.hourmeter_awal ? data.hourmeter_awal : 0}" ${disabledInputNumberHourmeter()}/>` : `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${data.hourmeter_akhir ? data.hourmeter_akhir : 0}" ${isDisabledInput}/>`
+            }
         }
 
         if((name == 'loader_hourmeter_awal' || name == 'loader_hourmeter_akhir')){
-            var disabledInputNumber = data.loader_hourmeter_akhir !== 0 ? 'disabled' : ''
+            var disabledInputNumberHourmeter = () => {
+                if ((page != 'create' || page != '') && (page == 'detail' || page == 'monitor')) {
+                    return data.loader_hourmeter_awal != 0 ? 'disabled' : ' '
+                }
+                return data.loader_hourmeter_akhir != 0 ? 'disabled' : ''
+            }
             var current = getAttributeFromTable(config.row)
             var previous = getAttributeFromTable(config.row-1)
 
+
+            //page create
             if(name == 'loader_hourmeter_awal'  && page == 'create'){
-                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${data.loader_hourmeter_akhir ? data.loader_hourmeter_akhir : 0}" ${disabledInputNumber}/>`
+                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${data.loader_hourmeter_akhir ? data.loader_hourmeter_akhir : 0}" ${disabledInputNumberHourmeter()}/>`
+            }
+
+            // page detail and monitoring
+            if(page != 'create' || page != '') {
+                return name == 'loader_hourmeter_awal' ? `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${data.loader_hourmeter_awal ? data.loader_hourmeter_awal : 0}" ${disabledInputNumberHourmeter()}/>` : `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${data.loader_hourmeter_akhir ? data.loader_hourmeter_akhir : 0}" ${isDisabledInput}/>`
             }
 
             if(!current.loader_id){
@@ -211,8 +234,10 @@
             }    
             if(current.loader_id == previous.loader_id){
                 return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${name == 'loader_hourmeter_awal' ? previous.loader_hourmeter_awal : previous.loader_hourmeter_akhir}" ${isDisabledInput} />` //disabled
-            }    
-            return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="0"/>`
+            } 
+            if (name == 'loader_hourmeter_akhir' && page == 'create') {
+                return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="0"/>`
+            }
             // continue if current and prev are diff
         }
         return `<input style="max-width:80px" class="" type="number" name="${name}" id="" value="${value ? value : 0}"  ${isDisabledInput}/>`
@@ -503,8 +528,8 @@
                 { data: 'no', render: (a,b,c,config) => config.row + 1 },
                 { data: 'driver_id', render: renderDriver },
                 { data: 'houler_id' },
-                { data: 'hourmeter_awal', render: (value,a,data) => renderInputNumber('hourmeter_awal', value, data)},
-                { data: 'hourmeter_akhir', render: (value) => renderInputNumber('hourmeter_akhir', value)},
+                { data: 'hourmeter_awal', render: (value,a,data,config) => renderInputNumber('hourmeter_awal', value, data, {}, 'create')},
+                { data: 'hourmeter_akhir', render: (value,a,data,config) => renderInputNumber('hourmeter_akhir', value, {}, {}, 'create')},
                 { data: 'kilometer_awal', render: (value) => renderInputNumber('kilometer_awal', value)},
                 { data: 'kilometer_akhir', render: (value) => renderInputNumber('kilometer_akhir', value)},
                 { data: 'loader_id', render: renderLoader},   
