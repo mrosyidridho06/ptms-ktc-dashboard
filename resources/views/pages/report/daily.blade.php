@@ -100,7 +100,7 @@
         var filterButton = $('#filterButtonDaily')
         
         var startDate = new Date()
-        startDate.setMonth(startDate.getMonth() - 6)
+        startDate.setDate(startDate.getDate() - 6)
         var endDate = new Date()
         $('#filterDate__daily').daterangepicker({
             startDate: startDate,
@@ -121,6 +121,9 @@
 
         window.dtTableDailyOutside = $('#table__report-daily').DataTable({
             processing: true,
+            "searching": false,
+            "ordering": false,
+            "lengthChange": false,
             serverSide: true,
             scrollX: true,
             "scrollCollapse": true,
