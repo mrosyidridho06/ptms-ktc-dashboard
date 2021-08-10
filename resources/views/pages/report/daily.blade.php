@@ -15,7 +15,7 @@
                                     <tr>
                                         <td>Date</td>
                                         <td>:</td>
-                                        <td><input id="filterDate" type="text" name="date" id="" class="form-control"></td>
+                                        <td><input id="filterDate__daily" type="text" name="date" id="" class="form-control"></td>
                                     </tr>
                                     <tr>
                                         <td>Disposal</td>
@@ -30,14 +30,15 @@
                                     </tr>
                                 </table>
                                 <br>
-                                <button type="submit" class="btn btn-primary" id="filterButton"><i class="fa fa-search"></i> Filter</button>
+                                <button type="button" class="btn btn-primary" id="filterButtonDaily"><i class="fa fa-search"></i> Filter</button>
                                 <a href="{{route('report.record-daily')}}" class="btn btn-secondary"> Reset</a>
                             </form>
                         </div>
                     </div>
                     <br>
                     <div>
-                    Menampilkan berdasarkan disposal <strong>{{$selected_disposal->name}}</strong>@if($selected_date) dan tanggal <strong>{{$selected_date[0]->format('d-m-Y')}}</strong> - <strong>{{$selected_date[1]->format('d-m-Y')}}</strong> @endif
+                    {{-- Menampilkan berdasarkan disposal <strong>{{$selected_disposal->name}}</strong>@if($selected_date) dan tanggal <strong>{{$selected_date[0]->format('d-m-Y')}}</strong> - <strong>{{$selected_date[1]->format('d-m-Y')}}</strong> @endif --}}
+                    Menampilkan berdasarkan disposal <strong>{{$selected_disposal->name}}</strong> dan tanggal <strong id="selected_date"></strong>
                     </div>
                     <br/>
                     {{-- <button class="btn-secondary" data-toggle="export" data-report="hourly" data-type="xlsx"><i class="fag fa-download"></i> Export to Excel</button>
@@ -45,7 +46,7 @@
                     {{-- <div class="float-right"> --}}
                         {{-- <button class="btn btn-default"><i class="fa fa-undo"></i> Refresh</button> --}}
                     {{-- </div>   --}}
-                    <table class="table table-sm display compact table-striped table-bordered table-responsive" id="table__report-daily">
+                    <table class="table table-sm display compact table-striped table-bordered {{-- table-responsive --}}" id="table__report-daily">
                         <thead class="thead-dark">
                             <tr>
                                 <th>NO</th>
@@ -57,7 +58,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($data as $i => $d)
+                            {{-- @foreach($data as $i => $d)
                             <tr>
                                 <td>{{$i + 1}}</td>
                                 <td>{{$d->date}}</td>
@@ -66,12 +67,12 @@
                                 <td>{{$d->total_production}}</td>
                                 <td><a href="{{route('report.record-daily.detail', [$d->date, 'produksi', $selected_disposal->id])}}" class="btn btn-sm btn-primary">Detail</a></td>
                             </tr>
-                            @endforeach
+                            @endforeach --}}
                         </tbody>
                     </table>
-                    <div class="d-flex justify-content-center">
+                    {{-- <div class="d-flex justify-content-center">
                         {{$data->links()}}
-                    </div>
+                    </div> --}}
                 </div>
             </div>
         </div>
@@ -87,13 +88,71 @@
 <script src="{{asset('js/jquery-ui.min.js')}}"></script>
 <script src="{{asset('/js/jquery.dataTables.min.js') }}"></script>
 <script type="text/javascript" src="{{asset('/js/jszip.min.js') }}"></script>
-<script src="{{asset('js/laporan.js')}}"></script>
+{{-- <script src="{{asset('js/laporan.js')}}"></script> --}}
 <script>
     $('#filterDisposal').select2({
         width:'100%',
         minimumInputLength: -1,
         placeholder: 'Semua'
     })
+
+    function _handleCreateReportDaily(){
+        var filterButton = $('#filterButtonDaily')
+        
+        var startDate = new Date()
+        startDate.setMonth(startDate.getMonth() - 6)
+        var endDate = new Date()
+        $('#filterDate__daily').daterangepicker({
+            startDate: startDate,
+            endDate: endDate,
+            locale: {
+                format: 'MM/DD/YYYY'
+            },
+        }).val(startDate.toLocaleDateString() + " - " + endDate.toLocaleDateString())
+
+        $('#selected_date').text(startDate.toLocaleDateString() + ' - ' + endDate.toLocaleDateString())
+
+        function getFilterValueReportDaily() {
+            return {
+                date: $('#filterDate__daily').val(),
+                disposal: $('#filterDisposal').val()
+            }
+        }
+
+        window.dtTableDailyOutside = $('#table__report-daily').DataTable({
+            processing: true,
+            serverSide: true,
+            scrollX: true,
+            "scrollCollapse": true,
+            ajax: {
+                url: '/report/daily',
+                data: function(data){
+                    console.log(data)
+                    data.filters = getFilterValueReportDaily()
+                },
+            },
+            order: [
+                [1, 'desc'],
+            ],
+            columns: [
+                {data: 'DT_RowIndex', name: 'DT_RowIndex',orderable: false, searchable: false},
+                {data: 'date', name: 'date'},
+                {data: 'total_units', name: 'total_units'},
+                {data: 'total_ritasi', name: 'total_ritasi'},
+                {data: 'total_production', name: 'total_production'},
+                {data: 'action', name: 'action'}
+            ]
+        })
+
+        filterButton.click(function(){
+            window.dtTableDailyOutside.ajax.reload()
+        })
+    }
+
+    $(document).ready(function(){
+        _handleCreateReportDaily()
+    })
+    
 </script>
 @endpush
 

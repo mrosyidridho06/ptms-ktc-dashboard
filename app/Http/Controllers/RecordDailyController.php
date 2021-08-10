@@ -12,31 +12,55 @@ use App\Models\HaulMonitor;
 use DB;
 use App\Models\Disposal;
 use App\Models\ProductivityProblem;
+use Yajra\DataTables\DataTables;
 
 class RecordDailyController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $data = new TotalDailyProduction;
-        if($date = request()->query('date')){
-            $date = explode(' - ', $date);
-            $date = [
-                \Carbon\Carbon::parse($date[0]),
-                \Carbon\Carbon::parse($date[1]),
-            ];
-
-            $data = $data->whereBetween('date', $date);
+        if($request->ajax()){
+            return $this->getDatatableDaily($request);
         }
-        
-        $disposal_id = request()->query('disposal', Disposal::first()->id);
-        $data->where('disposal_id', $disposal_id);
-        
+
         return view('pages.report.daily', [
-            'data' => $data->paginate(),
             'disposals' => Disposal::all(),
-            'selected_disposal' => Disposal::find($disposal_id),
-            'selected_date' => $date
+            'selected_disposal' => Disposal::first(),
         ]);
+
+        // $data = new TotalDailyProduction;
+        // if($date = request()->query('date')){
+        //     $date = explode(' - ', $date);
+        //     $date = [
+        //         \Carbon\Carbon::parse($date[0]),
+        //         \Carbon\Carbon::parse($date[1]),
+        //     ];
+
+        //     $data = $data->whereBetween('date', $date);
+        // }
+
+        // $disposal_id = request()->query('disposal', Disposal::first()->id);
+        // $data->where('disposal_id', $disposal_id);
+        
+        // return view('pages.report.daily', [
+        //     'data' => $data->paginate(),
+        //     'disposals' => Disposal::all(),
+        //     'selected_disposal' => Disposal::find($disposal_id),
+        //     'selected_date' => $date
+        // ]);
+    }
+
+    public function getDatatableDaily(Request $request)
+    {
+        $data = TotalDailyProduction::filters($request);
+        $datatables = DataTables::of($data)
+                                ->addIndexColumn()
+                                ->addColumn('action', function($row) {                  
+                                    $route = '/report/daily/' . $row->date . '/produksi?' . $row->disposal_id;
+                                    return '<a href="' . $route . '" class="btn btn-sm btn-primary">Detail</a>';  
+                                })
+                                ->rawColumns(['action']);
+        
+        return $datatables->make(true);
     }
 
     public function detail($date, $type_of_detail)
