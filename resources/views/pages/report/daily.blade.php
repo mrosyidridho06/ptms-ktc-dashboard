@@ -108,9 +108,9 @@
             locale: {
                 format: 'MM/DD/YYYY'
             },
-        }).val(startDate.toLocaleDateString() + " - " + endDate.toLocaleDateString())
+        }).val(startDate.toLocaleDateString('en-US') + " - " + endDate.toLocaleDateString('en-US'))
 
-        $('#selected_date').text(startDate.toLocaleDateString() + ' - ' + endDate.toLocaleDateString())
+        $('#selected_date').text(startDate.toLocaleDateString('en-US') + ' - ' + endDate.toLocaleDateString('en-US'))
 
         function getFilterValueReportDaily() {
             return {
