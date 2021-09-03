@@ -160,13 +160,16 @@ class DbArt extends Command
                 JOIN `app_unit_models` loader_model ON loader_model.id = loader.model_id
                 JOIN `app_unit_houlers` houler ON houler.id = houler_id
                 JOIN `app_unit_models` houler_model ON houler_model.id = houler.model_id
+                WHERE date_in_disposal > DATE_SUB(NOW(), INTERVAL 3 MONTH)
                 GROUP BY 
                     houler_id,
                     HOUR(`time`),
                     date_in_disposal,
                     setup_date,
                     supervisor,
+                    supervisor_emp_id,
                     foreman,
+                    foreman_emp_id,
                     pit,
                     blok,
                     disposal_id,
@@ -175,9 +178,11 @@ class DbArt extends Command
                     loader_id,
                     operator_id,
                     operator,
+                    operator_emp_id,
                     houler_model,
                     driver_id,
                     driver,
+                    driver_emp_id,
                     shift,
                     distance,
                     vessel
@@ -201,6 +206,7 @@ class DbArt extends Command
                 FROM `app_setups` setup 
                 LEFT JOIN `app_haul_monitors` monitor ON setup.id = monitor.setup_id  
                 LEFT JOIN `app_setup_units` unit ON setup.id = unit.setup_id
+                WHERE `date` > DATE_SUB(NOW(), INTERVAL 3 MONTH)
                 GROUP BY `date`, setup.disposal_id
             )
         ";
