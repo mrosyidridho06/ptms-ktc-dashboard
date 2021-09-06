@@ -63,7 +63,7 @@
                 <div class="form-group row">
                     <div class="col-md-6">
                         <label for="">PIT</label>
-                        <input type="number" name="pit" class="form-control">
+                        <input type="text" name="pit" class="form-control">
                     </div>
                     <div class="col-md-6">
                         <label for="">Blok</label>
@@ -109,7 +109,7 @@
                 <div class="form-group row">
                     <div class="col-md-6">
                         <label for="">PIT</label>
-                        <input type="number" name="pit" class="form-control" disabled>
+                        <input type="text" name="pit" class="form-control" disabled>
                     </div>
                     <div class="col-md-6">
                         <label for="">Blok</label>
