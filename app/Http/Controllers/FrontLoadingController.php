@@ -68,6 +68,14 @@ class FrontLoadingController extends Controller
 
     public function indexAPI(Request $request)
     {
-        return FrontLoading::paginate();
+        $frontLoading = FrontLoading::query();
+
+        if($disposal_id = $request->disposal_id){
+            $frontLoading = $frontLoading->where('disposal_id', $disposal_id);
+        }
+        // if($name = $request->query('name')){
+        //     $frontLoading = $frontLoading->where('name', 'like', '%'.$name.'%');
+        // }
+        return $frontLoading->paginate();
     }
 }

@@ -373,7 +373,7 @@
             },
             'front_loading_id': {
                 url: '/api/front-loadings',
-                search: 'name',
+                // search: 'name',
                 // width: '100%',
                 params: {
                     disposal_id: $('#selected_disposal').val()

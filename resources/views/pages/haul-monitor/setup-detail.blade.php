@@ -17,7 +17,7 @@
                         <dt class="col-sm-3">Dumping</dt>
                         <dd class="col-sm-9">
                             {{$selected_disposal->name ?? ''}}
-                            <input type="hidden" name="disposal_id" id="disposal" value="{{$selected_disposal->id}}" data-content="{{$selected_disposal->toJson()}}">
+                            <input type="hidden" name="disposal_id" id="selected_disposal" value="{{$selected_disposal->id}}" data-content="{{$selected_disposal->toJson()}}">
                             <input type="hidden" name="setup_id" id="selected_setup" value="{{$setup->id}}">
                         </dd>
                         <dt class="col-sm-3">Date</dt>
@@ -322,9 +322,9 @@
                 key: 'frontLoading',
                 placeholder: 'Pilih Front Loading',
                 url: '/api/front-loadings',
-                search: 'id',
+                // search: 'name',
                 params: {
-                    disposal_id: {{$disposal}}
+                    disposal_id: {{$selected_disposal->id}}
                 },
                 result: function (item) {
                     return Object.assign(item, {

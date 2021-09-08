@@ -1,8 +1,8 @@
 (function($){
     
     function handlePageMonitor(){
-        var disposal = $('#disposal');
-        var host = $('#disposal').data('content').host
+        var disposal = $('#selected_disposal');
+        var host = $('#selected_disposal').data('content').host
     
         disposal.on('change', function(){
             var id = $(this).val();
@@ -174,8 +174,8 @@
 
 
     function handlePageSetupDetail(){
-        var disposal = $('#disposal');
-        var host = $('#disposal').data('content').host
+        var disposal = $('#selected_disposal');
+        var host = $('#selected_disposal').data('content').host
         console.log('ME HERE')
 
         var datatable = $('#haulMonitor').DataTable({
