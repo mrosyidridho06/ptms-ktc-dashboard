@@ -299,7 +299,7 @@
                 { data: 'location', name: 'location'},
                 { data: 'shift', name: 'shift'},
                 { data: 'note', name: 'note'},
-                { data: 'date', name: 'date'},
+                { data: 'setup_date', name: 'setup_date'},
                 { data: 'action', name: 'action'},
             ]
         }).on('draw.dt', function(){

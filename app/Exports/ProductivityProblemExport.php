@@ -37,7 +37,7 @@ class ProductivityProblemExport implements FromQuery, WithMapping, WithHeadings,
             $model->location,
             $model->shift,
             $model->note,
-            $model->date,
+            $model->setup_date,
         ];
     }
 

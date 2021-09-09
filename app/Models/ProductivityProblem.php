@@ -49,7 +49,7 @@ class ProductivityProblem extends Model
         }
         
         if(isset($filters['date'])){
-            $query = $query->whereDate('created_at', \Carbon\Carbon::parse($filters['date']));
+            $query = $query->whereDate('setup_date', \Carbon\Carbon::parse($filters['date']));
         }
 
         return $query;
@@ -152,7 +152,7 @@ class ProductivityProblem extends Model
             location,
             shift,
             note,
-            date,
+            setup_date,
             app_persons.name as driver
             ";
         
