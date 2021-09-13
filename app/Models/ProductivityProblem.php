@@ -152,6 +152,7 @@ class ProductivityProblem extends Model
             location,
             shift,
             note,
+            date,
             setup_date,
             app_persons.name as driver
             ";
