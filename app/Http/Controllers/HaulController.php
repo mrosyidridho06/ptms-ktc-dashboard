@@ -16,6 +16,8 @@ use App\Models\SetupUnit;
 use App\Models\Problem;
 use App\Models\ProductivityProblem;
 use App\Models\FrontLoading;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 
 class HaulController extends Controller
 {
@@ -265,6 +267,22 @@ class HaulController extends Controller
         return view('pages.haul-monitor.setup-not-found');
     }
 
+    public function validateRequestProblem($request)
+    {
+        $rules = [
+            'hour_awal' => 'required|date_format:H:i',
+            'hour_akhir' => 'nullable|date_format:H:i',
+        ];
+
+        $messages = [
+            'hour_awal.required' => 'Jam Awal wajib diisi',
+            'hour_awal.date_format' => 'Format Jam Awal Tidak Sesuai',
+            'hour_akhir.date_format' => 'Format Jam Akhir Tidak Sesuai',
+        ];
+
+        return Validator::make($request->all(), $rules, $messages);
+    }
+
     public function addProblem(Disposal $disposal, Setup $setup_id, Request $request)
     {
         $units = \App\Models\UnitHouler::where('id', '!=', $request->get('houler'))->has('tags')->get();
@@ -277,6 +295,15 @@ class HaulController extends Controller
     
     public function storeProblem(Disposal $disposal, Setup $setup_id, Request $request)
     {
+        $validator = $this->validateRequestProblem($request);
+        
+        if($validator->fails()){
+            Log::info($validator->messages());
+            return response()->json([
+                'message' => 'Error Input'
+            ], 422);
+        }
+
         $problem = new ProductivityProblem;
         $problem->addProblem($request, $setup_id);
 
@@ -287,6 +314,15 @@ class HaulController extends Controller
 
     public function updateProblem(Disposal $disposal, Setup $setup_id, ProductivityProblem $problem, Request $request)
     {
+
+        $validator = $this->validateRequestProblem($request);
+        
+        if($validator->fails()){
+            return response()->json([
+                'message' => 'Error Input'
+            ], 422);
+        }
+
         $problem->updateProblem($request, $setup_id);
 
         return response()->json([

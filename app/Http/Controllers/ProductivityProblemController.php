@@ -67,14 +67,16 @@ class ProductivityProblemController extends Controller
     public function validateRequest($request)
     {
         $rules = [
-            'hour_awal' => 'required',
-            'hour_akhir' => 'required',
+            'hour_awal' => 'required|date_format:H:i:s',
+            'hour_akhir' => 'required|date_format:H:i:S',
             'problem_id' => 'required'
         ];
 
         $messages = [
             'hour_awal.required' => 'Jam Awal wajib diisi',
             'hour_akhir.required' => 'Jam Akhir wajib diisi',
+            'hour_awal.date_format' => 'Format Jam Awal Tidak Sesuai',
+            'hour_akhir.date_format' => 'Format Jam Akhir Tidak Sesuai',
             'houler_id.required' => 'Unit Houler wajib diisi',
             'problem.required' => 'Problem wajib diisi'
         ];
