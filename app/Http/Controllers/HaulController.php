@@ -213,7 +213,7 @@ class HaulController extends Controller
             $fails_drivers = collect($request->units)->where('is_transfer', 0)->Where('status', 1)->duplicates('driver_id')->toArray();
             // return ['status' => 0, 'message' => $fails_drivers];
             $unit_require = [
-                // 'driver_id' => 'Driver',
+                'driver_id' => 'Driver',
                 'loader_id' => 'Unit Loader',
                 'operator_id' => 'Operator',
                 'front_loading_id' => 'Front Loading'
@@ -253,7 +253,7 @@ class HaulController extends Controller
             array_push($message, implode(', ', $fails_unit_require).' tidak boleh kosong');
         }
 
-        return ['status' => $status, 'message' => implode(' dan', $message)];
+        return ['status' => $status, 'message' => implode(' dan ', $message)];
 
     }
 

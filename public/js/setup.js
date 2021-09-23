@@ -159,7 +159,7 @@
                 }, 500)
             },
             error: function(response){
-                btn.prop('disabled', true).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner')
+                btn.prop('disabled', false).find('i').addClass('fa-save').removeClass('fa-spin fa-spinner')
                 swal('Gagal', response.responseJSON.message, 'error')
                 // console.log("TCL: submitSetup -> response", )
                 
